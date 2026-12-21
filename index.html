@@ -1498,6 +1498,12 @@ function loadNaomi3D(){
     if(tint)tint(COATS[SET.coat].h);
     naomi3D={tint,M,head:B('Head'),neck:B('Neck'),headQ:B('Head').quaternion.clone(),spine:B('Spine2')||B('Spine1'),spineQ:(B('Spine2')||B('Spine1')).quaternion.clone()};
     naomi.userData.head=new THREE.Object3D();      // la vecchia testa non serve più
+    // animazioni: respiro da ferma, ogni tanto si guarda intorno inquieta; il braccio con la torcia resta fermo
+    if(g.animations&&g.animations.length){
+      const mix=new THREE.AnimationMixer(M),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
+      const keepB=Object.keys(bones).filter(k=>/^RightArm$|^RightForeArm$|^RightHand/.test(k)).map(k=>[bones[k],bones[k].quaternion.clone()]);
+      Object.assign(naomi3D,{mix,A,keepB,cur:A.fermo||null,next:9});
+      if(A.fermo)A.fermo.play()}
   },undefined,e=>console.warn('Naomi 3D non caricata',e));
 }
 // avambraccio e mano destra del modello, fermati nella posa del menu, come oggetto normale (senza ossa)
@@ -1532,7 +1538,15 @@ function attachFP3D(){
   fpArm3D.position.set(0,.18,0);fpArm3D.rotation.set(0,FP_ROLL,0);fpArm.add(fpArm3D)}
 let FP_ROLL=-Math.PI/2;
 const _e=new THREE.Euler(),_q=new THREE.Quaternion();
-function poseNaomi3D(t){if(!naomi3D)return;
+function poseNaomi3D(t,dt){if(!naomi3D)return;
+  const N=naomi3D;
+  if(N.mix){
+    if(N.A.guardinga&&N.A.fermo&&t>N.next){const g=N.A.guardinga,f=N.A.fermo;
+      if(N.cur===f){g.reset().play();g.crossFadeFrom(f,.6,false);N.cur=g;N.next=t+g.getClip().duration-.7}
+      else{f.reset().play();f.crossFadeFrom(g,.7,false);N.cur=f;N.next=t+12+Math.random()*8}}
+    N.mix.update(Math.min(dt||0,.1));
+    for(const[b,q]of N.keepB)b.quaternion.copy(q);
+    return}
   _e.set(Math.sin(t*.45)*.03,Math.sin(t*.6)*.12,0);naomi3D.head.quaternion.copy(naomi3D.headQ).multiply(_q.setFromEuler(_e));
   _e.set(Math.sin(t*1.6)*.012,0,0);naomi3D.spine.quaternion.copy(naomi3D.spineQ).multiply(_q.setFromEuler(_e))}
 let mView='';
@@ -1551,7 +1565,7 @@ function renderMenu(dt){
   if(mDrag===null)mRot+=((mZoomOn?0:Math.sin(mGT*.25)*.35)-mRot)*dt*.6;
   naomi.rotation.y=mRot;
   const H=naomi.userData.head;H.rotation.y=Math.sin(mGT*.6)*.12;H.rotation.x=Math.sin(mGT*.45)*.03;
-  naomi.position.y=Math.sin(mGT*1.6)*.004;poseNaomi3D(mGT);
+  naomi.position.y=Math.sin(mGT*1.6)*.004;poseNaomi3D(mGT,dt);
   mTorch.intensity=2.4*(Math.random()<.015?.3:1);
   const cyc=mGT%14;mGhost.visible=cyc>9&&cyc<12.5;
   if(mGhost.visible)gMat.opacity=Math.sin((cyc-9)/3.5*Math.PI)*.45;
