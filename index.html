@@ -362,7 +362,7 @@ body.touch #whisper{top:30%}
         <button id="play">Inizia partita</button>
       </div>
     </div>
-    <div class="hint3d">Trascina per far girare Naomi</div>
+    <div class="hint3d">Trascina per far girare il personaggio</div>
   </div>
 
   <div id="journal" class="ov" hidden>
@@ -438,10 +438,10 @@ function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';if(t)$('lstep')
 
 /* Tutta la logica lavora in metri. CS è il lato di una casella della griglia della mappa:
    2 m nelle mappe disegnate a blocchi, 5 cm nelle mappe costruite da una planimetria. */
-let CS=2;const WH=2.7,EYE=1.42;
+let CS=2;const WH=2.7;let EYE=1.42;
 
 /* ================= impostazioni e scelte salvate ================= */
-let DEF={q:'alta',br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,se:5,coat:0,map:0,kit:[0,1,2,5]};
+let DEF={q:'alta',br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,se:5,coat:0,map:0,pg:0,kit:[0,1,2,5]};
 let SET=Object.assign({},DEF);
 if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
@@ -1434,14 +1434,22 @@ function buildMenuScene(){
   naomi=makeNaomi();mScene.add(naomi);
   mTorch=new THREE.SpotLight(0xffe7c0,2.4,6,.38,.5,1.6);mTorch.position.set(.02,-.43,0);const tt=new THREE.Object3D();tt.position.set(.02,-3,0);
   naomi.userData.torchArm.add(mTorch,tt);mTorch.target=tt;
-  loadNaomi3D();
+  PGS.forEach(P=>loadNaomi3D(P));
   mGhost=ghost.clone();mGhost.position.set(-1.9,0,-1.1);mGhost.rotation.y=.5;mGhost.visible=false;mScene.add(mGhost);
 }
-let naomi3D=null;
+let naomi3D=null;const CH3D={};
+const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni · investigatrice',
+  bio:'<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.'},
+ {k:'christian',n:'Christian',url:'modelli/christian.glb',eye:1.02,sub:'5 anni · il fratellino',
+  bio:'<b>Christian</b>, 5 anni, il fratello di Naomi. Alto 1,10 m, caschetto castano con la frangia dritta e il pigiama coi dinosauri. Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'}];
+function curPG(){return PGS[SET.pg]||PGS[0]}
+function setPG(i){SET.pg=PGS[i]?i:0;const P=curPG();EYE=P.eye;save();
+  for(const k in CH3D){const r=CH3D[k];if(r&&r.M)r.M.visible=(k===P.k)}
+  const r=CH3D[P.k];if(r&&r.M){naomi3D=r;if(fpArm&&fpArm3D&&fpArm3D.parent===fpArm)fpArm.remove(fpArm3D);fpArm3D=r.fp||null;attachFP3D()}}
 const attrAt=(a,i,k)=>k===0?a.getX(i):k===1?a.getY(i):k===2?a.getZ(i):a.getW(i);   // componente k del vertice i
-function loadNaomi3D(){
+function loadNaomi3D(P){
   if(!THREE.GLTFLoader)return;
-  new THREE.GLTFLoader().load('modelli/naomi.glb',g=>{
+  new THREE.GLTFLoader().load(P.url,g=>{
     const M=g.scene,bones={};
     M.traverse(o=>{
       if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;
@@ -1450,10 +1458,10 @@ function loadNaomi3D(){
         const ms=Array.isArray(o.material)?o.material:[o.material];
         for(const m of ms){if(!m)continue;
           if(/lens/i.test(m.name)){m.transparent=true;m.opacity=.12;m.depthWrite=false}
-          else if(m.transparent||m.alphaTest>0||/long01|eyebrow|eyelash/i.test(m.name)){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;m.side=THREE.DoubleSide}
+          else if(m.transparent||m.alphaTest>0||/long01|bob01|eyebrow|eyelash/i.test(m.name)){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;m.side=THREE.DoubleSide}
           if(m.map)m.map.anisotropy=4}}});
     const B=n=>bones[n];
-    if(!B('Head')||!B('RightArm')||!B('LeftArm')){console.warn('Naomi 3D: ossa mancanti');return}
+    if(!B('Head')||!B('RightArm')||!B('LeftArm')){console.warn(P.n+' 3D: ossa mancanti');return}
     naomi.add(M);M.updateMatrixWorld(true);
     // posa naturale: braccia giù, il destro tiene la torcia davanti
     const aim=(bone,child,dir)=>{bone.updateMatrixWorld(true);const a=new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld),
@@ -1470,16 +1478,15 @@ function loadNaomi3D(){
     for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.9);
     if(B('RightHandThumb2'))B('RightHandThumb2').rotateZ(.4);
     M.updateMatrixWorld(true);
-    try{fpArm3D=bakeFPArm(M,B)}catch(e){console.warn('Braccio 3D non pronto',e)}
+    let fp=null;try{fp=bakeFPArm(M,B)}catch(e){console.warn('Braccio 3D non pronto',e)}
     // nel menu niente torcia: braccio destro di nuovo libero, lungo il fianco come il sinistro
     for(const[b,q]of freeR)b.quaternion.copy(q);M.updateMatrixWorld(true);
     aim(B('RightArm'),B('RightForeArm'),V(-.18,-1,.02));aim(B('RightForeArm'),B('RightHand'),V(-.08,-1,.2));
 
     mTorch.visible=false;
-    attachFP3D();
     // via la Naomi fatta a forme
     for(const c of [...naomi.children])if(c!==M)c.visible=false;
-    let suit=null;M.traverse(o=>{if(o.isMesh&&/casualsuit/i.test(o.name+(o.material&&o.material.name||''))&&o.material.map)suit=o.material});
+    let suit=null;if(P.k==='naomi')M.traverse(o=>{if(o.isMesh&&/casualsuit/i.test(o.name+(o.material&&o.material.name||''))&&o.material.map)suit=o.material});
     const tint=suit?(()=>{const img=suit.map.image,W=img.width,H=img.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;
       const cx=cv.getContext('2d');cx.drawImage(img,0,0);const src=cx.getImageData(0,0,W,H),orig=new Uint8ClampedArray(src.data);
       const mask=new Uint8Array(W*H);
@@ -1492,7 +1499,7 @@ function loadNaomi3D(){
           d[p]=Math.min(255,tr*l);d[p+1]=Math.min(255,tg*l);d[p+2]=Math.min(255,tb*l)}
         cx.putImageData(src,0,0);tex.needsUpdate=true}})():null;
     if(tint)tint(COATS[SET.coat].h);
-    naomi3D={tint,M,head:B('Head'),neck:B('Neck'),headQ:B('Head').quaternion.clone(),spine:B('Spine2')||B('Spine1'),spineQ:(B('Spine2')||B('Spine1')).quaternion.clone()};
+    const rec={tint,M,fp,head:B('Head'),neck:B('Neck'),headQ:B('Head').quaternion.clone(),spine:B('Spine2')||B('Spine1'),spineQ:(B('Spine2')||B('Spine1')).quaternion.clone()};CH3D[P.k]=rec;const N3=rec;
     naomi.userData.head=new THREE.Object3D();      // la vecchia testa non serve più
     // animazioni: respiro da ferma, ogni tanto si guarda intorno inquieta; il braccio con la torcia resta fermo
     if(g.animations&&g.animations.length){
@@ -1506,18 +1513,19 @@ function loadNaomi3D(){
       const mix=new THREE.AnimationMixer(M),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
       const feet=Object.keys(bones).filter(k=>/^(Left|Right)(Foot|ToeBase)$/.test(k)).map(k=>bones[k]);
       const lowY=()=>{let y=1e9;const v=new THREE.Vector3();for(const b of feet){b.getWorldPosition(v);naomi.worldToLocal(v);y=Math.min(y,v.y)}return y};
-      naomi3D.arms=[[bones.LeftArm,.06],[bones.RightArm,-.06]].filter(x=>x[0]);
-      naomi3D.legs=[[bones.LeftUpLeg,-.045],[bones.RightUpLeg,.045]].filter(x=>x[0]);   // gambe un po' più strette
-      naomi3D.fwd=new THREE.Vector3(0,0,1);
-      M.updateMatrixWorld(true);naomi3D.feet=feet;naomi3D.lowY=lowY;naomi3D.restLow=lowY();
+      N3.arms=[[bones.LeftArm,.06],[bones.RightArm,-.06]].filter(x=>x[0]);
+      N3.legs=[[bones.LeftUpLeg,-.045],[bones.RightUpLeg,.045]].filter(x=>x[0]);   // gambe un po' più strette
+      N3.fwd=new THREE.Vector3(0,0,1);
+      M.updateMatrixWorld(true);N3.feet=feet;N3.lowY=lowY;N3.restLow=lowY();
       // nel menu i piedi restano piatti come nella posa di base: niente talloni alzati
       const mq=M.getWorldQuaternion(new THREE.Quaternion()).invert();
       const tilt=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-.15);   // la posa di base ha il tallone un po' su: lo abbasso
-      naomi3D.flat=feet.map(b=>[b,/Foot$/.test(b.name)?tilt.clone().multiply(mq.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion()))):null,b.quaternion.clone()]);
+      N3.flat=feet.map(b=>[b,/Foot$/.test(b.name)?tilt.clone().multiply(mq.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion()))):null,b.quaternion.clone()]);
       const keepB=[];
-      Object.assign(naomi3D,{mix,A,keepB,cur:A.fermo||null,next:9});
+      Object.assign(N3,{mix,A,keepB,cur:A.fermo||null,next:9});
       if(A.fermo)A.fermo.play()}
-  },undefined,e=>console.warn('Naomi 3D non caricata',e));
+      setPG(SET.pg)
+  },undefined,e=>console.warn(P.n+' 3D non caricato',e));
 }
 // avambraccio e mano destra del modello, fermati nella posa del menu, come oggetto normale (senza ossa)
 function bakeFPArm(M,B){
@@ -2034,7 +2042,7 @@ addEventListener('mouseup',()=>doorHeld=null);
 
 /* ================= logica ================= */
 function update(dt){
-  S.t+=dt;moveDoors(dt);S.eye+=((S.crouch?.92:EYE)-S.eye)*Math.min(1,dt*9);
+  S.t+=dt;moveDoors(dt);S.eye+=((S.crouch?EYE*.65:EYE)-S.eye)*Math.min(1,dt*9);
   if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
   let turn=(K.ArrowLeft?-1:0)+(K.ArrowRight?1:0);
   if(freeLook&&document.pointerLockElement!==cv){const E=.12;if(mxN<E)turn-=(E-mxN)/E*1.2;else if(mxN>1-E)turn+=(mxN-(1-E))/E*1.2}
@@ -2317,9 +2325,10 @@ function miniMap(cvs,m){if(!m.grid)m.grid=m.make();const g=cvs.getContext('2d'),
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=grid[y][x];if(COL[c]){g.fillStyle=COL[c];g.fillRect(ox+x*s,oy+y*s,s+.6,s+.6)}}
   g.fillStyle='#e8c562';g.beginPath();g.arc(ox+m.start[0]/m.cs*s,oy+m.start[1]/m.cs*s,3,0,7);g.fill()}
 function renderMenuUI(){
-  $('pglist').innerHTML=`<button class="pc sel"><b>Naomi</b><span>11 anni · investigatrice</span></button>`+
-    `<button class="pc lock" disabled><b>???</b><span>In arrivo</span></button><button class="pc lock" disabled><b>???</b><span>In arrivo</span></button>`;
-  $('pgbio').innerHTML='<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.';
+  $('pglist').innerHTML=PGS.map((p,i)=>`<button class="pc ${i===SET.pg?'sel':''}" data-pg="${i}" aria-pressed="${i===SET.pg}"><b>${p.n}</b><span>${p.sub}</span></button>`).join('')+
+    `<button class="pc lock" disabled><b>???</b><span>In arrivo</span></button>`;
+  $('pgbio').innerHTML=curPG().bio;
+  document.querySelectorAll('#coats').forEach(c=>{const w=c.previousElementSibling;c.style.display=SET.pg?'none':'';if(w&&/cappotto|giacca/i.test(w.textContent))w.style.display=SET.pg?'none':''});
   if(LV()<COATLV[SET.coat]){setCoat(0)}
   $('coats').innerHTML=COATS.map((c,i)=>{const lk=LV()<COATLV[i];return`<button class="${i===SET.coat?'sel':''} ${lk?'lk':''}" data-c="${i}" ${lk?'disabled':''} style="background:#${c.h.toString(16).padStart(6,'0')}" aria-label="Giacca ${c.n}${lk?', dal livello '+COATLV[i]:''}" title="${c.n}${lk?' · dal livello '+COATLV[i]:''}">${lk?'<small>'+COATLV[i]+'</small>':''}</button>`}).join('');
   if(SET.map>=MAPS.length)SET.map=0;
@@ -2332,11 +2341,12 @@ function renderMenuUI(){
       return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}</span></div></button>`}).join('');
   const evTools=SET.kit.filter(i=>TOOLS[i].ev).length;
   $('kitwarn').textContent=used>=KM?'Lo zaino è pieno: togli qualcosa per fare spazio.':evTools<3?`Hai solo ${evTools} ${evTools===1?'strumento':'strumenti'} per le prove: sarà difficile capire quale entità c'è.`:'';
-  $('summary').innerHTML=`<b>Naomi</b> · ${esc(MAPS[SET.map].name)} · ${used} ${used===1?'strumento':'strumenti'}`;
+  $('summary').innerHTML=`<b>${curPG().n}</b> · ${esc(MAPS[SET.map].name)} · ${used} ${used===1?'strumento':'strumenti'}`;
   renderProg();
   const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-se').value=o.se;
 }
 
+$('pglist').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;setPG(+b.dataset.pg);sfx.click();renderMenuUI()});
 $('coats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;setCoat(+b.dataset.c);sfx.click();renderMenuUI()});
 $('maplist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SET.map=+b.dataset.m;save();sfx.click();renderMenuUI()});
 function stars(n){return '★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'</span>'}
