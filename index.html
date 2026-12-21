@@ -304,7 +304,6 @@ body.touch #whisper{top:30%}
           <h2>Chi indaga stanotte</h2>
           <div class="cards" id="pglist"></div>
           <div class="bio" id="pgbio"></div>
-          <button id="pgzoom" class="fsb" aria-pressed="false">Guarda il viso da vicino</button>
           <div class="tip">Colore del cappotto</div>
           <div class="sw" id="coats"></div>
         </section>
@@ -1469,13 +1468,12 @@ function loadNaomi3D(){
     // dita chiuse attorno al manico della torcia
     for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.9);
     if(B('RightHandThumb2'))B('RightHandThumb2').rotateZ(.4);
-    for(const k in bones)if(/^LeftHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(.25);
     M.updateMatrixWorld(true);
     try{fpArm3D=bakeFPArm(M,B)}catch(e){console.warn('Braccio 3D non pronto',e)}
     // nel menu niente torcia: braccio destro di nuovo libero, lungo il fianco come il sinistro
     for(const[b,q]of freeR)b.quaternion.copy(q);M.updateMatrixWorld(true);
     aim(B('RightArm'),B('RightForeArm'),V(-.18,-1,.02));aim(B('RightForeArm'),B('RightHand'),V(-.08,-1,.2));
-    for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.25);
+    relaxHands(bones);
     mTorch.visible=false;
     attachFP3D();
     // via la Naomi fatta a forme
@@ -1497,7 +1495,11 @@ function loadNaomi3D(){
     naomi.userData.head=new THREE.Object3D();      // la vecchia testa non serve più
     // animazioni: respiro da ferma, ogni tanto si guarda intorno inquieta; il braccio con la torcia resta fermo
     if(g.animations&&g.animations.length){
+      g.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(t.name))});
       const mix=new THREE.AnimationMixer(M),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
+      const feet=Object.keys(bones).filter(k=>/^(Left|Right)(Foot|ToeBase)$/.test(k)).map(k=>bones[k]);
+      const lowY=()=>{let y=1e9;const v=new THREE.Vector3();for(const b of feet){b.getWorldPosition(v);naomi.worldToLocal(v);y=Math.min(y,v.y)}return y};
+      M.updateMatrixWorld(true);naomi3D.feet=feet;naomi3D.lowY=lowY;naomi3D.restLow=lowY();
       const keepB=[];
       Object.assign(naomi3D,{mix,A,keepB,cur:A.fermo||null,next:9});
       if(A.fermo)A.fermo.play()}
@@ -1535,6 +1537,24 @@ function attachFP3D(){
   fpArm3D.position.set(0,.18,0);fpArm3D.rotation.set(0,FP_ROLL,0);fpArm.add(fpArm3D)}
 let FP_ROLL=-Math.PI/2;
 const _e=new THREE.Euler(),_q=new THREE.Quaternion();
+// mano a riposo: ogni falange un poco piegata, di più verso il mignolo; il pollice accostato
+function relaxHands(bones){
+  const P=b=>new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  // ruota l'osso in modo che la sua direzione (verso il figlio) vada verso "to", nello spazio del mondo
+  const turn=(bone,child,to)=>{bone.updateMatrixWorld(true);const cur=P(child).sub(P(bone)).normalize(),
+    dq=new THREE.Quaternion().setFromUnitVectors(cur,to.clone().normalize()),wq=bone.getWorldQuaternion(new THREE.Quaternion()),
+    pq=bone.parent.getWorldQuaternion(new THREE.Quaternion());bone.quaternion.copy(pq.invert().multiply(dq.multiply(wq)));bone.updateMatrixWorld(true)};
+  const bend={Index:[.28,.42,.26],Middle:[.32,.46,.28],Ring:[.36,.5,.3],Pinky:[.4,.52,.3]};
+  for(const side of['Left','Right']){const s=side==='Left'?1:-1,H=n=>bones[side+'Hand'+n];
+    const m1=H('Middle1'),m2=H('Middle2');if(!m1||!m2)continue;
+    // dita accostate: indice, anulare e mignolo si chiudono verso il medio invece di stare a ventaglio
+    m1.parent.updateMatrixWorld(true);
+    const md=P(m2).sub(P(m1)).normalize();
+    for(const fn of['Index','Ring','Pinky']){const f1=H(fn+'1'),f2=H(fn+'2');if(!f1||!f2)continue;
+      const d=P(f2).sub(P(f1)).normalize();turn(f1,f2,d.lerp(md,.75))}
+    // poi ogni falange un poco piegata, di più verso il mignolo
+    for(const fn in bend)for(let i=1;i<=3;i++){const b=H(fn+i);if(b)b.rotateZ(s*bend[fn][i-1])}
+    for(let i=2;i<=3;i++){const b=H('Thumb'+i);if(b)b.rotateZ(-s*.15)}}}
 function poseNaomi3D(t,dt){if(!naomi3D)return;
   const N=naomi3D;
   if(N.mix){
@@ -1542,6 +1562,7 @@ function poseNaomi3D(t,dt){if(!naomi3D)return;
       if(N.cur===f){g.reset().play();g.crossFadeFrom(f,.6,false);N.cur=g;N.next=t+g.getClip().duration-.7}
       else{f.reset().play();f.crossFadeFrom(g,.7,false);N.cur=f;N.next=t+12+Math.random()*8}}
     N.mix.update(Math.min(dt||0,.1));
+    if(N.feet&&N.feet.length){N.M.position.y=0;N.M.updateMatrixWorld(true);N.M.position.y=N.restLow-N.lowY()}
     for(const[b,q]of N.keepB)b.quaternion.copy(q);
     return}
   _e.set(Math.sin(t*.45)*.03,Math.sin(t*.6)*.12,0);naomi3D.head.quaternion.copy(naomi3D.headQ).multiply(_q.setFromEuler(_e));
@@ -1557,9 +1578,9 @@ function menuView(){const w=innerWidth,h=innerHeight,phone=w<=900||h<=520;let ke
 function renderMenu(dt){
   mGT+=dt;
   const wide=!menuView();const ox=wide?-.62:0;
-  mZoom+=((mZoomOn?1:0)-mZoom)*Math.min(1,dt*3);const zz=mZoom*mZoom*(3-2*mZoom),zx=ox*(1-zz*.84);
-  mCam.position.set(zx,1.1+zz*.33,3.3-zz*2.72);mCam.lookAt(zx,.86+zz*.56,0);
-  if(mDrag===null)mRot+=((mZoomOn?0:Math.sin(mGT*.25)*.35)-mRot)*dt*.6;
+  const D=2.75,zx=ox*D/3.3;      // più vicina: si vede bene il viso e tutta la figura
+  mCam.position.set(zx,1.02,D);mCam.lookAt(zx,.79,0);
+  if(mDrag===null)mRot+=(Math.sin(mGT*.25)*.3-mRot)*dt*.6;
   naomi.rotation.y=mRot;
   const H=naomi.userData.head;H.rotation.y=Math.sin(mGT*.6)*.12;H.rotation.x=Math.sin(mGT*.45)*.03;
   naomi.position.y=Math.sin(mGT*1.6)*.004;poseNaomi3D(mGT,dt);
@@ -2292,7 +2313,7 @@ function renderMenuUI(){
   renderProg();
   const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-se').value=o.se;
 }
-$('pgzoom').addEventListener('click',()=>{mZoomOn=!mZoomOn;if(mZoomOn)mRot=0;$('pgzoom').textContent=mZoomOn?'Torna a figura intera':'Guarda il viso da vicino';$('pgzoom').setAttribute('aria-pressed',mZoomOn);sfx.click()});
+
 $('coats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;setCoat(+b.dataset.c);sfx.click();renderMenuUI()});
 $('maplist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;SET.map=+b.dataset.m;save();sfx.click();renderMenuUI()});
 function stars(n){return '★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'</span>'}
