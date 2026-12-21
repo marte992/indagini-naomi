@@ -2,7 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#050707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Le indagini paranormali di Naomi</title>
 <meta name="claude:search" content="Gioco horror 3D in prima persona nel browser con Naomi, una bambina di 11 anni bionda con gli occhiali che indaga sulle case infestate. Schermata di caricamento, menu con il personaggio 3D, scelta tra tre mappe tra cui un appartamento costruito su una planimetria reale, zaino da preparare con gli strumenti e impostazioni di grafica e audio. Si esplora al buio con una torcia, si raccolgono prove con bussola, termometro, radio, cenere e specchio e si scopre quale entità abita la casa. Ghost hunting, horror investigativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -141,6 +142,41 @@ button:disabled{opacity:.45;cursor:default}
 #end .stats div{background:#101413;border-radius:8px;padding:10px 14px}
 #end .stats b{display:block;font-size:26px}
 #end .stats span{color:var(--dim);font-size:14px}
+/* schermo intero */
+.fsb{display:inline-flex;align-items:center;gap:8px}.fsb svg{flex:none}
+#mfs{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(20,26,25,.8);z-index:2}
+@media(max-width:900px){#mfs{position:static;align-self:flex-start}}
+/* comandi touch */
+#tc{position:absolute;inset:0;pointer-events:none;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+body.touch #tc{display:block}#tc[hidden]{display:none!important}
+#stick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(220,230,225,.28);background:rgba(10,14,13,.25);display:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(220,230,225,.35)}
+#stick.on{display:block}
+#stickhint{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));color:rgba(220,230,225,.5);font-size:13px;max-width:30vw}
+.tb{position:absolute;pointer-events:auto;border-radius:50%;width:62px;height:62px;min-height:0;padding:0;background:rgba(10,14,13,.55);border:1.5px solid rgba(220,230,225,.35);color:#e9ece4;font:600 12px Karla,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;touch-action:none}
+.tb.big{width:84px;height:84px;font-size:15px;border-color:var(--acc)}
+.tb.dn{background:rgba(134,214,203,.35)}
+#tUse{right:calc(24px + env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom))}
+#tAct{right:calc(120px + env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom))}
+#tTorch{right:calc(34px + env(safe-area-inset-right));bottom:calc(166px + env(safe-area-inset-bottom))}
+#tJour{right:calc(112px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom))}
+#tPause{left:50%;top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;margin-left:-23px;border-radius:10px}
+body.touch #bar{pointer-events:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-width:52vw;left:calc(16px + env(safe-area-inset-left));transform:none;justify-content:flex-start}
+body.touch #bar div{padding:8px 10px;font-size:12px}
+body.touch #cross{width:6px;height:6px;margin:-3px}
+body.touch #prompt{top:auto;bottom:calc(170px + env(safe-area-inset-bottom));white-space:normal;max-width:60vw;text-align:center}
+body.touch #calm{left:calc(16px + env(safe-area-inset-left))}body.touch #room{right:calc(16px + env(safe-area-inset-right))}
+#rotate{position:absolute;inset:0;z-index:9;background:#050707;color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;font-size:18px}
+@media (orientation:portrait){body.touch.playing #rotate{display:flex}}
+/* schermi bassi (telefono in orizzontale) */
+@media (max-height:520px){
+  .mcol{padding:10px 14px;gap:8px}.mcol h1{font-size:24px}#tabs button{min-height:36px;padding:4px 8px;font-size:13px}
+  .mfoot{padding-top:8px}#play{padding:8px 20px;font-size:16px}.panels h2{font-size:22px}
+  #journal h2,#pause h2{font-size:28px}.lead{margin:4px 0 12px;font-size:15px}.row{margin-top:10px}
+  #whisper{font-size:24px}#msg{font-size:15px;top:16%}#room b{font-size:15px}
+  #loading h1{font-size:28px}#loading .sub{margin:6px 0 16px}.torch{transform:scale(.7);margin-bottom:8px}#ltip{margin-top:14px}
+}
+@media (max-width:560px){#menu{background:rgba(3,5,5,.82)}.mcol h1{font-size:26px}#tabs button{flex:1 1 calc(50% - 6px);font-size:14px}}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px 20px;margin:14px 0 0;color:var(--dim);font-size:15px}
 .keys b{color:var(--ink);display:inline-block;min-width:66px}
 @media (prefers-reduced-motion:reduce){#whisper,#huntfx,.lbar i{transition:none}.torch i{animation:none}}
@@ -164,6 +200,17 @@ button:disabled{opacity:.45;cursor:default}
     <div id="prompt"></div>
     <div id="bar"></div>
   </div>
+
+  <div id="tc" hidden>
+    <div id="stick"><i></i></div>
+    <div id="stickhint">Trascina a sinistra per muoverti, a destra per guardarti intorno</div>
+    <button class="tb big" id="tUse">Usa</button>
+    <button class="tb" id="tAct">Porta<br>Armadio</button>
+    <button class="tb" id="tTorch">Torcia</button>
+    <button class="tb" id="tJour">Diario</button>
+    <button class="tb" id="tPause" aria-label="Pausa"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
+  </div>
+  <div id="rotate"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#86d6cb" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 15a9 9 0 0 0 6 6M21 9a9 9 0 0 0-6-6"/></svg><b>Gira il telefono in orizzontale</b><span class="tip">La casa si esplora meglio con lo schermo largo.</span></div>
 
   <!-- menu -->
   <div id="menu" class="ov" hidden>
@@ -222,6 +269,7 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div class="mfoot">
         <p id="summary"></p>
+        <button class="fsb" data-fs id="mfs2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button>
         <button id="play">Inizia partita</button>
       </div>
     </div>
@@ -244,7 +292,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="card">
       <h2>Pausa</h2>
       <p class="lead">La casa aspetta. Anche l'entità.</p>
-      <div class="row"><button class="main" id="resume">Riprendi</button><button id="tomenu">Torna al menu</button></div>
+      <div class="row"><button class="main" id="resume">Riprendi</button><button class="fsb" data-fs><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button><button id="tomenu">Torna al menu</button></div>
     </div>
   </div>
 
@@ -267,7 +315,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="lbar"><i id="lfill"></i></div>
     <div id="lstep">Scarico il motore 3D…</div>
     <p id="ltip"></p>
-    <p class="tip" id="touchwarn" hidden>Questo gioco richiede tastiera e mouse.</p>
+    <p class="tip" id="touchwarn" hidden>Sul telefono gioca in orizzontale: levetta a sinistra, sguardo a destra.</p>
   </div>
 </div>
 
@@ -280,7 +328,8 @@ const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 const TIPS=['Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso è bloccata: corri o nasconditi in un armadio.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
-if(matchMedia('(pointer:coarse)').matches)$('touchwarn').hidden=false;
+const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
+if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
 if(!window.THREE){$('lstep').textContent=location.protocol==='file:'?'Aperto come file, il motore 3D non si carica: apri il gioco dal sito o da un piccolo server (vedi README).':'Impossibile caricare il motore 3D. Ricarica la pagina.';throw new Error('three')}
 function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';if(t)$('lstep').textContent=t}
 
@@ -289,8 +338,9 @@ function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';if(t)$('lstep')
 let CS=2;const WH=2.7,EYE=1.45;
 
 /* ================= impostazioni e scelte salvate ================= */
-const DEF={q:'alta',br:50,fov:72,gr:true,bob:true,vm:80,vs:100,va:80,se:5,coat:0,map:0,kit:[0,1,2,3,5]};
+let DEF={q:'alta',br:50,fov:72,gr:true,bob:true,vm:80,vs:100,va:80,se:5,coat:0,map:0,kit:[0,1,2,3,5]};
 let SET=Object.assign({},DEF);
+if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
 function save(){try{localStorage.setItem('naomi-v1',JSON.stringify(SET))}catch(_){}}
 
@@ -1288,12 +1338,12 @@ addEventListener('keyup',e=>K[e.code]=false);
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
 addEventListener('wheel',e=>{if(phase!=='play'||!S.kit.length)return;S.slot=(S.slot+(e.deltaY>0?1:-1)+S.kit.length)%S.kit.length;S.tool=S.kit[S.slot]},{passive:true});
 let freeLook=false,mxN=.5,noLockSaid=false;
-function lockMouse(){if(freeLook)return;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>goFree())}catch(_){goFree()}}
+function lockMouse(){if(freeLook||TOUCH)return;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>goFree())}catch(_){goFree()}}
 function goFree(){freeLook=true;cv.style.cursor='none';if(S&&!noLockSaid){noLockSaid=true;say('Muovi il mouse per guardarti intorno: vicino ai bordi giri di continuo',5)}}
 document.addEventListener('pointerlockerror',goFree);
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&phase==='play'&&!freeLook)pauseGame()});
 cv.addEventListener('mousedown',()=>{
-  if(phase!=='play')return;
+  if(phase!=='play'||TOUCH)return;
   if((freeLook||document.pointerLockElement===cv)&&!S.hidden&&grabDoor())return;
   if(freeLook){useTool();return}
   mouseDown=true;if(document.pointerLockElement!==cv)lockMouse();else useTool();
@@ -1369,9 +1419,10 @@ function update(dt){
   S.a+=turn*2.2*dt;
   let mv=0;
   if(!S.hidden){
-    const fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0);
+    let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),amt=1,tRun=false;
+    if(TJ.id!==null&&TJ.m>.18){fw=-TJ.vy;st=TJ.vx;amt=Math.min(1,TJ.m/.75);tRun=TJ.m>.95}
     if(fw||st){
-      const run=(K.ShiftLeft||K.ShiftRight)&&S.stam>.05;const sp=(run?3.1:1.7)*dt;
+      const run=(K.ShiftLeft||K.ShiftRight||tRun)&&S.stam>.05;const sp=(run?3.1:1.7*amt)*dt;
       if(run)S.stam=Math.max(0,S.stam-dt*.2);
       const ca=Math.cos(S.a),sa=Math.sin(S.a),l=Math.hypot(fw,st);
       const dx=(ca*fw-sa*st)/l*sp,dy=(sa*fw+ca*st)/l*sp;
@@ -1380,7 +1431,7 @@ function update(dt){
       S.bob+=dt*(run?12:8);
     }
   }
-  if(!(K.ShiftLeft||K.ShiftRight)||!mv)S.stam=Math.min(1,S.stam+dt*.15);
+  if(!(K.ShiftLeft||K.ShiftRight||(TJ.id!==null&&TJ.m>.95))||!mv)S.stam=Math.min(1,S.stam+dt*.15);
   const room=roomAt(S.px,S.py);const inHome=room===S.home;
   let drain=.16;if(inHome)drain+=.35;if(!S.torch)drain+=.2;if(S.hunt>0)drain+=.5;if(S.hidden)drain+=.15;
   S.calm=Math.max(0,S.calm-drain*dt);
@@ -1499,8 +1550,9 @@ function hudTick(){
   $('msg').textContent=S.msgT>0?S.msg:'';
   $('whisper').style.opacity=S.wT>0?1:0;
   let p='';
-  if(S.hidden)p='E — esci dall\'armadio';
-  else{const c=front();if(c==='A')p='E — nasconditi nell\'armadio';else if(c==='D')p=S.guess?'E — esci e consegna il rapporto':'E — porta d\'ingresso (scegli prima un\'entità nel diario)'}
+  const kE=TOUCH?'Porta/Armadio':'E';
+  if(S.hidden)p=kE+' — esci dall\'armadio';
+  else{const c=front();if(c==='A')p=kE+' — nasconditi nell\'armadio';else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — porta d\'ingresso (scegli prima un\'entità nel diario)'}
   $('prompt').textContent=p;
   const html=S.kit.length?S.kit.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:''}</div>`).join(''):'<div>Zaino vuoto: solo la torcia</div>';
   if($('bar').innerHTML!==html)$('bar').innerHTML=html;
@@ -1515,17 +1567,17 @@ function renderJournal(){
 }
 $('evlist').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;S.marks[b.dataset.e]=(S.marks[b.dataset.e]+1)%3;sfx.click();renderJournal()});
 $('entlist').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.guess=S.guess===b.dataset.t?null:b.dataset.t;sfx.click();renderJournal()});
-function openJournal(){phase='journal';renderJournal();$('journal').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
-function closeJournal(){phase='play';$('journal').hidden=true;lockMouse()}
+function openJournal(){phase='journal';touchOff();renderJournal();$('journal').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
+function closeJournal(){phase='play';$('journal').hidden=true;lockMouse();touchOn()}
 $('jclose').onclick=closeJournal;
 
 /* ================= pausa e fine ================= */
 function silence(){if(AC){staticG.gain.value=0;huntG.gain.value=0}}
-function pauseGame(){if(phase!=='play')return;phase='pause';silence();$('pause').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
-function resume(){phase='play';$('pause').hidden=true;lockMouse()}
+function pauseGame(){if(phase!=='play')return;phase='pause';touchOff();silence();$('pause').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
+function resume(){phase='play';$('pause').hidden=true;lockMouse();touchOn()}
 $('resume').onclick=resume;
 function finish(dead){
-  phase='end';silence();document.exitPointerLock&&document.exitPointerLock();
+  phase='end';touchOff();silence();document.exitPointerLock&&document.exitPointerLock();
   const mins=(performance.now()-S.start)/60000,right=S.guess===S.type.id,gT=TYPES.find(t=>t.id===S.guess);
   let evOk=0;for(const e in S.marks)if((S.marks[e]===1&&has(e))||(S.marks[e]===2&&!has(e)))evOk++;
   const where=ROOMS[S.home].toLowerCase();
@@ -1540,9 +1592,43 @@ function toMenu(){
   silence();if(S&&S.ash){S.ash.forEach(a=>scene.remove(a.mesh));S.ash=[]}
   ghost.visible=false;gLight.intensity=0;
   ['hud','journal','pause','end'].forEach(id=>$(id).hidden=true);$('slats').className='fx';$('huntfx').style.opacity=0;
-  cv.style.cursor='';phase='menu';$('menu').hidden=false;renderMenuUI();
+  touchOff();cv.style.cursor='';phase='menu';$('menu').hidden=false;renderMenuUI();
 }
-$('tomenu').onclick=toMenu;$('endmenu').onclick=toMenu;
+$('tomenu').onclick=toMenu;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='play')pauseGame()});
+
+/* ================= schermo intero ================= */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsCan=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+function fsLabel(){const on=!!fsEl();document.querySelectorAll('[data-fs]').forEach(b=>{b.hidden=!fsCan;b.querySelector('span').textContent=on?'Esci da schermo intero':'Schermo intero';
+  b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')})}
+async function fsToggle(){try{if(fsEl()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+  else{const d=document.documentElement;await(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}}catch(_){document.querySelectorAll('[data-fs] span').forEach(x=>x.textContent='Non permesso da questo browser');setTimeout(fsLabel,2500);return}fsLabel()}
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',fsToggle));
+document.addEventListener('fullscreenchange',()=>{fsLabel();resize()});document.addEventListener('webkitfullscreenchange',()=>{fsLabel();resize()});fsLabel();
+
+/* ================= comandi touch ================= */
+const TJ={id:null,x0:0,y0:0,vx:0,vy:0,m:0},TL={id:null,x:0,y:0};
+function touchOn(){if(!TOUCH)return;$('tc').hidden=false;document.body.classList.add('playing')}
+function touchOff(){$('tc').hidden=true;document.body.classList.remove('playing');TJ.id=TL.id=null;TJ.m=0;$('stick').className='';doorHeld=null}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||phase!=='play')return;e.preventDefault();
+  if(e.clientX<innerWidth*.45&&TJ.id===null){TJ.id=e.pointerId;TJ.x0=e.clientX;TJ.y0=e.clientY;TJ.m=0;const st=$('stick');st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.className='on';st.firstElementChild.style.transform='';$('stickhint').hidden=true}
+  else if(TL.id===null){TL.id=e.pointerId;TL.x=e.clientX;TL.y=e.clientY}
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||phase!=='play')return;
+  if(e.pointerId===TJ.id){let dx=(e.clientX-TJ.x0)/55,dy=(e.clientY-TJ.y0)/55;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}TJ.vx=dx;TJ.vy=dy;TJ.m=Math.min(1,m);
+    $('stick').firstElementChild.style.transform=`translate(${dx*34}px,${dy*34}px)`}
+  else if(e.pointerId===TL.id){const k=.0055*SET.se/5;S.a+=(e.clientX-TL.x)*k;S.pitch=Math.max(-1.35,Math.min(1.35,S.pitch-(e.clientY-TL.y)*k));TL.x=e.clientX;TL.y=e.clientY}});
+function touchEnd(e){if(e.pointerId===TJ.id){TJ.id=null;TJ.m=0;$('stick').className=''}if(e.pointerId===TL.id)TL.id=null}
+cv.addEventListener('pointerup',touchEnd);cv.addEventListener('pointercancel',touchEnd);
+function tbtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('dn');initAudio();if(AC&&AC.state==='suspended')AC.resume();down()});
+  const off=e=>{b.classList.remove('dn');up&&up()};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
+tbtn('tUse',()=>{if(phase!=='play')return;if(!S.hidden&&grabDoor())return;useTool()},()=>{doorHeld=null});
+tbtn('tAct',()=>{if(phase==='play')interact()});
+tbtn('tTorch',()=>{if(phase==='play'){S.torch=!S.torch;sfx.click()}});
+tbtn('tJour',()=>{if(phase==='play')openJournal()});
+tbtn('tPause',()=>pauseGame());
+$('bar').addEventListener('pointerdown',e=>{if(phase!=='play')return;const d=e.target.closest('#bar>div');if(!d)return;const i=[...$('bar').children].indexOf(d);if(i>=0&&i<S.kit.length){S.slot=i;S.tool=S.kit[i];sfx.click()}e.preventDefault()});$('endmenu').onclick=toMenu;
 
 /* ================= menu: interfaccia ================= */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1586,7 +1672,7 @@ async function startGame(){
   if(CUR!==SET.map){showLoading('Preparo la mappa…');lprog(.3,'Costruisco '+MAPS[SET.map].name+'…');await nextFrame();buildHouse(SET.map);applyGraphics();lprog(.8,'Accendo le luci…');await nextFrame();R.compile(scene,cam);lprog(1);await nextFrame();hideLoading()}
   newGame();
   $('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;phase='play';
-  lockMouse();say('Trova la stanza più fredda. Premi J per il diario, P per la pausa.',5);
+  lockMouse();touchOn();say(TOUCH?'Trova la stanza più fredda. Tieni premuto Usa su una porta per muoverla.':'Trova la stanza più fredda. Premi J per il diario, P per la pausa.',5);
 }
 $('play').onclick=startGame;
 $('again').onclick=()=>{$('end').hidden=true;startGame()};
