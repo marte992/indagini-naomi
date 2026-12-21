@@ -1502,10 +1502,7 @@ function loadNaomi3D(){
       const fingerPose=look?look.tracks.filter(isFinger).map(t=>{const n=t.getValueSize(),v=t.values.slice(0,n);
         return new THREE.QuaternionKeyframeTrack(t.name,[0],Array.from(v))}):[];
       g.animations.forEach(c=>{if(c===look)return;c.tracks=c.tracks.filter(t=>!isFinger(t)).concat(fingerPose.map(t=>t.clone()))});
-      // la radice del pollice ruotata da Mixamo piega la pelle del dorso della mano: quella resta nella posa di base
-      g.animations.forEach(c=>{c.tracks=c.tracks.filter(t=>!/HandThumb1\./.test(t.name))});
-      // pollice accostato all'indice, non aperto di lato
-      for(const[side,k]of[['Left',1],['Right',-1]]){const t=bones[side+'HandThumb1'];if(t){t.rotateZ(k*.8);t.rotateY(k*.5)}}
+
       const mix=new THREE.AnimationMixer(M),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
       const feet=Object.keys(bones).filter(k=>/^(Left|Right)(Foot|ToeBase)$/.test(k)).map(k=>bones[k]);
       const lowY=()=>{let y=1e9;const v=new THREE.Vector3();for(const b of feet){b.getWorldPosition(v);naomi.worldToLocal(v);y=Math.min(y,v.y)}return y};
