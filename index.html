@@ -1510,6 +1510,7 @@ function loadNaomi3D(){
       const feet=Object.keys(bones).filter(k=>/^(Left|Right)(Foot|ToeBase)$/.test(k)).map(k=>bones[k]);
       const lowY=()=>{let y=1e9;const v=new THREE.Vector3();for(const b of feet){b.getWorldPosition(v);naomi.worldToLocal(v);y=Math.min(y,v.y)}return y};
       naomi3D.arms=[[bones.LeftArm,.06],[bones.RightArm,-.06]].filter(x=>x[0]);
+      naomi3D.legs=[[bones.LeftUpLeg,-.045],[bones.RightUpLeg,.045]].filter(x=>x[0]);   // gambe un po' più strette
       naomi3D.fwd=new THREE.Vector3(0,0,1);
       M.updateMatrixWorld(true);naomi3D.feet=feet;naomi3D.lowY=lowY;naomi3D.restLow=lowY();
       // nel menu i piedi restano piatti come nella posa di base: niente talloni alzati
@@ -1581,6 +1582,9 @@ function poseNaomi3D(t,dt){if(!naomi3D)return;
     // braccia appena staccate dai fianchi: le mani non toccano i jeans
     if(N.arms){N.M.updateMatrixWorld(true);const ax=N.fwd.clone().applyQuaternion(N.M.getWorldQuaternion(new THREE.Quaternion()));
       for(const[b,a]of N.arms){const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()),R=new THREE.Quaternion().setFromAxisAngle(ax,a);
+        b.quaternion.premultiply(pq.clone().invert().multiply(R).multiply(pq))}}
+    if(N.legs){const ax=N.fwd.clone().applyQuaternion(N.M.getWorldQuaternion(new THREE.Quaternion()));
+      for(const[b,a]of N.legs){const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()),R=new THREE.Quaternion().setFromAxisAngle(ax,a);
         b.quaternion.premultiply(pq.clone().invert().multiply(R).multiply(pq))}}
     if(N.flat){N.M.updateMatrixWorld(true);const mq=N.M.getWorldQuaternion(new THREE.Quaternion());
       for(const[b,rel,loc]of N.flat){if(rel){const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();b.quaternion.copy(pq.multiply(mq.clone().multiply(rel)))}else b.quaternion.copy(loc);b.updateMatrixWorld(true)}}
