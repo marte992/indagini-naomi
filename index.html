@@ -1463,23 +1463,20 @@ function loadNaomi3D(){
         pq=bone.parent.getWorldQuaternion(new THREE.Quaternion());
       bone.quaternion.copy(pq.invert().multiply(dq.multiply(wq)));bone.updateMatrixWorld(true)};
     const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    const freeR=Object.keys(bones).filter(k=>/^RightArm$|^RightForeArm$|^RightHand/.test(k)).map(k=>[bones[k],bones[k].quaternion.clone()]);
     aim(B('LeftArm'),B('LeftForeArm'),V(.18,-1,.02));aim(B('LeftForeArm'),B('LeftHand'),V(.08,-1,.2));
     aim(B('RightArm'),B('RightForeArm'),V(-.14,-1,.32));aim(B('RightForeArm'),B('RightHand'),V(-.02,-.25,1));
     // dita chiuse attorno al manico della torcia
     for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.9);
     if(B('RightHandThumb2'))B('RightHandThumb2').rotateZ(.4);
     for(const k in bones)if(/^LeftHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(.25);
-    // la torcia passa nella mano vera
-    const hand=B('RightHand');hand.updateMatrixWorld(true);
-    const hp=new THREE.Vector3().setFromMatrixPosition(hand.matrixWorld),fw=naomi.localToWorld(V(0,0,1)).sub(naomi.localToWorld(V(0,0,0))).normalize();
-    const holder=new THREE.Object3D();hand.add(holder);
-    const put=(o,w)=>{o.position.copy(hand.worldToLocal(w.clone()))};
-    const tGeo=new THREE.CylinderGeometry(.016,.013,.17,16);tGeo.rotateX(Math.PI/2);
-    const torch=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({color:0x2a2d33,roughness:.4,metalness:.6}));torch.castShadow=true;
-    const tip=new THREE.Mesh(new THREE.CircleGeometry(.014,16),new THREE.MeshBasicMaterial({color:0xfff2d0}));tip.position.z=.086;torch.add(tip);
-    put(torch,hp.clone().addScaledVector(fw,.035));torch.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(naomi.getWorldQuaternion(new THREE.Quaternion())));hand.add(torch);
-    put(mTorch,hp.clone().addScaledVector(fw,.13));const tt=mTorch.target;tt.parent&&tt.parent.remove(tt);put(tt,hp.clone().addScaledVector(fw,3).add(V(0,-.9,0)));hand.add(mTorch,tt);
+    M.updateMatrixWorld(true);
     try{fpArm3D=bakeFPArm(M,B)}catch(e){console.warn('Braccio 3D non pronto',e)}
+    // nel menu niente torcia: braccio destro di nuovo libero, lungo il fianco come il sinistro
+    for(const[b,q]of freeR)b.quaternion.copy(q);M.updateMatrixWorld(true);
+    aim(B('RightArm'),B('RightForeArm'),V(-.18,-1,.02));aim(B('RightForeArm'),B('RightHand'),V(-.08,-1,.2));
+    for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.25);
+    mTorch.visible=false;
     attachFP3D();
     // via la Naomi fatta a forme
     for(const c of [...naomi.children])if(c!==M)c.visible=false;
@@ -1501,7 +1498,7 @@ function loadNaomi3D(){
     // animazioni: respiro da ferma, ogni tanto si guarda intorno inquieta; il braccio con la torcia resta fermo
     if(g.animations&&g.animations.length){
       const mix=new THREE.AnimationMixer(M),A={};g.animations.forEach(c=>{A[c.name]=mix.clipAction(c)});
-      const keepB=Object.keys(bones).filter(k=>/^RightArm$|^RightForeArm$|^RightHand/.test(k)).map(k=>[bones[k],bones[k].quaternion.clone()]);
+      const keepB=[];
       Object.assign(naomi3D,{mix,A,keepB,cur:A.fermo||null,next:9});
       if(A.fermo)A.fermo.play()}
   },undefined,e=>console.warn('Naomi 3D non caricata',e));
