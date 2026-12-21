@@ -27,7 +27,7 @@ body.touch.playing{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 #slats.on{display:block}
 #cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(220,215,200,.5)}
 h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
-button{font:600 16px Karla,sans-serif;min-height:44px;padding:10px 20px;border-radius:6px;border:1px solid #3a4644;background:#18201f;color:var(--ink);cursor:pointer}
+button{overflow-wrap:break-word;font:600 16px Karla,sans-serif;min-height:44px;padding:10px 20px;border-radius:6px;border:1px solid #3a4644;background:#18201f;color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button.main{background:var(--acc);color:#071513;border-color:var(--acc)}
@@ -60,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 .mcol{pointer-events:auto;width:min(560px,100%);display:flex;flex-direction:column;padding:22px clamp(16px,3vw,40px);gap:14px;height:100%}
 .mcol h1{font-size:clamp(30px,4vw,46px);color:#eef0e6;text-shadow:0 0 20px rgba(134,214,203,.3)}
 #tabs{display:flex;gap:6px;flex-wrap:wrap}
-#tabs button{flex:1 1 0;padding:8px 10px;font-size:15px;background:rgba(20,26,25,.8)}
+#tabs button{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:clamp(12px,1.15vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(20,26,25,.8)}
 #tabs button[aria-selected=true]{border-color:var(--warm);color:#fff;background:#2a2617}
 .panels{flex:1;overflow:auto;padding-right:4px}
 .panel{display:none}.panel.on{display:block}
@@ -1723,7 +1723,7 @@ function takePhoto(){if(S.film<=0){say('Il rullino è finito');return}
 let bagFrom='pause';
 function openBag(from){bagFrom=from;if(from==='play'){touchOff();document.exitPointerLock&&document.exitPointerLock()}$('pause').hidden=true;phase='bag';renderBag();$('bagov').hidden=false;sfx.zip()}
 function closeBag(){$('bagov').hidden=true;if(bagFrom==='pause'){phase='pause';$('pause').hidden=false}else{phase='play';lockMouse();touchOn()}}
-function toolCard(t,where,i){const T=TOOLS[t];const extra=t===3?S.ashLeft+' manciate':t===5?S.tea+' sorsi':t===7?S.film+' scatti':'';
+function toolCard(t,where,i){const T=TOOLS[t];const pl=(n,u,m)=>n+' '+(n===1?u:m);const extra=t===3?pl(S.ashLeft,'manciata','manciate'):t===5?pl(S.tea,'sorso','sorsi'):t===7?pl(S.film,'scatto','scatti'):'';
   return`<button class="bit" data-w="${where}" data-i="${i}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${T.ic}</svg><b>${T.n}</b>${extra?'<small>'+extra+'</small>':''}</button>`}
 function renderBag(){
   $('bhands').innerHTML=[0,1,2].map(i=>S.hand[i]!==undefined?toolCard(S.hand[i],'h',i):'<div class="bit empty"><b>Mano libera</b><small>tocca un oggetto nello zaino</small></div>').join('');
@@ -2034,12 +2034,12 @@ function finish(dead){
   const mins=(performance.now()-S.start)/60000,right=S.guess===S.type.id,gT=TYPES.find(t=>t.id===S.guess);
   let evOk=0;for(const e in S.marks)if((S.marks[e]===1&&has(e))||(S.marks[e]===2&&!has(e)))evOk++;
   const where=ROOMS[S.home].toLowerCase();
-  if(dead){sfx.scream();S.show=99;$('endt').textContent='Naomi non è più uscita';$('endd').textContent=`${S.type.name} l'ha trovata. La sua stanza era: ${where}.`}
+  if(dead){sfx.scream();S.show=99;$('endt').textContent='Naomi non è più uscita';$('endd').textContent=`${S.type.name} l'ha trovata. Si nascondeva qui: ${where}.`}
   else{$('endt').textContent=right?'Caso risolto':'Ipotesi sbagliata';
-    $('endd').textContent=right?`Era davvero ${S.type.name}, nella stanza: ${where}. ${MAPS[CUR].name} può tornare a dormire.`:`Hai indicato ${gT.name}, ma in casa c'era ${S.type.name} (${where}).`}
+    $('endd').textContent=right?`Era davvero ${S.type.name}: si nascondeva qui, ${where}. ${MAPS[CUR].name} può tornare a dormire.`:`Hai indicato ${gT.name}, ma in casa c'era ${S.type.name} (${where}).`}
   const score=dead?0:(right?100:20)+evOk*10+Math.round(S.calm/4)+Math.min(2,S.photos)*15;
   if(!S.done){S.done=true;showRewards(dead,right,score,evOk)}
-  $('ends').innerHTML=[[score,'punti'],[mins.toFixed(1)+' min','durata'],[evOk+'/'+Object.keys(EV).length,'prove segnate bene'],[S.photos,'foto dell\'entità'],[Math.round(S.calm)+'%','calma finale']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('ends').innerHTML=[[score,'punti'],[mins<1?Math.max(1,Math.round(mins*60))+' s':Math.floor(mins)+' min '+String(Math.round(mins%1*60)).padStart(2,'0')+' s','durata'],[evOk+'/'+Object.keys(EV).length,'prove segnate bene'],[S.photos,'foto dell\'entità'],[Math.round(S.calm)+'%','calma finale']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('hud').hidden=true;$('end').hidden=false;$('huntfx').style.opacity=0;
 }
 const MAPMUL={guardiano:1,salici:1.15,venerio:1.3};
@@ -2139,7 +2139,7 @@ function renderMenuUI(){
     TOOLS.map((t,i)=>{const on=SET.kit.includes(i),tr=tier(i);if(!tr)return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n}</b><span>${LV()>=SHOP[i].lv?'Si compra nel negozio':'Nel negozio dal livello '+SHOP[i].lv}</span></div></div>`;
       return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}</span></div></button>`}).join('');
   const evTools=SET.kit.filter(i=>TOOLS[i].ev).length;
-  $('kitwarn').textContent=used>=KM?'Lo zaino è pieno: togli qualcosa per fare spazio.':evTools<3?`Hai solo ${evTools} strumenti per le prove: sarà difficile capire quale entità c'è.`:'';
+  $('kitwarn').textContent=used>=KM?'Lo zaino è pieno: togli qualcosa per fare spazio.':evTools<3?`Hai solo ${evTools} ${evTools===1?'strumento':'strumenti'} per le prove: sarà difficile capire quale entità c'è.`:'';
   $('summary').innerHTML=`<b>Naomi</b> · ${esc(MAPS[SET.map].name)} · ${used} ${used===1?'strumento':'strumenti'}`;
   renderProg();
   const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-se').value=o.se;
