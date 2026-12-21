@@ -1446,6 +1446,7 @@ function loadNaomi3D(){
     M.traverse(o=>{
       if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;
       if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;
+        if([].concat(o.material).some(m=>m&&/glasses|lens/i.test(m.name)))o.castShadow=false;   // niente ombra degli occhiali sul viso
         const ms=Array.isArray(o.material)?o.material:[o.material];
         for(const m of ms){if(!m)continue;
           if(/lens/i.test(m.name)){m.transparent=true;m.opacity=.12;m.depthWrite=false}
