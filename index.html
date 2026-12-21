@@ -423,6 +423,7 @@ body.touch #whisper{top:30%}
 </div>
 
 <script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1416,7 +1417,7 @@ function makeNaomi(){
   return N;
 }
 
-function setCoat(i){SET.coat=i;coatMats.forEach(m=>m.color.setHex(COATS[i].h));save()}
+function setCoat(i){SET.coat=i;coatMats.forEach(m=>m.color.setHex(COATS[i].h));if(typeof naomi3D!=='undefined'&&naomi3D&&naomi3D.tint)naomi3D.tint(COATS[i].h);save()}
 
 /* ================= scena del menu ================= */
 let naomi,mGhost,mSpot,mTorch,mGT=0,mRot=0,mDrag=null,mZoom=0,mZoomOn=false;
@@ -1434,8 +1435,72 @@ function buildMenuScene(){
   naomi=makeNaomi();mScene.add(naomi);
   mTorch=new THREE.SpotLight(0xffe7c0,2.4,6,.38,.5,1.6);mTorch.position.set(.02,-.43,0);const tt=new THREE.Object3D();tt.position.set(.02,-3,0);
   naomi.userData.torchArm.add(mTorch,tt);mTorch.target=tt;
+  loadNaomi3D();
   mGhost=ghost.clone();mGhost.position.set(-1.9,0,-1.1);mGhost.rotation.y=.5;mGhost.visible=false;mScene.add(mGhost);
 }
+let naomi3D=null;
+function loadNaomi3D(){
+  if(!THREE.GLTFLoader)return;
+  new THREE.GLTFLoader().load('modelli/naomi.glb',g=>{
+    const M=g.scene,bones={};
+    M.traverse(o=>{
+      if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'')]=o;
+      if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;
+        const ms=Array.isArray(o.material)?o.material:[o.material];
+        for(const m of ms){if(!m)continue;
+          if(/lens/i.test(m.name)){m.transparent=true;m.opacity=.12;m.depthWrite=false}
+          else if(m.transparent||m.alphaTest>0||/long01|eyebrow|eyelash/i.test(m.name)){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;m.side=THREE.DoubleSide}
+          if(m.map)m.map.anisotropy=4}}});
+    const B=n=>bones[n];
+    if(!B('Head')||!B('RightArm')||!B('LeftArm')){console.warn('Naomi 3D: ossa mancanti');return}
+    naomi.add(M);M.updateMatrixWorld(true);
+    // posa naturale: braccia giù, il destro tiene la torcia davanti
+    const aim=(bone,child,dir)=>{bone.updateMatrixWorld(true);const a=new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld),
+        b=new THREE.Vector3().setFromMatrixPosition(child.matrixWorld),cur=b.sub(a).normalize(),
+        to=naomi.localToWorld(dir.clone().normalize()).sub(naomi.localToWorld(new THREE.Vector3())).normalize(),
+        dq=new THREE.Quaternion().setFromUnitVectors(cur,to),wq=bone.getWorldQuaternion(new THREE.Quaternion()),
+        pq=bone.parent.getWorldQuaternion(new THREE.Quaternion());
+      bone.quaternion.copy(pq.invert().multiply(dq.multiply(wq)));bone.updateMatrixWorld(true)};
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    aim(B('LeftArm'),B('LeftForeArm'),V(.18,-1,.02));aim(B('LeftForeArm'),B('LeftHand'),V(.08,-1,.2));
+    aim(B('RightArm'),B('RightForeArm'),V(-.14,-1,.32));aim(B('RightForeArm'),B('RightHand'),V(-.02,-.25,1));
+    // dita chiuse attorno al manico della torcia
+    for(const k in bones)if(/^RightHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(-.9);
+    if(B('RightHandThumb2'))B('RightHandThumb2').rotateZ(.4);
+    for(const k in bones)if(/^LeftHand(Index|Middle|Ring|Pinky)[123]$/.test(k))bones[k].rotateZ(.25);
+    // la torcia passa nella mano vera
+    const hand=B('RightHand');hand.updateMatrixWorld(true);
+    const hp=new THREE.Vector3().setFromMatrixPosition(hand.matrixWorld),fw=naomi.localToWorld(V(0,0,1)).sub(naomi.localToWorld(V(0,0,0))).normalize();
+    const holder=new THREE.Object3D();hand.add(holder);
+    const put=(o,w)=>{o.position.copy(hand.worldToLocal(w.clone()))};
+    const tGeo=new THREE.CylinderGeometry(.016,.013,.17,16);tGeo.rotateX(Math.PI/2);
+    const torch=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({color:0x2a2d33,roughness:.4,metalness:.6}));torch.castShadow=true;
+    const tip=new THREE.Mesh(new THREE.CircleGeometry(.014,16),new THREE.MeshBasicMaterial({color:0xfff2d0}));tip.position.z=.086;torch.add(tip);
+    put(torch,hp.clone().addScaledVector(fw,.035));torch.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(naomi.getWorldQuaternion(new THREE.Quaternion())));hand.add(torch);
+    put(mTorch,hp.clone().addScaledVector(fw,.13));const tt=mTorch.target;tt.parent&&tt.parent.remove(tt);put(tt,hp.clone().addScaledVector(fw,3).add(V(0,-.9,0)));hand.add(mTorch,tt);
+    // via la Naomi fatta a forme
+    for(const c of [...naomi.children])if(c!==M)c.visible=false;
+    let suit=null;M.traverse(o=>{if(o.isMesh&&/casualsuit/i.test(o.name+(o.material&&o.material.name||''))&&o.material.map)suit=o.material});
+    const tint=suit?(()=>{const img=suit.map.image,W=img.width,H=img.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      const cx=cv.getContext('2d');cx.drawImage(img,0,0);const src=cx.getImageData(0,0,W,H),orig=new Uint8ClampedArray(src.data);
+      const mask=new Uint8Array(W*H);
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,p=i*4,r=orig[p],g=orig[p+1],b=orig[p+2];
+        const inR=y<H*.43||(x>W*.72&&y>H*.56&&y<H*.97);const bg=Math.abs(r-g)<10&&Math.abs(g-b)<10&&r>178;
+        if(inR&&!bg&&orig[p+3]>127)mask[i]=1}
+      const tex=new THREE.CanvasTexture(cv);tex.flipY=false;tex.encoding=suit.map.encoding;tex.anisotropy=4;suit.map=tex;suit.needsUpdate=true;
+      return hex=>{const tr=(hex>>16&255),tg=(hex>>8&255),tb=hex&255,d=src.data;
+        for(let i=0;i<W*H;i++){if(!mask[i])continue;const p=i*4,l=(orig[p]*.3+orig[p+1]*.59+orig[p+2]*.11)/176;
+          d[p]=Math.min(255,tr*l);d[p+1]=Math.min(255,tg*l);d[p+2]=Math.min(255,tb*l)}
+        cx.putImageData(src,0,0);tex.needsUpdate=true}})():null;
+    if(tint)tint(COATS[SET.coat].h);
+    naomi3D={tint,M,head:B('Head'),neck:B('Neck'),headQ:B('Head').quaternion.clone(),spine:B('Spine2')||B('Spine1'),spineQ:(B('Spine2')||B('Spine1')).quaternion.clone()};
+    naomi.userData.head=new THREE.Object3D();      // la vecchia testa non serve più
+  },undefined,e=>console.warn('Naomi 3D non caricata',e));
+}
+const _e=new THREE.Euler(),_q=new THREE.Quaternion();
+function poseNaomi3D(t){if(!naomi3D)return;
+  _e.set(Math.sin(t*.45)*.03,Math.sin(t*.6)*.12,0);naomi3D.head.quaternion.copy(naomi3D.headQ).multiply(_q.setFromEuler(_e));
+  _e.set(Math.sin(t*1.6)*.012,0,0);naomi3D.spine.quaternion.copy(naomi3D.spineQ).multiply(_q.setFromEuler(_e))}
 let mView='';
 function menuView(){const w=innerWidth,h=innerHeight,phone=w<=900||h<=520;let key='d',ox=null;
   if(phone){const col=document.querySelector('#menu .mcol'),r=col&&col.getBoundingClientRect();
@@ -1452,7 +1517,7 @@ function renderMenu(dt){
   if(mDrag===null)mRot+=((mZoomOn?0:Math.sin(mGT*.25)*.35)-mRot)*dt*.6;
   naomi.rotation.y=mRot;
   const H=naomi.userData.head;H.rotation.y=Math.sin(mGT*.6)*.12;H.rotation.x=Math.sin(mGT*.45)*.03;
-  naomi.position.y=Math.sin(mGT*1.6)*.004;
+  naomi.position.y=Math.sin(mGT*1.6)*.004;poseNaomi3D(mGT);
   mTorch.intensity=2.4*(Math.random()<.015?.3:1);
   const cyc=mGT%14;mGhost.visible=cyc>9&&cyc<12.5;
   if(mGhost.visible)gMat.opacity=Math.sin((cyc-9)/3.5*Math.PI)*.45;
@@ -2164,7 +2229,7 @@ function miniMap(cvs,m){if(!m.grid)m.grid=m.make();const g=cvs.getContext('2d'),
 function renderMenuUI(){
   $('pglist').innerHTML=`<button class="pc sel"><b>Naomi</b><span>11 anni · investigatrice</span></button>`+
     `<button class="pc lock" disabled><b>???</b><span>In arrivo</span></button><button class="pc lock" disabled><b>???</b><span>In arrivo</span></button>`;
-  $('pgbio').innerHTML='<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli biondi a caschetto fermati da un fermaglio, occhiali sottili e la giacca azzurra. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.';
+  $('pgbio').innerHTML='<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.';
   if(LV()<COATLV[SET.coat]){setCoat(0)}
   $('coats').innerHTML=COATS.map((c,i)=>{const lk=LV()<COATLV[i];return`<button class="${i===SET.coat?'sel':''} ${lk?'lk':''}" data-c="${i}" ${lk?'disabled':''} style="background:#${c.h.toString(16).padStart(6,'0')}" aria-label="Giacca ${c.n}${lk?', dal livello '+COATLV[i]:''}" title="${c.n}${lk?' · dal livello '+COATLV[i]:''}">${lk?'<small>'+COATLV[i]+'</small>':''}</button>`}).join('');
   if(SET.map>=MAPS.length)SET.map=0;
