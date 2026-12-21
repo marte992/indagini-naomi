@@ -1479,6 +1479,8 @@ function loadNaomi3D(){
     const tip=new THREE.Mesh(new THREE.CircleGeometry(.014,16),new THREE.MeshBasicMaterial({color:0xfff2d0}));tip.position.z=.086;torch.add(tip);
     put(torch,hp.clone().addScaledVector(fw,.035));torch.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(naomi.getWorldQuaternion(new THREE.Quaternion())));hand.add(torch);
     put(mTorch,hp.clone().addScaledVector(fw,.13));const tt=mTorch.target;tt.parent&&tt.parent.remove(tt);put(tt,hp.clone().addScaledVector(fw,3).add(V(0,-.9,0)));hand.add(mTorch,tt);
+    try{fpArm3D=bakeFPArm(M,B)}catch(e){console.warn('Braccio 3D non pronto',e)}
+    attachFP3D();
     // via la Naomi fatta a forme
     for(const c of [...naomi.children])if(c!==M)c.visible=false;
     let suit=null;M.traverse(o=>{if(o.isMesh&&/casualsuit/i.test(o.name+(o.material&&o.material.name||''))&&o.material.map)suit=o.material});
@@ -1498,6 +1500,37 @@ function loadNaomi3D(){
     naomi.userData.head=new THREE.Object3D();      // la vecchia testa non serve più
   },undefined,e=>console.warn('Naomi 3D non caricata',e));
 }
+// avambraccio e mano destra del modello, fermati nella posa del menu, come oggetto normale (senza ossa)
+function bakeFPArm(M,B){
+  const keep=new Set(),names=[];
+  let body=null;M.traverse(o=>{if(o.isSkinnedMesh&&o.material&&/body/i.test(o.material.name))body=o});
+  if(!body)return null;
+  const sk=body.skeleton;sk.bones.forEach((b,i)=>{const n=b.name.replace(/^mixamorig:?/,'');if(/^RightForeArm|^RightHand/.test(n))keep.add(i)});
+  M.updateMatrixWorld(true);
+  const g=body.geometry,P=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,UV=g.attributes.uv,idx=g.index;
+  const own=new Float32Array(P.count);
+  for(let i=0;i<P.count;i++){let w=0;for(let k=0;k<4;k++)if(keep.has(SI.getComponent(i,k)))w+=SW.getComponent(i,k);own[i]=w}
+  const map=new Int32Array(P.count).fill(-1),pos=[],uv=[],ix=[],v=new THREE.Vector3();
+  const add=i=>{if(map[i]<0){map[i]=pos.length/3;v.fromBufferAttribute(P,i);body.boneTransform(i,v);v.applyMatrix4(body.matrixWorld);pos.push(v.x,v.y,v.z);uv.push(UV.getX(i),UV.getY(i))}return map[i]};
+  const N=idx?idx.count:P.count;
+  for(let t=0;t<N;t+=3){const a=idx?idx.getX(t):t,b=idx?idx.getX(t+1):t+1,c=idx?idx.getX(t+2):t+2;
+    if(own[a]>.5&&own[b]>.5&&own[c]>.5)ix.push(add(a),add(b),add(c))}
+  if(!ix.length)return null;
+  // sistema di riferimento del polso: y lungo l'avambraccio, x attraverso le nocche
+  const wp=o=>new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
+  const el=wp(B('RightForeArm')),wr=wp(B('RightHand')),ki=wp(B('RightHandIndex1')||B('RightHand')),kp=wp(B('RightHandPinky1')||B('RightHand'));
+  const Y=wr.clone().sub(el).normalize(),X=ki.clone().sub(kp);X.addScaledVector(Y,-X.dot(Y)).normalize();const Z=new THREE.Vector3().crossVectors(X,Y);
+  const basis=new THREE.Matrix4().makeBasis(X,Y,Z).setPosition(wr),inv=basis.clone().invert();
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ix);
+  geo.applyMatrix4(inv);geo.computeVertexNormals();
+  const m=body.material.clone();m.skinning=false;m.color.setHex(0xf0c6ae);   // un filo più calda: in prima persona la luce è fredda
+  const mesh=new THREE.Mesh(geo,m);mesh.castShadow=false;mesh.frustumCulled=false;return mesh}
+function attachFP3D(){
+  if(!fpArm||!fpArm3D||fpArm3D.parent===fpArm)return;
+  fpArm.userData.old.forEach(o=>o.visible=false);
+  // il polso va dove era il polso del vecchio braccio; il dorso della mano guarda in fuori
+  fpArm3D.position.set(0,.18,0);fpArm3D.rotation.set(0,FP_ROLL,0);fpArm.add(fpArm3D)}
+let FP_ROLL=-Math.PI/2;
 const _e=new THREE.Euler(),_q=new THREE.Quaternion();
 function poseNaomi3D(t){if(!naomi3D)return;
   _e.set(Math.sin(t*.45)*.03,Math.sin(t*.6)*.12,0);naomi3D.head.quaternion.copy(naomi3D.headQ).multiply(_q.setFromEuler(_e));
@@ -1565,7 +1598,7 @@ function buildBits(){
 
 /* ================= strumenti in mano ================= */
 const hand=new THREE.Group();hand.position.set(.24,-.22,-.45);cam.add(hand);
-const T3=[],EMFL=[];let thermo,radioS,mirS,photoS,sleeveMat,VCM;
+const T3=[],EMFL=[];let fpArm=null,fpArm3D=null;let thermo,radioS,mirS,photoS,sleeveMat,VCM;
 const VCRT=new THREE.WebGLRenderTarget(320,200),VCC=new THREE.PerspectiveCamera(58,1.6,.05,40);VCC.layers.enable(1);
 const flashL=new THREE.PointLight(0xf4f6ff,0,9,2);flashL.position.set(0,0,-.3);cam.add(flashL);
 function screenTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return{c,x:c.getContext('2d'),t}}
@@ -1640,6 +1673,7 @@ function buildTools(){
   const wr=new THREE.Mesh(new THREE.CylinderGeometry(.021,.024,.04,18),SKIN);wr.position.y=.18;wr.scale.z=.72;arm.add(wr);
   const hnd=makeHand(SKIN,NAIL,-1,[1.0,1.15,.75],[.45,.55,.4],.8);hnd.position.y=.195;hnd.rotation.set(0,-Math.PI/2,Math.PI);arm.add(hnd);
   arm.position.set(.085,-.155,.2);arm.rotation.x=-1.12;arm.rotation.z=.42;hand.add(arm);
+  arm.userData.old=[sl,wr,hnd];fpArm=arm;attachFP3D();
   hand.traverse(o=>{o.castShadow=false});
 }
 
