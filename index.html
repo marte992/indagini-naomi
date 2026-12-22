@@ -248,6 +248,31 @@ body.touch #whisper{top:30%}
   #loading h1{font-size:28px}#loading .sub{margin:6px 0 16px}.torch{transform:scale(.7);margin-bottom:8px}#ltip{margin-top:14px}
 }
 @media (max-width:560px){.mcol h1{font-size:24px}#tabs{display:grid;grid-template-columns:repeat(3,1fr)}#tabs button{font-size:13px;min-height:38px}#plv{padding:6px 10px}.lvb{width:34px;height:34px;font-size:15px}}
+/* menu compatto sui telefoni: pulsanti piccoli e più spazio per il personaggio */
+@media (max-width:900px) and (orientation:portrait){
+  #menu .mcol{height:auto;max-height:50%;padding:9px 12px calc(8px + env(safe-area-inset-bottom));gap:6px}
+  #menu .mcol h1{font-size:17px;line-height:1.15}
+  #plv{padding:4px 10px;gap:8px}.lvb{width:26px;height:26px;font-size:12px;box-shadow:0 0 0 1.5px #6e5418}.lvt b{font-size:12px}.lvt small{font-size:11px}.xpb{height:5px;margin:2px 0}.money{font-size:13px}.coin{width:15px;height:15px}
+  #tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;scrollbar-width:none;margin:0 -12px;padding:0 12px}#tabs::-webkit-scrollbar{display:none}
+  #tabs button{flex:none;min-height:30px;padding:3px 11px;font-size:12.5px;border-radius:8px}
+  .panels h2{font-size:16px;margin:2px 0 6px}
+  .cards{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}.pc{padding:6px 10px}.pc b{font-size:15px}.pc span{font-size:11.5px}
+  .bio{font-size:12.5px;padding:6px 10px;margin:7px 0}.tip{font-size:12px}.sw{gap:8px}.sw button{width:30px;height:30px}
+  .mapc{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:7px 9px}.mapc canvas{width:64px;height:48px}.mapc b{font-size:15px}.mapc span{font-size:11.5px}.mapc em{font-size:11px}
+  .items{gap:6px}.it{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:6px 9px}.it svg{width:28px;height:28px}.it b{font-size:13.5px}.it span{font-size:11.5px}.slots{font-size:13px;margin:0 0 6px}
+  .mfoot{flex-wrap:nowrap;gap:8px;padding-top:6px}#summary{display:none}
+  .mfoot .fsb{min-height:34px;padding:4px 10px;font-size:12.5px}#play{margin-left:auto;min-height:36px;padding:6px 18px;font-size:15px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #menu .mcol{padding-top:8px;padding-bottom:calc(6px + env(safe-area-inset-bottom));gap:5px;width:min(52vw,480px)}
+  #menu .mcol h1{font-size:17px}
+  #plv{padding:3px 10px}.lvb{width:24px;height:24px;font-size:11px}.lvt b{font-size:12px}.lvt small{font-size:11px}.xpb{height:5px;margin:1px 0}.money{font-size:13px}
+  #tabs{gap:4px}#tabs button{min-height:28px;padding:2px 6px;font-size:12px}
+  .panels h2{font-size:15px;margin:2px 0 5px}.cards{gap:6px}.pc{padding:6px 10px}.pc b{font-size:15px}.pc span{font-size:11.5px}.bio{font-size:12.5px;padding:6px 10px;margin:6px 0}
+  .mapc{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:7px 9px}.mapc canvas{width:64px;height:48px}.mapc b{font-size:15px}.mapc span{font-size:11.5px}
+  .it{grid-template-columns:30px minmax(0,1fr);gap:8px;padding:6px 9px}.it svg{width:28px;height:28px}.it b{font-size:13.5px}.it span{font-size:11.5px}
+  .mfoot{padding-top:5px}.mfoot .fsb{min-height:32px;padding:3px 10px;font-size:12.5px}#play{min-height:34px;padding:5px 16px;font-size:14px}
+}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px 20px;margin:14px 0 0;color:var(--dim);font-size:15px}
 .keys b{color:var(--ink);display:inline-block;min-width:66px}
 @media (prefers-reduced-motion:reduce){#whisper,#huntfx,.lbar i{transition:none}.torch i{animation:none}}
@@ -713,7 +738,7 @@ function rboxGeo(w,h,d,r,seg=3){r=Math.min(r,w/2-.0005,h/2-.0005,d/2-.0005);cons
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
   g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);return RBC[k]=g}
 // ombra morbida sotto i mobili appoggiati a terra
-let contactMat,contactGeo,aoMat,FISH=[],DOORS=[],LFIX=[],LSW=[],LON={},LF={};
+let contactMat,contactGeo,aoMat,FISH=[],DOORS=[],CLOS=[],CLF=new Set(),LFIX=[],LSW=[],LON={},LF={};
 function contactInit(){const t=ctex(128,128,(x)=>{x.fillStyle='#000';x.shadowColor='#000';x.shadowBlur=22;x.fillRect(30,30,68,68)});
   contactMat=new THREE.MeshBasicMaterial({color:0,map:t,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
   contactGeo=new THREE.PlaneGeometry(1,1);contactGeo.rotateX(-Math.PI/2);
@@ -771,12 +796,13 @@ function buildEnv(){const pm=new THREE.PMREMGenerator(R),s=new THREE.Scene();
 function buildHouse(i){
   if(house){scene.remove(house);house.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
   setMap(i);CUR=i;const m=MAPS[i],mid=m.id,fine=!!m.fine;
-  house=new THREE.Group();scene.add(house);colliders=[];FISH=[];DOORS=[];LFIX=[];LSW=[];LON={};LF={};
+  house=new THREE.Group();scene.add(house);colliders=[];FISH=[];DOORS=[];CLOS=[];CLF=new Set();LFIX=[];LSW=[];LON={};LF={};
   const G={};
   // quad con coordinate di texture legate al mondo: un riquadro di texture = 2 m di parete o di pavimento
   const quad=(key,a,b,c,d,n,uv)=>{const q=G[key]||(G[key]={p:[],n:[],u:[],i:[]});const o=q.p.length/3;q.p.push(...a,...b,...c,...d);for(let k=0;k<4;k++)q.n.push(...n);q.u.push(...uv);q.i.push(o,o+1,o+2,o,o+2,o+3)};
   const open=(x,y)=>!wallC(x,y);
-  const faceKey=(x,y,nx,ny)=>{const c=cell(x,y),w=cell(nx,ny);if(c==='g')return(ny+.5)*CS<m.houseZ?'X':'-';if(!fine){if(w==='A')return'A';if(w==='D')return'D';if(WINDOWS.has(nx+','+ny))return c+'w'}return c};
+  const GCL=[];if(!fine)for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(cell(x,y)!=='A')continue;for(const[dx,dy]of D4)if(open(x+dx,y+dy)&&cell(x+dx,y+dy)!=='g'){CLF.add(x+','+y+'|'+(x+dx)+','+(y+dy));GCL.push([x,y,dx,dy]);break}}
+  const faceKey=(x,y,nx,ny)=>{const c=cell(x,y),w=cell(nx,ny);if(c==='g')return(ny+.5)*CS<m.houseZ?'X':'-';if(!fine){if(w==='A')return CLF.has(nx+','+ny+'|'+x+','+y)?'-':c;if(w==='D')return'D';if(WINDOWS.has(nx+','+ny))return c+'w'}return c};
   // pavimento e soffitto: righe di caselle uguali unite in un solo rettangolo
   for(let y=0;y<MH;y++){let x=0;while(x<MW){if(!open(x,y)){x++;continue}const c=cell(x,y);let e=x;while(e<MW&&open(e,y)&&cell(e,y)===c)e++;
     const x0=x*CS,x1=e*CS,z0=y*CS,z1=(y+1)*CS;
@@ -831,6 +857,7 @@ function buildHouse(i){
     else if(key==='ceil')mm=mat(ceilTex,{roughness:1});else if(key==='A')mm=mat(closetTex,{roughness:.8});else if(key==='D')mm=mat(doorTex,{roughness:.8});
     else{const t=wallFor(mid,key);mm=fine?mat(t,{roughness:'bw'.includes(key)?.4:.92,normalMap:normalFrom(t.image,'bw'.includes(key)?4:1.4,'wn'+mid+key),normalScale:new THREE.Vector2(.7,.7)}):mat(t,{roughness:.95})}
     const me=new THREE.Mesh(geo,mm);me.receiveShadow=true;me.castShadow=key[0]!=='f'&&key!=='sk';house.add(me)}
+  for(const[x,y,dx,dy]of GCL)closetM((x+.5+dx*.5)*CS,(y+.5+dy*.5)*CS,dx,dy,CS,.66,WH,2.22,2,M.closetB,M.closetL,'knob');
   m.furnish();FD=null;porch.intensity=0;if(m.front)buildGarden(m,mid);buildNav();setupLights();
   mergeStatic(house);
   house.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material!==M.mirrorHi)o.material.envMapIntensity=.3});
@@ -1172,7 +1199,7 @@ function furnishVenerio(){
   F(415,942,497,986,0,.012,M.mat,false,.004);Cy(386,975,.1,0,.48,M.steel,true,24,.11);for(let i=0;i<2;i++){const u=rod(cm(386)+rnd(-.03,.03),.62,cm(975)+rnd(-.03,.03),.8,'y',pick([M.rubber,M.fabRed]),.012);u.rotation.z=rnd(-.15,.15)}
   pendant(445,880,'globe');sw(cm(501)+.12,cm(993)-.003,Math.PI);
   /* --- Camera --- */
-  F(541,0,823,59,0,2.45,M.oak,false,.01);fronts(541,0,823,59,.06,2.42,'S',6,M.oak,1,'bar');
+  closetM(cm(682),cm(59),0,1,2.82,.59,2.45,2.42,4,M.oak,M.oak,'bar');
   F(660,377,825,390,0,1.18,M.fabBeige,false,.05);for(let i=0;i<6;i++)for(let j=0;j<2;j++)Sp(680+i*26,377,.72+j*.25,.012,M.fabBeige);
   F(662,190,823,378,.12,.36,M.walnut,true,.02);feet(662,190,823,378,.12,M.dark,.025);F(665,193,820,376,.36,.56,M.linen,false,.07);
   F(663,191,822,318,.52,.62,M.duvet,false,.06);F(663,300,822,322,.6,.665,M.duvet,false,.035);F(661,191,664,318,.3,.6,M.duvet,false,.012);F(821,191,824,318,.3,.6,M.duvet,false,.012);
@@ -1184,7 +1211,7 @@ function furnishVenerio(){
   F(890,270,905,290,.95,1.03,M.brass,false,.006);Cy(898,320,.02,.95,1.07,M.glassC,false,16);Cy(906,330,.018,.95,1.04,M.glassC,false,16);
   wallPic(cm(890),1.05,cm(345),-Math.PI/2+.25,.13,.18,(x,w,h)=>{x.fillStyle='#6e7f8c';x.fillRect(0,0,w,h);x.fillStyle='#e6d3b0';x.beginPath();x.arc(w/2,h*.45,50,0,7);x.fill()},M.brass);
   mirrorWall(cm(930)-.003,1.55,cm(307),-Math.PI/2,.6,0,true);
-  F(530,220,590,355,0,2.2,M.lacq,false,.01);fronts(530,220,590,355,.05,2.18,'E',2,M.lacq,1,'bar');
+  closetM(cm(590),cm(287.5),1,0,1.35,.6,2.2,2.18,2,M.lacq,M.lacq,'bar');
   F(600,200,655,372,0,.01,M.mat,false,.004);
   windowCm('E',96,215,.9,2.2,{curtain:M.drape});doorwayCm(520,80,530,150,[530,150,600,150]);pendant(745,195,'drum');sw(cm(530)+.003,cm(165),Math.PI/2);
   /* --- Bagno --- */
@@ -1220,7 +1247,7 @@ function furnishVenerio(){
   teddy(735,900,.53,Math.PI+.3);
   for(const[x0,x1]of[[620,668],[762,817]]){F(x0,952,x1,993,.06,.5,M.birch,true,.01);fronts(x0,952,x1,993,.08,.48,'N',1,M.birch,2,'knob')}
   tlamp(644,972,.5,M.shadeFab,.7);dollM(cm(790),cm(972),.5);
-  F(530,935,620,993,0,2.2,M.birch,false,.01);fronts(530,935,620,993,.05,2.18,'N',2,M.birch,1,'bar');
+  closetM(cm(575),cm(935),0,-1,.9,.58,2.2,2.18,2,M.birch,M.birch,'bar');
   Cy(745,850,.75,0,.008,M.rugKids,false,64);
   wallPic(cm(530)+.02,1.55,cm(780),Math.PI/2,.5,.7,(x,w,h)=>{x.fillStyle='#14213d';x.fillRect(0,0,w,h);for(let i=0;i<80;i++){x.fillStyle=`rgba(255,255,230,${rnd(.3,1)})`;x.fillRect(rnd(0,w),rnd(0,h),2,2)}
     x.fillStyle='#e9e3cf';x.beginPath();x.arc(w*.65,h*.3,28,0,7);x.fill();x.fillStyle='#14213d';x.beginPath();x.arc(w*.7,h*.27,26,0,7);x.fill();x.fillStyle='#d65a4a';x.beginPath();x.moveTo(w*.3,h*.85);x.lineTo(w*.38,h*.55);x.lineTo(w*.46,h*.85);x.fill()},M.birch);
@@ -1615,8 +1642,9 @@ function menuView(){const w=innerWidth,h=innerHeight,phone=w<=900||h<=520;let ke
 function renderMenu(dt){
   mGT+=dt;
   const wide=!menuView();const ox=wide?-.62:0;
-  const D=2.75,zx=ox*D/3.3;      // più vicina: si vede bene il viso e tutta la figura
-  mCam.position.set(zx,1.02,D);mCam.lookAt(zx,.79,0);
+  // inquadratura pensata per personaggi alti fino a 1,90 m (papà e mamma), tutti alla stessa scala
+  const D=3.5,zx=ox*D/3.3;
+  mCam.position.set(zx,1.02,D);mCam.lookAt(zx,.95,0);
   if(mDrag===null)mRot+=(Math.sin(mGT*.25)*.3-mRot)*dt*.6;
   naomi.rotation.y=mRot;
   const H=naomi.userData.head;H.rotation.y=Math.sin(mGT*.6)*.12;H.rotation.x=Math.sin(mGT*.45)*.03;
@@ -1954,7 +1982,7 @@ let lockT=0;document.addEventListener('pointerlockchange',()=>{lockT=performance
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&phase==='play'&&!freeLook)pauseGame()});
 cv.addEventListener('mousedown',()=>{
   if(phase!=='play'||TOUCH)return;
-  if((freeLook||document.pointerLockElement===cv)&&!S.hidden&&(useSwitch()||grabDoor()))return;
+  if((freeLook||document.pointerLockElement===cv)&&(S.closet?useCloset():!S.hidden&&(useSwitch()||grabDoor()||useCloset())))return;
   if(freeLook){useTool();return}
   mouseDown=true;if(document.pointerLockElement!==cv)lockMouse();else useTool();
 });
@@ -2036,6 +2064,37 @@ function buildGarden(m,mid){const G=gardenMats(),f=m.front,hz=m.houseZ,XW=MW*CS;
     const c=new THREE.Mesh(new THREE.ConeGeometry(rnd(1,1.6),h*.8,9),G.leaf);c.position.set(px,h*.58,pz);c.castShadow=true;house.add(c)}
   sky.position.set(XW/2,0,z1);sky.visible=true}
 // la porta d'ingresso si chiude a chiave quando l'entità caccia
+// armadio: (cx,cz) centro della faccia con le ante, (nx,nz) verso la stanza, W larghezza, D profondità, H altezza, Hd altezza delle ante
+function closetM(cx,cz,nx,nz,W,D,H,Hd,n,mb,ml,handle){
+  if(!M.closetB){M.closetB=mat(null,{color:0x3a2616,roughness:.8});M.closetL=mat(null,{color:0x5a3d24,roughness:.6});M.closetIn=mat(null,{color:0x1c130c,roughness:.95})}
+  mb=mb||M.closetB;ml=ml||M.closetL;
+  const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=Math.atan2(nx,nz);house.add(g);
+  const bx=(w,h,d,x,y,z,m,p=g)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=me.receiveShadow=true;p.add(me);return me};
+  const t=.02;bx(W,H,t,0,H/2,-D+t/2,M.closetIn);bx(t,H,D,-W/2+t/2,H/2,-D/2,mb);bx(t,H,D,W/2-t/2,H/2,-D/2,mb);bx(W,t,D,0,H-t/2,-D/2,mb);bx(W,.05,D,0,.025,-D/2,M.closetIn);
+  if(H-Hd>.04)bx(W,H-Hd,t,0,(H+Hd)/2,-t/2,mb);
+  {const r=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,W-.06,10),M.steel||mb);r.rotation.z=Math.PI/2;r.position.set(0,Math.min(1.85,Hd-.2),-D/2);g.add(r);
+   if(W>.8)for(const sx of[-1,1])for(let k=0;k<2;k++){const c=bx(.04+Math.random()*.03,rnd(.7,1),rnd(.36,.46),sx*(W/2-.12-k*.12),Math.min(1.85,Hd-.2)-.45,-D/2,mat(null,{color:pick([0x3b3f4a,0x5a2c2c,0x2f4a3a,0x6a6458]),roughness:1}));c.rotation.y=rnd(-.15,.15)}}
+  const lw=W/n,leaves=[];
+  for(let i=0;i<n;i++){const left=i%2===0,hxl=-W/2+(left?i:i+1)*lw,lg=new THREE.Group();lg.position.set(hxl,0,.013);lg.userData.door=true;g.add(lg);
+    const sg=left?1:-1;bx(lw-.004,Hd-.01,.022,sg*lw/2,Hd/2+.005,0,ml,lg);bx(lw-.12,Hd*.38,.006,sg*lw/2,Hd*.72,.013,ml,lg);bx(lw-.12,Hd*.38,.006,sg*lw/2,Hd*.28,.013,ml,lg);
+    if(handle==='knob'){const k=new THREE.Mesh(new THREE.SphereGeometry(.02,12,8),M.brass||mb);k.position.set(sg*(lw-.06),1.05,.03);lg.add(k)}
+    else{const r=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.3,8),M.steel||mb);r.position.set(sg*(lw-.05),1.05,.03);lg.add(r)}
+    leaves.push({g:lg,sg})}
+  const tx=nz,tz=-nx,xs=[cx+tx*W/2,cx-tx*W/2,cx+tx*W/2-nx*D,cx-tx*W/2-nx*D],zs=[cz+tz*W/2,cz-tz*W/2,cz+tz*W/2-nz*D,cz-tz*W/2-nz*D];
+  const rect=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)];if(!CLOSET.size||!fineMap())colliders.push(rect);
+  CLOS.push({g,leaves,t:0,goal:null,nx,nz,rect,fx:cx+nx*.5,fz:cz+nz*.5,ix:cx-nx*D*.45,iz:cz-nz*D*.45})}
+const fineMap=()=>!!(MAPDEF&&MAPDEF.fine);
+function closetTick(dt){
+  for(const c of CLOS){if(c.goal==null)continue;const st=Math.sign(c.goal-c.t)*dt*2.2;c.t=Math.abs(c.goal-c.t)<=Math.abs(st)?c.goal:c.t+st;
+    for(const l of c.leaves)l.g.rotation.y=-l.sg*c.t*1.75;if(c.t===c.goal){if(c.t===0)sfx.knock(0,.15);c.goal=null}}
+  const h=!!(S.closet&&S.closet.t<.04);
+  if(h&&!S.hidden){const C=S.closet;S.seenHide=S.hunt>0&&dist(S.gx,S.gy,C.fx,C.fz)<8&&los(S.gx,S.gy,C.fx,C.fz)}
+  S.hidden=h}
+function toggleCloset(c){c.goal=c.t>.5?0:1;sfx.creak(0,.7)}
+function closetAtAim(){if(!CLOS.length)return null;const ca=Math.cos(S.a),sa=Math.sin(S.a);
+  for(let d=.2;d<=1.3;d+=.05){const x=S.px+ca*d,y=S.py+sa*d;for(const c of CLOS){const[a,b,e,f]=c.rect;if(x>a-.03&&x<e+.03&&y>b-.03&&y<f+.03)return c}if(solidM(x,y))return null}return null}
+function useCloset(){if(S.closet){toggleCloset(S.closet);return true}const c=closetAtAim();if(!c)return false;toggleCloset(c);return true}
+function enterCloset(c){S.closet=c;S.clLock=true;S.px=c.ix;S.py=c.iz;S.a=Math.atan2(c.nz,c.nx);S.pitch=0;S.crouch=false;sfx.creak(0,.4)}
 function frontDoorTick(){if(!FD)return;const hunting=S.hunt>0||S.pre>0;
   if(hunting&&!FD.locked){FD.locked=true;if(doorHeld===FD)doorHeld=null;
     if(roomAt(S.px,S.py)!=='g'&&dist(S.px,S.py,FD.hx,FD.hz)<FD.L+.45){S.px=FD.inX;S.py=FD.inZ}
@@ -2076,12 +2135,12 @@ function updRoomLights(dt){
     for(const f of LFIX){if(!LON[f.room])continue;const d=dist(S.px,S.py,f.x,f.z);if(d>15)continue;if(f.room===pr||los(S.px,S.py,f.x,f.z))RLC.push([d,f])}RLC.sort((a,b)=>a[0]-b[0])}
   for(let i=0;i<RL.length;i++){const l=RL[i],e=RLC[i];if(!e||!LON[e[1].room]){l.intensity=0;continue}const f=e[1];l.position.set(f.x,f.y,f.z);l.intensity=1.8*LF[f.room]}}
 function interact(){
-  if(S.hidden){S.hidden=false;sfx.creak(0,1);return}
+  if(S.closet){toggleCloset(S.closet);return}
   const it=itemAtAim();if(it){pickUp(it);return}
   if(useSwitch())return;
   const dr=doorAtAim();if(dr){toggleDoor(dr);return}
   const c=front();
-  if(c==='A'){S.hidden=true;S.seenHide=S.hunt>0&&los(S.gx,S.gy,S.px,S.py)&&dist(S.gx,S.gy,S.px,S.py)<8;sfx.creak(0,1)}
+  if(c==='A'){useCloset()}
   else if(c==='D'){
     if(S.hunt>0||S.pre>0){say('Il cancello non si apre durante la caccia');sfx.knock(0,1);return}
     if(!S.guess){say("Scegli un'entità nel diario (J) prima di uscire");return}
@@ -2135,7 +2194,7 @@ function doorHits(d,ang,x,y,r){const ex=d.hx+Math.cos(-ang)*d.L,ez=d.hz+Math.sin
 const doorRay=new THREE.Raycaster();let doorHeld=null;
 function doorAtAim(){if(!DOORS.length)return null;doorRay.setFromCamera({x:0,y:0},cam);doorRay.far=2.2;
   const h=doorRay.intersectObjects(DOORS.map(d=>d.g),true)[0];return h?DOORS.find(d=>{let o=h.object;while(o){if(o===d.g)return true;o=o.parent}return false}):null}
-function grabDoor(){const d=doorAtAim();if(!d)return false;if(d.locked){lockedMsg();return true}doorHeld=d;d.cr=0;d.goal=null;return true}
+function grabDoor(){const d=doorAtAim();if(!d)return false;toggleDoor(d);return true}
 function toggleDoor(d){if(d.locked){lockedMsg();return}d.goal=d.t>.5?0:1;sfx.creak(0,.6)}
 function moveDoors(dt){
   for(const d of DOORS){if(d.goal==null||d===doorHeld)continue;const st=Math.sign(d.goal-d.t)*dt*(d.slam?4:1.15);const nt=Math.abs(d.goal-d.t)<=Math.abs(st)?d.goal:d.t+st;
@@ -2155,15 +2214,17 @@ addEventListener('mouseup',()=>doorHeld=null);
 /* ================= logica ================= */
 function update(dt){
   S.t+=dt;moveDoors(dt);S.eye+=((S.crouch?EYE*.65:EYE)-S.eye)*Math.min(1,dt*9);
-  roomLightsTick(dt);frontDoorTick();if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
+  roomLightsTick(dt);frontDoorTick();closetTick(dt);if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
   let turn=(K.ArrowLeft?-1:0)+(K.ArrowRight?1:0);
   if(freeLook&&document.pointerLockElement!==cv){const E=.12;if(mxN<E)turn-=(E-mxN)/E*1.2;else if(mxN>1-E)turn+=(mxN-(1-E))/E*1.2}
   S.a+=turn*2.2*dt;
   let mv=0;
-  if(!S.hidden){
-    let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),amt=1,tRun=false;
-    if(TJ.id!==null&&TJ.m>.12){fw=-TJ.vy;st=TJ.vx;amt=Math.min(1,.35+TJ.m*.8);tRun=TJ.m>.97&&TJ.run}
-    if(fw||st){
+  let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),amt=1,tRun=false;
+  if(TJ.id!==null&&TJ.m>.12){fw=-TJ.vy;st=TJ.vx;amt=Math.min(1,.35+TJ.m*.8);tRun=TJ.m>.97&&TJ.run}
+  if(S.closet){const C=S.closet;if(!fw&&!st)S.clLock=false;if(!S.clLock&&C.t>.9&&(fw>.3||Math.abs(st)>.5)){S.closet=null;S.hidden=false;S.px=C.fx;S.py=C.fz;sfx.creak(0,.4)}}
+  else if(!S.hidden){
+    if(fw>.3){const C=closetAtAim();if(C&&C.t>.9&&dist(S.px,S.py,C.fx,C.fz)<.85)enterCloset(C)}
+    if(!S.closet&&(fw||st)){
       const run=(K.ShiftLeft||K.ShiftRight||tRun)&&S.stam>.05&&!S.crouch;const sp=(run?3.1:(S.crouch?.85:1.7)*amt)*dt;
       if(run)S.stam=Math.max(0,S.stam-dt*.2);
       const ca=Math.cos(S.a),sa=Math.sin(S.a),l=Math.hypot(fw,st);
@@ -2188,30 +2249,38 @@ function update(dt){
   if(AC){staticG.gain.value=S.tool===2&&!S.hidden?.05:0;huntG.gain.value=S.hunt>0?.06+.04*Math.sin(S.t*9):0;droneG.gain.value=.05+(inHome?.04:0)}
   hudTick();
 }
+// se il tratto davanti all'entità attraversa un'anta chiusa, prima la apre e aspetta
+function segX(ax,ay,bx,by,cx,cy,dx,dy){const o=(px,py,qx,qy,rx,ry)=>(qx-px)*(ry-py)-(qy-py)*(rx-px);
+  return o(ax,ay,bx,by,cx,cy)*o(ax,ay,bx,by,dx,dy)<0&&o(cx,cy,dx,dy,ax,ay)*o(cx,cy,dx,dy,bx,by)<0}
+function ghostDoor(){const p=S.gpath[Math.min(S.gpath.length-1,Math.max(1,Math.ceil(.55/CS)))];
+  for(const d of DOORS){if(d.front||d.t>.85)continue;if(dist(S.gx,S.gy,d.hx,d.hz)>d.L+1.2)continue;const a=doorAng(d),ex=d.hx+Math.cos(-a)*d.L,ez=d.hz+Math.sin(-a)*d.L;
+    if(segX(S.gx,S.gy,p[0],p[1],d.hx,d.hz,ex,ez)){if(d.goal!==1){d.goal=1;d.slam=S.hunt>0?1:0;sfx.creak(panOf(d.hx,d.hz),volOf(d.hx,d.hz)*1.6)}return true}}
+  return false}
 function ghostTarget(){
   const pool=S.type.stay||Math.random()<.8?cellsOf(S.home):cellsOf(MAPDEF.hall);
   if(has('C')&&S.ash.length&&Math.random()<.35){const a=pick(S.ash);return[a.x,a.y]}
   const c=pick(pool);return[toM(c[0]),toM(c[1])];
 }
 function followPath(sp,dt){
+  if(S.gpath.length&&ghostDoor())return false;
   let left=sp*dt;
   while(left>0&&S.gpath.length){const[tx,ty]=S.gpath[0];const d=dist(S.gx,S.gy,tx,ty);
     if(d<=left){S.gx=tx;S.gy=ty;left-=d;S.gpath.shift()}else{S.gx+=(tx-S.gx)/d*left;S.gy+=(ty-S.gy)/d*left;left=0}}
   return!S.gpath.length}
 function ghostUpdate(dt){
-  const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g';
+  const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g',tpx=S.closet?S.closet.fx:S.px,tpy=S.closet?S.closet.fz:S.py,gdT=dist(S.gx,S.gy,tpx,tpy);
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;a.mesh.material=ashMatS;sfx.crunch(panOf(a.x,a.y),volOf(a.x,a.y))}
   if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur;S.gRe=0;say('Caccia! Scappa o nasconditi',2)}return}
   if(S.hunt>0){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
     S.gRe-=dt;const found=!S.hidden||S.seenHide||(T.stay&&gd<4);
     if(S.gRe<=0){S.gRe=.45;
-      if(found)S.gpath=pathM(S.gx,S.gy,S.px,S.py);
+      if(found)S.gpath=pathM(S.gx,S.gy,tpx,tpy);
       else if(!S.gpath.length){const c=pick(Math.random()<.5?cellsOf(MAPDEF.hall):cellsOf(S.home));S.gpath=pathM(S.gx,S.gy,toM(c[0]),toM(c[1]))}}
-    if(found&&!out&&!S.hidden&&losG(S.gx,S.gy,S.px,S.py)&&gd<1.2){if(gd>.01){const m=Math.min(gd,T.spd*dt);S.gx+=(S.px-S.gx)/gd*m;S.gy+=(S.py-S.gy)/gd*m}}
+    if(found&&!out&&!S.hidden&&losG(S.gx,S.gy,tpx,tpy)&&gdT<1.2){if(gdT>.01){const m=Math.min(gdT,T.spd*dt);S.gx+=(tpx-S.gx)/gdT*m;S.gy+=(tpy-S.gy)/gdT*m}}
     else followPath(T.spd*(1+Math.min(.1,(S.lvl-1)/900))*(los(S.gx,S.gy,S.px,S.py)&&!S.hidden?1.12:1),dt);
     S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=.5;sfx.gstep(panOf(S.gx,S.gy),volOf(S.gx,S.gy)*(T.dark?.35:1))}
-    if(!S.hidden&&!out&&gd<.6){finish(true);return}
+    if(!S.hidden&&!out&&gdT<.6){finish(true);return}
     if(S.hidden&&found&&gd<1.4){finish(true);return}
     if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);makeOrbs()}}S.cool=rnd(25,40);const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];say('Il silenzio torna nella casa',2.5)}
     return;
@@ -2311,13 +2380,13 @@ function hudTick(){
   let p='';
   const kE=TOUCH?'Prendi/Porta':'E';
   const aimIt=!S.hidden&&itemAtAim();S.aimSw=!S.hidden&&!aimIt?switchAtAim():null;S.aimDoor=!S.hidden&&!aimIt&&!S.aimSw?doorAtAim():null;
-  if(TOUCH){const L=S.hidden?'Esci':aimIt?'Prendi':S.aimSw?(LON[S.aimSw.room]?'Spegni':'Accendi'):S.aimDoor?(S.aimDoor.t>.5?'Chiudi':'Apri'):front()==='A'?'Nasconditi':front()==='D'?'Esci':'Prendi<br>Porta';if($('tActL').innerHTML!==L)$('tActL').innerHTML=L}
-  if(S.hidden)p=kE+' — esci dall\'armadio';
+  if(TOUCH){const C=S.closet||(front()==='A'?closetAtAim():null);const L=S.closet?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):aimIt?'Prendi':S.aimSw?(LON[S.aimSw.room]?'Spegni':'Accendi'):S.aimDoor?(S.aimDoor.t>.5?'Chiudi':'Apri'):C?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):front()==='D'?'Esci':'Prendi<br>Porta';if($('tActL').innerHTML!==L)$('tActL').innerHTML=L}
+  if(S.closet)p=S.closet.t>.5?kE+' — chiudi le ante e nasconditi · '+(TOUCH?'muovi il joystick':'cammina')+' per uscire':kE+' — apri le ante dell\'armadio';
   else if(aimIt)p=(TOUCH?'Prendi':'E')+' — riprendi '+TOOLS[aimIt.id].n;
   else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E o clic')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
-  else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?' · per socchiuderla tieni premuto Usa e trascina':' · per socchiuderla tieni premuto il clic e muovi il mouse');
-  else{const c=front();if(c==='A')p=kE+' — nasconditi nell\'armadio';else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — cancello (scegli prima un\'entità nel diario)'}
+  else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?'':' (oppure clic)');
+  else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — cancello (scegli prima un\'entità nel diario)'}
   $('prompt').textContent=p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
   const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
@@ -2417,7 +2486,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TOUCH){TOUCH=tru
 cv.addEventListener('pointerup',touchEnd);cv.addEventListener('pointercancel',touchEnd);
 function tbtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('dn');initAudio();if(AC&&AC.state==='suspended')AC.resume();down()});
   const off=e=>{b.classList.remove('dn');up&&up()};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
-tbtn('tUse',()=>{if(phase!=='play')return;if(!S.hidden&&(useSwitch()||grabDoor()))return;useTool()},()=>{doorHeld=null});
+tbtn('tUse',()=>{if(phase!=='play')return;if(S.closet?useCloset():(useSwitch()||grabDoor()||useCloset()))return;useTool()},()=>{doorHeld=null});
 tbtn('tAct',()=>{if(phase==='play')interact()});
 tbtn('tThrow',()=>{if(phase==='play')dropTool(true)});
 tbtn('tPlace',()=>{if(phase==='play')dropTool(false)});
@@ -2546,7 +2615,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={get S(){return S},get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={get S(){return S},get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
