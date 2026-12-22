@@ -88,7 +88,9 @@ button:disabled{opacity:.45;cursor:default}
 button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #endrw .rw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
 #endrw .rw>div{background:#101413;border-radius:8px;padding:10px 14px}#endrw .rw b{font-size:22px;display:block}#endrw .rw span{color:var(--dim);font-size:14px}
-#endrw .lvbox{grid-column:span 2}#endrw .lvbox small{color:var(--dim)}
+#endrw .lost{color:#e8b38a;font-size:14px;margin:4px 0 10px}
+.shop .have{display:inline-block;margin:6px 8px 0 0;color:var(--dim);font-size:13px}.shop .have b{color:#e8c562}
+#endrw .lvbox{grid-column:span 2}{color:var(--dim)}
 .lvup{color:var(--warm);font:400 24px 'IM Fell English SC',serif;margin:6px 0}.unl{margin:4px 0 0;padding-left:20px;color:var(--acc)}
 @media (max-height:520px){#plv{padding:4px 10px;gap:8px}.lvb{width:34px;height:34px;font-size:15px}.money{font-size:15px}}
 .panel h2{font-size:28px;margin:4px 0 6px}
@@ -475,9 +477,12 @@ if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
 function save(){try{localStorage.setItem('naomi-v1',JSON.stringify(SET))}catch(_){}}
 /* ================= progressi: livello, esperienza, monete, strumenti ================= */
-const PDEF=()=>({v:1,xp:0,money:0,tools:{0:1,1:1,2:1,5:1},games:0,solved:0,best:0,photos:0});
+const PDEF=()=>({v:1,xp:0,money:0,tools:{0:1,1:1,2:1,5:1},stock:{3:0,5:2,9:0},games:0,solved:0,best:0,photos:0});
+const CONS=[3,5,9];                                         // cenere, tisana, crocifisso: si consumano se li usi
+const isCons=i=>CONS.includes(i),stock=i=>(PROG.stock&&PROG.stock[i])||0;
 let PROG=PDEF();
-try{const p=JSON.parse(localStorage.getItem('naomi-prog')||'null');if(p&&p.v===1)PROG=Object.assign(PDEF(),p)}catch(_){}
+function fixStock(p){if(!p.stock||typeof p.stock!=='object')p.stock={3:p.tools&&p.tools[3]?2:0,5:2,9:0};for(const i of[3,5,9])if(!(p.stock[i]>=0))p.stock[i]=0;return p}
+try{const p=JSON.parse(localStorage.getItem('naomi-prog')||'null');if(p&&p.v===1)PROG=fixStock(Object.assign(PDEF(),p))}catch(_){}
 function saveProg(){try{localStorage.setItem('naomi-prog',JSON.stringify(PROG))}catch(_){}}
 const LVMAX=100;
 const needXP=L=>50+10*L;                                    // esperienza per passare dal livello L al successivo
@@ -494,19 +499,21 @@ const SHOP=[
  {lv:1,p:0,up:[[6,120],[20,400]],t:['Gira da vicino (3,2 m)','Sente l\'entità più lontano (3,8 m)','Sente fino a 4,5 m e sbaglia meno']},
  {lv:1,p:0,up:[[6,120],[20,400]],t:['Lento e impreciso','Più rapido e preciso','Lettura istantanea al decimo di grado']},
  {lv:1,p:0,up:[[10,180],[25,500]],t:['Sussurri rari','Sussurri più frequenti','Capta quasi ogni sussurro']},
- {lv:2,p:50,up:[[10,150],[25,450]],t:['3 manciate','5 manciate','8 manciate']},
+ {lv:2,p:50,u:15,up:[[10,150],[25,450]],t:['3 manciate a sacchetto','5 manciate a sacchetto','8 manciate a sacchetto']},
  {lv:3,p:80,up:[[12,200],[28,550]],t:['Il volto appare di rado','Il volto appare più spesso','Riflette quasi sempre ciò che c\'è']},
- {lv:1,p:0,up:[[8,100],[22,350]],t:['1 sorso (+30 calma)','2 sorsi (+35 calma)','3 sorsi (+40 calma)']},
+ {lv:1,p:0,u:10,up:[[8,100],[22,350]],t:['1 sorso a thermos (+30 calma)','2 sorsi a thermos (+35 calma)','3 sorsi a thermos (+40 calma)']},
  {lv:4,p:120,up:[[14,260],[32,700]],t:['Sente a 1,6 m','Sente a 2,2 m','Sente a 2,8 m']},
  {lv:6,p:150,up:[[16,300],[35,800]],t:['4 scatti','6 scatti, più nitidi','9 scatti, coglie quasi tutto']},
- {lv:8,p:200,up:[[18,350],[40,900]],t:['Immagine scura e rumorosa','Immagine più chiara','Visione notturna limpida']}];
+ {lv:8,p:200,up:[[18,350],[40,900]],t:['Immagine scura e rumorosa','Immagine più chiara','Visione notturna limpida']},
+ {lv:5,p:100,u:30,up:[[15,250],[30,600]],t:['Protegge 3 m intorno · ferma 1 caccia','Protegge 4 m intorno · ferma 1 caccia','Protegge 5 m intorno · ferma 2 cacce']}];
+const CRU_R=()=>TV(9,[3,4,5]),CRU_N=()=>TV(9,[1,1,2]);
 const tier=i=>PROG.tools[i]||0;
 const TV=(i,a)=>a[Math.max(1,tier(i))-1];
-function ownedKit(){const m=kitMax();SET.kit=SET.kit.filter(i=>i<TOOLS.length&&tier(i)>0).slice(0,m)}
+function ownedKit(){const m=kitMax();SET.kit=SET.kit.filter(i=>i<TOOLS.length&&tier(i)>0&&(!isCons(i)||stock(i)>0)).slice(0,m)}
 // firma semplice: scopre i file rovinati o modificati a mano
 function sig(o){const t=JSON.stringify(o);let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function validProg(p){if(!p||p.v!==1)return false;for(const k of['xp','money','games','solved','best','photos'])if(typeof p[k]!=='number'||p[k]<0||!isFinite(p[k]))return false;
-  if(typeof p.tools!=='object')return false;for(const k in p.tools){const v=p.tools[k];if(!(+k>=0&&+k<TOOLS.length)||![1,2,3].includes(v))return false}return true}
+  if(typeof p.tools!=='object')return false;if(p.stock!=null){if(typeof p.stock!=='object')return false;for(const k in p.stock)if(!(p.stock[k]>=0&&p.stock[k]<1e5))return false}for(const k in p.tools){const v=p.tools[k];if(!(+k>=0&&+k<TOOLS.length)||![1,2,3].includes(v))return false}return true}
 
 /* ================= mappe ================= */
 const MAPS=[
@@ -1766,6 +1773,10 @@ function buildTools(){
    scr.position.set(-.06,.03,.085);scr.rotation.y=-1.4;g.add(scr);
    const strap=new THREE.Mesh(rboxGeo(.012,.05,.1,.005),mat(null,{color:0x0e0f10,roughness:.95}));strap.position.set(.034,0,0);g.add(strap);
    g.rotation.set(.06,.18,0);g.position.set(-.02,.0,-.06);T3.push(g)}
+  {const g=new THREE.Group(),wd=mat(null,{color:0x4a2c17,roughness:.55}),br=mat(null,{color:0xc9a24a,roughness:.3,metalness:.8});
+   const v=new THREE.Mesh(rboxGeo(.022,.17,.014,.003),wd),h=new THREE.Mesh(rboxGeo(.1,.022,.014,.003),wd);h.position.y=.04;g.add(v,h);
+   const pv=new THREE.Mesh(new THREE.BoxGeometry(.006,.15,.004),br),ph=new THREE.Mesh(new THREE.BoxGeometry(.084,.006,.004),br);pv.position.z=ph.position.z=.008;ph.position.y=.04;g.add(pv,ph);
+   g.userData.wood=wd;g.userData.brass=br;g.rotation.set(.1,-.3,.05);g.position.set(0,.02,0);T3.push(g)}
   T3.forEach(o=>{o.visible=false;hand.add(o)});
   sleeveMat=mat(null,{color:COATS[SET.coat].h,roughness:.85});coatMats.push(sleeveMat);
   skinMats();sleeveMat.side=THREE.DoubleSide;
@@ -1797,7 +1808,8 @@ const TOOLS=[
  {n:'Tisana',d:'Thermos con 2 sorsi: ogni sorso ridà 35 di calma.',ev:'',ic:'<rect x="16" y="12" width="16" height="30" rx="3"/><rect x="15" y="6" width="18" height="6" rx="1"/><path d="M20 22h8"/>'},
  {n:'Lettore EMF',d:'Cinque lucine: dove l\'entità ha toccato qualcosa si accendono. Il livello 5 è una prova.',ev:'E',ic:'<rect x="15" y="6" width="18" height="36" rx="4"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/><circle cx="24" cy="12" r="1.6" fill="currentColor"/><circle cx="29" cy="12" r="1.6"/><rect x="19" y="19" width="10" height="14" rx="1"/>'},
  {n:'Fotocamera',d:'6 scatti con il flash: a volte la foto mostra ciò che l\'occhio non vede.',ev:'',ic:'<rect x="6" y="14" width="36" height="24" rx="4"/><circle cx="24" cy="26" r="7"/><path d="M16 14l3-5h10l3 5"/><circle cx="36" cy="19" r="1.5" fill="currentColor"/>'},
- {n:'Videocamera',d:'Visione notturna: solo sul suo schermo si vedono le sfere di luce.',ev:'O',ic:'<rect x="6" y="15" width="26" height="20" rx="3"/><path d="M32 21l10-5v18l-10-5z"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>'}];
+ {n:'Videocamera',d:'Visione notturna: solo sul suo schermo si vedono le sfere di luce.',ev:'O',ic:'<rect x="6" y="15" width="26" height="20" rx="3"/><path d="M32 21l10-5v18l-10-5z"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>'},
+ {n:'Crocifisso',d:'Posalo a terra: vicino a lui l\'entità non riesce a cominciare una caccia. Se la ferma, si annerisce e va ricomprato.',ev:'',ic:'<path d="M24 5v38M13 15h22"/><path d="M19 43h10"/>'}];
 const TORCH_IC='<path d="M20 30l-6 12h8l4-12"/><rect x="17" y="10" width="14" height="20" rx="3"/><path d="M17 16h14M24 4v3M33 6l-2 3M15 6l2 3"/>';
 const HANDMAX=3;
 const WHISPERS=['…qui…','…freddo…','…vattene…','…dietro di te…','…mia…','…non uscire…','…buio…','…ti vedo…'];
@@ -1862,8 +1874,8 @@ function newGame(){
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
   S={px:m.start[0],py:m.start[1],a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:true,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(6,12),hunt:0,pre:0,cool:20,gRe:0,
-     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),closet:null,clLock:false,temp:18,tempShow:18,tempT:0,radioT:3,mirT:3,face:0,needle:0,flick:0,
-     stepT:0,hbT:0,gstepT:0,t:0,bob:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,start:performance.now()};
+     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,temp:18,tempShow:18,tempT:0,radioT:3,mirT:3,face:0,needle:0,flick:0,
+     stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,start:performance.now()};
   makeOrbs();drawPhoto(null);renderJournal();
   if(VCM){VCM.uniforms.gn.value=TV(8,[14,22,32]);VCM.uniforms.nz.value=TV(8,[.2,.12,.05])}
 }
@@ -1886,9 +1898,9 @@ function moveOrbs(dt){if(!orbs)return;const p=orbs.geometry.attributes.position.
   orbs.geometry.attributes.position.needsUpdate=true}
 
 /* ---------- oggetti nel mondo: lanciati, appoggiati, ripresi ---------- */
-const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0];
+const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2];
 function clearWorld(){if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
-function worldItem(id){const h=new THREE.Group(),c=T3[id].clone();c.position.set(0,0,0);c.rotation.set(LIE[id],0,0);c.visible=true;h.add(c);
+function worldItem(id){const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(S.cruCh<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(LIE[id],0,0);c.visible=true;h.add(c);
   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});h.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);h.userData.off=-b.min.y;scene.add(h);return h}
 const supRay=new THREE.Raycaster();
 function dropTool(force){
@@ -1903,6 +1915,18 @@ function dropTool(force){
     sfx.click()}
   m.rotation.y=-S.a;m.position.set(it.x,it.y+m.userData.off,it.z);S.items.push(it);
 }
+let cruRing=null;
+function cruArea(){if(!cruRing){const g=new THREE.Group();
+    const fill=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0xf3d27a,transparent:true,opacity:.06,depthWrite:false}));
+    const ring=new THREE.Mesh(new THREE.RingGeometry(.975,1,96),new THREE.MeshBasicMaterial({color:0xf3d27a,transparent:true,opacity:.55,depthWrite:false}));
+    fill.rotation.x=ring.rotation.x=-Math.PI/2;g.add(fill,ring);g.renderOrder=2;g.userData.ring=ring;g.userData.fill=fill;cruRing=g;scene.add(g)}return cruRing}
+function cruTick(dt){const it=S.items.find(o=>o.id===9&&o.rest),on=!!it&&S.cruCh>0,g=cruArea();g.visible=on;
+  if(on){const r=CRU_R();g.position.set(it.x,.018,it.z);g.scale.setScalar(r);const p=.45+.15*Math.sin(S.t*2.4);g.userData.ring.material.opacity=p;g.userData.fill.material.opacity=.05+.02*Math.sin(S.t*2.4)}
+  if(S.cruFx>0){S.cruFx-=dt;const k=Math.max(0,S.cruFx/1.2);for(const o of S.items)if(o.id===9)o.mesh.traverse(m=>{if(m.isMesh&&m.material.emissive){m.material.emissive.setRGB(1*k,.7*k,.25*k)}})}}
+function cruStopsHunt(){const it=S.items.find(o=>o.id===9&&o.rest);if(!it||S.cruCh<=0||dist(S.gx,S.gy,it.x,it.z)>CRU_R())return false;
+  S.cruCh--;S.used[9]=true;S.cruFx=1.2;S.cool=rnd(18,28);tone(196,98,.9,.16,'sawtooth');burst(.5,1800,1.5,.25*volOf(it.x,it.z)+.08,panOf(it.x,it.z));
+  if(S.cruCh<=0){const burnt=mat(null,{color:0x141110,roughness:1});it.mesh.traverse(m=>{if(m.isMesh)m.material=burnt});say('Il crocifisso ha fermato una caccia e si è annerito: non protegge più',4)}
+  else say('Un lampo dal crocifisso: ha fermato una caccia. Può fermarne ancora '+S.cruCh,4);return true}
 function moveItems(dt){
   for(const it of S.items){if(it.rest)continue;const r=.07;
     it.vy-=9.8*dt;let nx=it.x+it.vx*dt,nz=it.z+it.vz*dt;
@@ -1946,7 +1970,7 @@ function takePhoto(){if(S.film<=0){say('Il rullino è finito');return}
 let bagFrom='pause';
 function openBag(from){bagFrom=from;if(from==='play'){touchOff();document.exitPointerLock&&document.exitPointerLock()}$('pause').hidden=true;phase='bag';renderBag();$('bagov').hidden=false;sfx.zip()}
 function closeBag(){$('bagov').hidden=true;if(bagFrom==='pause'){phase='pause';$('pause').hidden=false}else{phase='play';lockMouse();touchOn()}}
-function toolCard(t,where,i){const T=TOOLS[t];const pl=(n,u,m)=>n+' '+(n===1?u:m);const extra=t===3?pl(S.ashLeft,'manciata','manciate'):t===5?pl(S.tea,'sorso','sorsi'):t===7?pl(S.film,'scatto','scatti'):'';
+function toolCard(t,where,i){const T=TOOLS[t];const pl=(n,u,m)=>n+' '+(n===1?u:m);const extra=t===3?pl(S.ashLeft,'manciata','manciate'):t===5?pl(S.tea,'sorso','sorsi'):t===7?pl(S.film,'scatto','scatti'):t===9?(S.cruCh?'ferma '+pl(S.cruCh,'caccia','cacce'):'annerito'):'';
   return`<button class="bit" data-w="${where}" data-i="${i}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${T.ic}</svg><b>${T.n}</b>${extra?'<small>'+extra+'</small>':''}</button>`}
 function renderBag(){
   $('bhands').innerHTML=[0,1,2].map(i=>S.hand[i]!==undefined?toolCard(S.hand[i],'h',i):'<div class="bit empty"><b>Mano libera</b><small>tocca un oggetto nello zaino</small></div>').join('');
@@ -2161,11 +2185,12 @@ function useTool(){
     if(S.ashLeft<=0){say('La cenere è finita');return}
     const x=S.px+Math.cos(S.a)*.8,y=S.py+Math.sin(S.a)*.8;if(solidM(x,y)||!los(S.px,S.py,x,y))return;
     const m=new THREE.Mesh(ashGeo,ashMat);m.position.set(x,.012+S.ash.length*.001,y);m.rotation.y=Math.random()*6;m.receiveShadow=true;scene.add(m);
-    S.ash.push({x,y,step:0,mesh:m});S.ashLeft--;sfx.ash();
+    S.ash.push({x,y,step:0,mesh:m});S.ashLeft--;S.used[3]=true;sfx.ash();
   }else if(S.tool===5){
     if(S.tea<=0){say('Il thermos è vuoto');return}
-    S.tea--;S.calm=Math.min(100,S.calm+TV(5,[30,35,40]));sfx.drink();say('La tisana calda ti rimette in sesto');
+    S.tea--;S.used[5]=true;S.calm=Math.min(100,S.calm+TV(5,[30,35,40]));sfx.drink();say('La tisana calda ti rimette in sesto');
   }else if(S.tool===7)takePhoto();
+  else if(S.tool===9)dropTool(false);
 }
 function say(t,d=2.5){S.msg=t;S.msgT=d}
 
@@ -2222,7 +2247,7 @@ addEventListener('mouseup',()=>doorHeld=null);
 /* ================= logica ================= */
 function update(dt){
   S.t+=dt;moveDoors(dt);S.eye+=((S.crouch?EYE*.65:EYE)-S.eye)*Math.min(1,dt*9);
-  roomLightsTick(dt);frontDoorTick();closetTick(dt);if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
+  roomLightsTick(dt);frontDoorTick();closetTick(dt);cruTick(dt);if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
   let turn=(K.ArrowLeft?-1:0)+(K.ArrowRight?1:0);
   if(freeLook&&document.pointerLockElement!==cv){const E=.12;if(mxN<E)turn-=(E-mxN)/E*1.2;else if(mxN>1-E)turn+=(mxN-(1-E))/E*1.2}
   S.a+=turn*2.2*dt;
@@ -2308,7 +2333,7 @@ function ghostUpdate(dt){
     else if(r<.7){if(T.wander)for(let i=0;i<4;i++)burst(.07,170,3,.9*volOf(S.gx,S.gy),panOf(S.gx,S.gy),i*.5);else sfx.knock(panOf(S.gx,S.gy),volOf(S.gx,S.gy))}
     else{sfx.creak(panOf(S.gx,S.gy),volOf(S.gx,S.gy)*2);if(gd<8&&!out)S.flick=.6}
   }
-  if(S.cool<=0&&S.calm<T.thr&&!out&&Math.random()<dt*.05){S.pre=3;S.cool=999;sfx.scream();S.gpath=[];say('La torcia trema…',3)}
+  if(S.cool<=0&&S.calm<T.thr&&!out&&Math.random()<dt*.05&&!cruStopsHunt()){S.pre=3;S.cool=999;sfx.scream();S.gpath=[];say('La torcia trema…',3)}
 }
 function tools(dt,inHome){
   // il lettore EMF misura dove si trova: in mano o appoggiato in casa
@@ -2428,11 +2453,14 @@ function finish(dead){
   else{$('endt').textContent=right?'Caso risolto':'Ipotesi sbagliata';
     $('endd').textContent=right?`Era davvero ${S.type.name}: si nascondeva qui, ${where}. ${MAPS[CUR].name} può tornare a dormire.`:`Hai indicato ${gT.name}, ma in casa c'era ${S.type.name} (${where}).`}
   const score=dead?0:(right?100:20)+evOk*10+Math.round(S.calm/4)+Math.min(2,S.photos)*15;
-  if(!S.done){S.done=true;showRewards(dead,right,score,evOk)}
+  if(!S.done){S.done=true;showRewards(dead,right,score,evOk);const lost=consumeUsed();if(lost.length)$('endrw').insertAdjacentHTML('beforeend',`<p class="lost">Usati in questa partita: ${lost.join(', ')}. Se ti servono ancora, ricomprali nel negozio.</p>`)}
   $('ends').innerHTML=[[score,'punti'],[mins<1?Math.max(1,Math.round(mins*60))+' s':Math.floor(mins)+' min '+String(Math.round(mins%1*60)).padStart(2,'0')+' s','durata'],[evOk+'/'+Object.keys(EV).length,'prove segnate bene'],[S.photos,'foto dell\'entità'],[Math.round(S.calm)+'%','calma finale']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('hud').hidden=true;$('end').hidden=false;$('huntfx').style.opacity=0;
 }
 const MAPMUL={guardiano:1,salici:1.15,venerio:1.3};
+function consumeUsed(){if(!S||S.consumed)return[];S.consumed=true;const lost=[];
+  for(const i of CONS)if(S.used[i]&&stock(i)>0){PROG.stock[i]--;lost.push(TOOLS[i].n.toLowerCase())}
+  if(lost.length){saveProg();ownedKit();save()}return lost}
 function showRewards(dead,right,score,evOk){
   const mul=MAPMUL[MAPS[CUR].id]||1,before=lvInfo();
   const xp=dead?15:Math.round((score+(right?40:0))*mul);
@@ -2451,7 +2479,7 @@ function showRewards(dead,right,score,evOk){
   if(after.L>before.L)tone(523,523,.18,.15,'triangle',.3),tone(659,659,.18,.15,'triangle',.5),tone(784,784,.35,.15,'triangle',.7);
 }
 function toMenu(){
-  silence();if(S&&S.ash){S.ash.forEach(a=>scene.remove(a.mesh));S.ash=[]}clearWorld();if(S)S.items=[];$('bagov').hidden=true;
+  if(phase!=='end')consumeUsed();silence();if(cruRing)cruRing.visible=false;if(S&&S.ash){S.ash.forEach(a=>scene.remove(a.mesh));S.ash=[]}clearWorld();if(S)S.items=[];$('bagov').hidden=true;
   ghost.visible=false;gLight.intensity=0;
   ['hud','journal','pause','end'].forEach(id=>$(id).hidden=true);$('slats').className='fx';$('huntfx').style.opacity=0;
   touchOff();cv.style.cursor='';phase='menu';$('menu').hidden=false;renderMenuUI();
@@ -2529,7 +2557,8 @@ function renderMenuUI(){
   $('slots').innerHTML=`Posti nello zaino: <b>${used}/${KM}</b>${nx?' · '+nx[1]+' posti dal livello '+nx[0]:''} · in partita ne tieni 3 in mano · la torcia è sempre con te`;
   $('kitlist').innerHTML=`<div class="it fixed"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${TORCH_IC}</svg><div><b>Torcia del nonno</b><span>Sempre in mano. Tasto F per accenderla e spegnerla.</span></div></div>`+
     TOOLS.map((t,i)=>{const on=SET.kit.includes(i),tr=tier(i);if(!tr)return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n}</b><span>${LV()>=SHOP[i].lv?'Si compra nel negozio':'Nel negozio dal livello '+SHOP[i].lv}</span></div></div>`;
-      return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}</span></div></button>`}).join('');
+      if(isCons(i)&&!stock(i))return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>Finito: ricompralo nel negozio</span></div></div>`;
+      return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}${isCons(i)?' · ne hai '+stock(i):''}</span></div></button>`}).join('');
   const evTools=SET.kit.filter(i=>TOOLS[i].ev).length;
   $('kitwarn').textContent=used>=KM?'Lo zaino è pieno: togli qualcosa per fare spazio.':evTools<3?`Hai solo ${evTools} ${evTools===1?'strumento':'strumenti'} per le prove: sarà difficile capire quale entità c'è.`:'';
   $('summary').innerHTML=`<b>${curPG().n}</b> · ${esc(MAPS[SET.map].name)} · ${used} ${used===1?'strumento':'strumenti'}`;
@@ -2544,19 +2573,22 @@ function stars(n){return '★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'<
 const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e8c562" stroke="#a8822a" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.6 1.6 0 0 1 0 3.2h-3a1.6 1.6 0 0 0 0 3.2h4" stroke="#7a5a14" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 function renderProg(){const I=lvInfo(),pct=I.next?Math.round(I.into/I.next*100):100;
   $('plv').innerHTML=`<div class="lvb">${I.L}</div><div class="lvt"><b>Livello ${I.L} · ${titleOf(I.L)}</b><div class="xpb"><i style="width:${pct}%"></i></div><small>${I.next?I.into+' / '+I.next+' esperienza':'Livello massimo'}</small></div><div class="money">${COIN}<b>${PROG.money}</b></div>`;
-  $('shophead').innerHTML=`Hai <b>${PROG.money}</b> monete. Le guadagni risolvendo i casi: più punti fai, più monete ricevi. Ogni strumento ha 3 livelli.`;
+  $('shophead').innerHTML=`Hai <b>${PROG.money}</b> monete. Le guadagni risolvendo i casi: più punti fai, più monete ricevi. Ogni strumento ha 3 livelli. Cenere, tisana e crocifisso si consumano: se li usi in una partita vanno ricomprati.`;
   $('shoplist').innerHTML=TOOLS.map((t,i)=>{const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
     if(!tr){need=sh.lv;price=sh.p;label='Compra'}else if(tr<3){[need,price]=sh.up[tr-1];label='Migliora'}
     if(tr>=3)act='<span class="maxd">Livello massimo</span>';
     else if(LV()<need)act=`<span class="need">Dal livello ${need}</span>`;
     else act=`<button class="buy" data-b="${i}" ${PROG.money<price?'disabled':''}>${label} · ${COIN}${price}</button>`;
     const nextTxt=tr<3?`<span class="nx">${tr?'Poi: ':''}${sh.t[tr]}</span>`:'';
+    if(tr&&isCons(i))act=`<span class="have">Ne hai <b>${stock(i)}</b></span><button class="buy" data-u="${i}" ${PROG.money<sh.u?'disabled':''}>Compra 1 · ${COIN}${sh.u}</button>`+act;
     return`<div class="it shop ${tr?'own':''}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${tr?sh.t[tr-1]:t.d}</span>${nextTxt}${act}</div></div>`}).join('');
   const nx=BAGLV.find(([l])=>l>I.L);
   $('savetxt').innerHTML=`I progressi restano su questo dispositivo. Per giocare su un altro telefono o computer scarica il salvataggio e poi caricalo di là. <br>Partite: <b>${PROG.games}</b> · casi risolti: <b>${PROG.solved}</b> · record: <b>${PROG.best}</b> punti${nx?' · zaino da '+nx[1]+' posti al livello '+nx[0]:''}.`}
-$('shoplist').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const i=+b.dataset.b,tr=tier(i),sh=SHOP[i];
+$('shoplist').addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(u&&!u.disabled){const i=+u.dataset.u;if(PROG.money<SHOP[i].u)return;PROG.money-=SHOP[i].u;PROG.stock[i]=stock(i)+1;saveProg();tone(880,1320,.12,.1,'triangle');
+    if(SET.kit.length<kitMax()&&!SET.kit.includes(i)){SET.kit.push(i);save()}renderMenuUI();return}
+  const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const i=+b.dataset.b,tr=tier(i),sh=SHOP[i];
   const [need,price]=tr?sh.up[tr-1]:[sh.lv,sh.p];if(LV()<need||PROG.money<price)return;
-  PROG.money-=price;PROG.tools[i]=tr+1;saveProg();tone(880,1320,.15,.12,'triangle');burst(.12,3000,2,.15);
+  PROG.money-=price;PROG.tools[i]=tr+1;if(!tr&&isCons(i))PROG.stock[i]=stock(i)+1;saveProg();tone(880,1320,.15,.12,'triangle');burst(.12,3000,2,.15);
   if(!tr&&SET.kit.length<kitMax()&&!SET.kit.includes(i)){SET.kit.push(i);save()}renderMenuUI()});
 $('sv-down').onclick=()=>{const data={app:'indagini-naomi',v:1,saved:new Date().toISOString(),prog:PROG,set:SET};data.sig=sig(data.prog);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download=`naomi-salvataggio-livello-${LV()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
@@ -2564,7 +2596,7 @@ $('sv-down').onclick=()=>{const data={app:'indagini-naomi',v:1,saved:new Date().
 $('sv-up').onclick=()=>$('sv-file').click();
 $('sv-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{if(f.size>200000)throw 0;const d=JSON.parse(await f.text());if(d.app!=='indagini-naomi'||!validProg(d.prog)||d.sig!==sig(d.prog))throw 0;
-    PROG=Object.assign(PDEF(),d.prog);saveProg();if(d.set&&typeof d.set==='object'){for(const k in DEF)if(k in d.set&&typeof d.set[k]===typeof DEF[k])SET[k]=d.set[k];save();applyGraphics();applyAudio()}
+    PROG=fixStock(Object.assign(PDEF(),d.prog));saveProg();if(d.set&&typeof d.set==='object'){for(const k in DEF)if(k in d.set&&typeof d.set[k]===typeof DEF[k])SET[k]=d.set[k];save();applyGraphics();applyAudio()}
     setCoat(Math.min(SET.coat,COATS.length-1));renderMenuUI();$('svmsg').textContent=`Salvataggio caricato: livello ${LV()}, ${PROG.money} monete.`;tone(660,990,.2,.12,'triangle')}
   catch(_){$('svmsg').textContent='Questo file non è un salvataggio valido di Naomi, oppure è stato modificato. Nulla è cambiato.'}};
 let resetArm=0;$('sv-reset').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('sv-reset').textContent='Sicuro? Premi di nuovo per cancellare tutto';return}
@@ -2623,7 +2655,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={get S(){return S},get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
