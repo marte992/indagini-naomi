@@ -23,7 +23,8 @@ body.touch.playing{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 #grain{width:100%;height:100%;opacity:.07;mix-blend-mode:overlay}
 #grain.off{display:none}
 #huntfx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(110,0,0,.7) 100%);opacity:0;transition:opacity .4s}
-#slats{display:none;background:repeating-linear-gradient(180deg,#0b0704 0 26px,rgba(0,0,0,.35) 26px 34px),linear-gradient(90deg,#0b0704 28%,transparent 28% 72%,#0b0704 72%)}
+#slats{display:none;background:linear-gradient(180deg,rgba(6,4,2,.55),transparent 18% 82%,rgba(6,4,2,.55)),linear-gradient(90deg,#070503 calc(50% - 22px),#3a2414 calc(50% - 19px),rgba(20,12,6,.5) calc(50% - 16px),transparent calc(50% - 11px) calc(50% + 11px),rgba(20,12,6,.5) calc(50% + 16px),#3a2414 calc(50% + 19px),#070503 calc(50% + 22px))}
+#slats.on::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,220,170,.018) 0 3px,transparent 3px 9px)}
 #slats.on{display:block}
 #cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(220,215,200,.5)}
 h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
@@ -860,7 +861,7 @@ function buildHouse(i){
     else{const t=wallFor(mid,key);mm=fine?mat(t,{roughness:'bw'.includes(key)?.4:.92,normalMap:normalFrom(t.image,'bw'.includes(key)?4:1.4,'wn'+mid+key),normalScale:new THREE.Vector2(.7,.7)}):mat(t,{roughness:.95})}
     const me=new THREE.Mesh(geo,mm);me.receiveShadow=true;me.castShadow=key[0]!=='f'&&key!=='sk';house.add(me)}
   for(const[x,y,dx,dy]of GCL)closetM((x+.5+dx*.5)*CS,(y+.5+dy*.5)*CS,dx,dy,CS,.66,WH,2.22,2,M.closetB,M.closetL,'knob');
-  m.furnish();FD=null;porch.intensity=0;if(m.front)buildGarden(m,mid);buildNav();setupLights();
+  m.furnish();FD=null;porch.intensity=0;if(m.front)buildGarden(m,mid);buildNav();setupLights();DOORS.forEach(d=>d.t0=d.t);
   mergeStatic(house);
   house.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material!==M.mirrorHi)o.material.envMapIntensity=.3});
 }
@@ -1849,14 +1850,19 @@ function applyGraphics(){
 /* ================= stato ================= */
 let S=null,phase='loading';
 function cellsOf(r){return RC[r]&&RC[r].length?RC[r]:RC[MAPDEF.ghostRooms[0]]}
+function resetHouse(){doorHeld=null;
+  for(const d of DOORS){d.t=d.t0??d.t;d.goal=null;d.slam=0;d.locked=false;d.cr=0;d.g.rotation.y=doorAng(d)}
+  for(const c of CLOS){c.t=0;c.goal=null;c.leaves.forEach(l=>{l.g.rotation.y=0;l.g.visible=true})}
+  for(const k in LON){LON[k]=false;LF[k]=0;applyRoom(k)}}
 function newGame(){
+  resetHouse();
   if(S&&S.ash)S.ash.forEach(a=>scene.remove(a.mesh));
   const m=MAPS[CUR];const type=pick(TYPES),home=pick(m.ghostRooms);const sp=pick(cellsOf(home));
   clearWorld();
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
   S={px:m.start[0],py:m.start[1],a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:true,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(6,12),hunt:0,pre:0,cool:20,gRe:0,
-     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),temp:18,tempShow:18,tempT:0,radioT:3,mirT:3,face:0,needle:0,flick:0,
+     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),closet:null,clLock:false,temp:18,tempShow:18,tempT:0,radioT:3,mirT:3,face:0,needle:0,flick:0,
      stepT:0,hbT:0,gstepT:0,t:0,bob:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,start:performance.now()};
   makeOrbs();drawPhoto(null);renderJournal();
   if(VCM){VCM.uniforms.gn.value=TV(8,[14,22,32]);VCM.uniforms.nz.value=TV(8,[.2,.12,.05])}
@@ -2360,7 +2366,7 @@ function render(){
   hand.position.set(.24+Math.cos(S.bob*.5)*.012,-.22-Math.abs(Math.sin(S.bob*.5))*.012,-.45);
   if(T3[0].visible)T3[0].userData.needle.rotation.y=-S.needle;
   drawScreens();
-  $('slats').className='fx'+(S.hidden?' on':'');
+  $('slats').className='fx'+(S.hidden?' on':'');if(S.closet)S.closet.leaves.forEach(l=>l.g.visible=!S.hidden);
   $('huntfx').style.opacity=S.hunt>0||S.pre>0?(.7+.3*Math.sin(S.t*8)):0;
   for(const f of FISH){const a=S.t*f.sp+f.ph,x=f.cx+Math.cos(a)*f.rx,z=f.cz+Math.sin(a*1.3)*f.rz;f.m.rotation.y=Math.atan2(-(Math.cos(a*1.3)*1.3*f.rz),-Math.sin(a)*f.rx)*(f.sp>0?1:-1)+(f.sp>0?0:Math.PI);
     f.m.position.set(x,f.y+Math.sin(a*2)*.01,z)}
