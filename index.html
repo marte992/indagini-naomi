@@ -198,6 +198,8 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #end .stats div{background:#101413;border-radius:8px;padding:10px 14px}
 #end .stats b{display:block;font-size:26px}
 #end .stats span{color:var(--dim);font-size:14px}
+@media (max-width:700px),(max-height:520px){#end .card{padding:14px 14px}#end h1{font-size:24px;margin:0 0 4px}#end .lead{font-size:13.5px;margin:0 0 8px}#end .stats,#endrw .rw{grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#end .stats div,#endrw .rw>div{padding:6px 8px;border-radius:6px}#end .stats b,#endrw .rw b{font-size:16px}#end .stats span,#endrw .rw span{font-size:11px;line-height:1.2;display:block}#endrw .lvbox{grid-column:span 3}#endrw .lvbox small{font-size:11px}#end .row button{min-height:38px;padding:6px 12px;font-size:14px}}
+@media (max-height:520px) and (orientation:landscape){#end .stats,#endrw .rw{grid-template-columns:repeat(5,1fr)}#endrw .lvbox{grid-column:span 2}}
 /* schermo intero */
 .fsb{display:inline-flex;align-items:center;gap:8px}.fsb svg{flex:none}
 #mfs{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(20,26,25,.8);z-index:2}
@@ -2615,7 +2617,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={get S(){return S},get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={get S(){return S},get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
