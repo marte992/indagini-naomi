@@ -368,7 +368,7 @@ body.touch #whisper{top:30%}
   <div id="journal" class="ov" hidden>
     <div class="card">
       <h2>Diario di Naomi</h2>
-      <p class="tip">Clicca una prova per segnarla trovata, poi esclusa. Le entità incompatibili si spengono. Scegli la tua ipotesi, poi esci dalla porta d'ingresso.</p>
+      <p class="tip">Clicca una prova per segnarla trovata, poi esclusa. Le entità incompatibili si spengono. Scegli la tua ipotesi, poi torna in giardino e apri il cancello.</p>
       <div class="jg">
         <div id="evlist"></div>
         <div class="ents" id="entlist"></div>
@@ -429,7 +429,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-const TIPS=['Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso è bloccata: corri o nasconditi in un armadio.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
+const TIPS=['Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
 let TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
@@ -485,21 +485,21 @@ const MAPS=[
  {id:'salici',name:'Via dei Salici 13',desc:'Una casa di famiglia su un piano, con un lungo corridoio e otto ambienti. Passi di notte e porte che bussano da sole.',tag:'Media · 8 ambienti',cs:2,
   grid:['########################','#kkkkkk#sssssssssA#tttA#','#kkkkkk#ssssssssss#tttt#','#kkkkkkkssssssssss#tttt#','#kkkkkk#ssssssssss#tttt#','#kkkkkk#ssssssssss#tttt#',
    '####h######hh#######h###','#hhhhhhhhhhhhhhhhhhhhhh#','#Ahhhhhhhhhhhhhhhhhhhhh#','###h#####h######h###iii#','#bbbb#ccccccc#nnnnn#iii#','#bbbb#ccccccc#nnnnn#iii#','#bbbb#ccccccc#nnnnn#iii#',
-   '#bbbA#ccccccA#nnnnA#iii#','#####################D##'],
-  names:{k:'Cucina',s:'Soggiorno',t:'Studio',h:'Corridoio',b:'Bagno',c:'Camera da letto',n:'Cameretta',i:'Ingresso'},
-  windows:['2,0','5,0','10,0','14,0','23,3','0,11','9,14','16,14','0,3','23,11'],start:[43,25],hall:'h',ghostRooms:['k','s','t','b','c','n'],furnish:()=>furnishSalici()},
+   '#bbbA#ccccccA#nnnnA#iii#','#####################i##','############ggggggggggg#','############ggggggggggg#','############ggggggggggg#','############ggggggggggg#','#################D######'],
+  names:{k:'Cucina',s:'Soggiorno',t:'Studio',h:'Corridoio',b:'Bagno',c:'Camera da letto',n:'Cameretta',i:'Ingresso',g:'Giardino'},
+  windows:['2,0','5,0','10,0','14,0','23,3','0,11','9,14','16,14','0,3','23,11'],start:[43,35],houseZ:30,front:{x0:42.5,x1:43.5,z:29.96,cx0:42,cx1:44,dz0:29.75,dz1:30},hall:'h',ghostRooms:['k','s','t','b','c','n'],furnish:()=>furnishSalici()},
  {id:'guardiano',name:'Casetta del guardiano',desc:'Una piccola casa di legno ai margini del bosco, chiusa da anni. Pochi ambienti, ma il camino è freddo anche d\'estate.',tag:'Piccola · 6 ambienti',cs:2,
-  grid:['##############','#kkkk#ssssssA#','#kkkk#sssssss#','#kkkkksssssss#','#kkkk#sssssss#','###h####h#####','#hhhhhhhhhhhA#','##h####h###i##','#bbb#ccccc#ii#','#bbA#ccccA#ii#','###########D##'],
-  names:{k:'Cucina',s:'Salotto col camino',h:'Corridoio',b:'Bagno',c:'Camera',i:'Ingresso'},
-  windows:['2,0','8,0','11,0','0,2','13,3','0,8','7,10','13,8'],start:[24,18.6],hall:'h',ghostRooms:['k','s','b','c'],furnish:()=>furnishGuardiano()},
+  grid:['##############','#kkkk#ssssssA#','#kkkk#sssssss#','#kkkkksssssss#','#kkkk#sssssss#','###h####h#####','#hhhhhhhhhhhA#','##h####h###i##','#bbb#ccccc#ii#','#bbA#ccccA#ii#','###########i##','####ggggggggg#','####ggggggggg#','####ggggggggg#','########D#####'],
+  names:{k:'Cucina',s:'Salotto col camino',h:'Corridoio',b:'Bagno',c:'Camera',i:'Ingresso',g:'Giardino'},
+  windows:['2,0','8,0','11,0','0,2','13,3','0,8','7,10','13,8'],start:[23,26.5],houseZ:22,front:{x0:22.5,x1:23.5,z:21.96,cx0:22,cx1:24,dz0:21.75,dz1:22},hall:'h',ghostRooms:['k','s','b','c'],furnish:()=>furnishGuardiano()},
  {id:'venerio',name:'Via San Venerio 30',desc:'Un appartamento vero, ricostruito centimetro per centimetro dalla sua planimetria: sala con camino, cucina e salotto, due camere e due bagni.',tag:'Media · 7 ambienti · misure reali',cs:.05,fine:true,
-  make:()=>makeVenerio(),names:{s:'Sala',w:'Bagnetto',k:'Cucina e salotto',i:'Ingresso',c:'Camera',b:'Bagno',n:'Cameretta'},
-  closets:[[541,0,823,59],[530,220,590,355],[530,935,620,993]],windows:[],start:[4.86,9.75],hall:'k',ghostRooms:['s','k','c','b','n','w'],furnish:()=>furnishVenerio()}
+  make:()=>makeVenerio(),names:{s:'Sala',w:'Bagnetto',k:'Cucina e salotto',i:'Ingresso',c:'Camera',b:'Bagno',n:'Cameretta',g:'Giardino'},
+  closets:[[541,0,823,59],[530,220,590,355],[530,935,620,993]],windows:[],start:[4.86,13.6],houseZ:10.53,front:{x0:4.41,x1:5.31,z:10.2,cx0:4.41,cx1:5.31,dz0:10.23,dz1:10.53},hall:'k',ghostRooms:['s','k','c','b','n','w'],furnish:()=>furnishVenerio()}
 ];
 /* Via San Venerio 30: coordinate in cm dall'angolo interno in alto a sinistra, muri esterni da 30 cm, interni da 10 cm */
-const VOFF=30;
+const VOFF=30,VGD=560;   // VGD: profondità del giardino davanti alla casa
 function makeVenerio(){
-  const C=5,W=Math.ceil((930+2*VOFF)/C),H=Math.ceil((993+2*VOFF)/C);const g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('#'));
+  const C=5,W=Math.ceil((930+2*VOFF)/C),H=Math.ceil((993+3*VOFF+VGD)/C);const g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('#'));
   const R=(x0,y0,x1,y1,ch)=>{const ya=Math.round((y0+VOFF)/C),yb=Math.round((y1+VOFF)/C),xa=Math.round((x0+VOFF)/C),xb=Math.round((x1+VOFF)/C);
     for(let y=ya;y<yb;y++)for(let x=xa;x<xb;x++)if(y>=0&&y<H&&x>=0&&x<W)g[y][x]=ch};
   R(0,0,520,390,'s');                       // sala
@@ -508,7 +508,8 @@ function makeVenerio(){
   R(361,780,371,993,'#');R(371,788,520,993,'i');R(371,780,520,788,'i'); // ingresso
   R(530,0,930,390,'c');R(530,400,930,602,'b');R(530,612,930,993,'n'); // camera, bagno, cameretta
   R(520,80,530,150,'c');R(520,462,530,543,'b');R(520,629,530,710,'n'); // porte nel muro centrale
-  R(411,993,501,993+VOFF,'D');               // porta d'ingresso
+  R(411,993,501,993+VOFF,'g');               // vano della porta d'ingresso
+  R(100,993+VOFF,880,993+VOFF+VGD,'g');R(400,993+VOFF+VGD,490,993+2*VOFF+VGD,'D'); // giardino e cancello
   return g.map(r=>r.join(''));
 }
 let MAP,MW,MH,ROOMS,RC,WINDOWS,CLOSET,CUR=-1,MAPDEF;
@@ -633,6 +634,9 @@ const FLOORS={
   guardiano:{k:FLOORDEF.stone('#6a645a'),s:FLOORDEF.planks('#5a3c22',16),h:FLOORDEF.planks('#553a22',14),b:FLOORDEF.small('#b9bfb5','#7a8079'),c:FLOORDEF.planks('#664629',14),i:FLOORDEF.stone('#5e574c')},
   venerio:{s:FLOORDEF.planks('#7a5a3c',12),k:FLOORDEF.big('#9a948a','#6e6a62'),i:FLOORDEF.big('#9a948a','#6e6a62'),c:FLOORDEF.planks('#86664a',12),n:FLOORDEF.planks('#86664a',12),b:FLOORDEF.small('#b5b9b6','#868b88'),w:FLOORDEF.small('#b5b9b6','#868b88')}
 };
+const GRASS=(x,w,h)=>{x.fillStyle='#1c2915';x.fillRect(0,0,w,h);for(let i=0;i<5;i++){const cx=rnd(0,w),cy=rnd(0,h),r=rnd(20,50),g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(60,45,25,.35)');g.addColorStop(1,'rgba(60,45,25,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+  for(let i=0;i<3200;i++){const gg=50+Math.random()*70|0;x.strokeStyle=`rgba(${gg*.5|0},${gg},${gg*.3|0},${.4+Math.random()*.5})`;x.lineWidth=1;const px=Math.random()*w,py=Math.random()*h;x.beginPath();x.moveTo(px,py);x.lineTo(px+rnd(-2,2),py-rnd(3,7));x.stroke()}};
+for(const k in FLOORS)FLOORS[k].g=GRASS;
 const TEXC={};
 function wallFor(mapId,key){const k=mapId+key;if(TEXC[k])return TEXC[k];const r=key[0],win=key[1]==='w'&&key.length===2;
   return TEXC[k]=ctexS(256,346,mapId==='venerio'?2:1,(x,w,h)=>{WALLDEF[mapId][r](x,w,h);if(mapId==='venerio')plaster(x,w,h);stains(x,w,h,mapId==='venerio'?3:6);speck(x,w,h,900,.12);
@@ -772,16 +776,16 @@ function buildHouse(i){
   // quad con coordinate di texture legate al mondo: un riquadro di texture = 2 m di parete o di pavimento
   const quad=(key,a,b,c,d,n,uv)=>{const q=G[key]||(G[key]={p:[],n:[],u:[],i:[]});const o=q.p.length/3;q.p.push(...a,...b,...c,...d);for(let k=0;k<4;k++)q.n.push(...n);q.u.push(...uv);q.i.push(o,o+1,o+2,o,o+2,o+3)};
   const open=(x,y)=>!wallC(x,y);
-  const faceKey=(x,y,nx,ny)=>{const c=cell(x,y),w=cell(nx,ny);if(!fine){if(w==='A')return'A';if(w==='D')return'D';if(WINDOWS.has(nx+','+ny))return c+'w'}return c};
+  const faceKey=(x,y,nx,ny)=>{const c=cell(x,y),w=cell(nx,ny);if(c==='g')return(ny+.5)*CS<m.houseZ?'X':'-';if(!fine){if(w==='A')return'A';if(w==='D')return'D';if(WINDOWS.has(nx+','+ny))return c+'w'}return c};
   // pavimento e soffitto: righe di caselle uguali unite in un solo rettangolo
   for(let y=0;y<MH;y++){let x=0;while(x<MW){if(!open(x,y)){x++;continue}const c=cell(x,y);let e=x;while(e<MW&&open(e,y)&&cell(e,y)===c)e++;
     const x0=x*CS,x1=e*CS,z0=y*CS,z1=(y+1)*CS;
     quad('f'+c,[x0,0,z1],[x1,0,z1],[x1,0,z0],[x0,0,z0],[0,1,0],[x0/2,-z1/2,x1/2,-z1/2,x1/2,-z0/2,x0/2,-z0/2]);
-    quad('ceil',[x0,WH,z0],[x1,WH,z0],[x1,WH,z1],[x0,WH,z1],[0,-1,0],[x0/2,z0/2,x1/2,z0/2,x1/2,z1/2,x0/2,z1/2]);x=e}}
+    if(c!=='g')quad('ceil',[x0,WH,z0],[x1,WH,z0],[x1,WH,z1],[x0,WH,z1],[0,-1,0],[x0/2,z0/2,x1/2,z0/2,x1/2,z1/2,x0/2,z1/2]);x=e}}
   // pareti: tratti continui con la stessa texture uniti
   const v1=1;
   // lungo ogni tratto di muro: ombra morbida a terra e sotto il soffitto, battiscopa nelle stanze senza piastrelle
-  const edge=(room,A,B,n)=>{const o=.003,P=(p,d,y)=>[p[0]+n[0]*d,y,p[1]+n[1]*d];
+  const edge=(room,A,B,n)=>{if(room==='g')return;const o=.003,P=(p,d,y)=>[p[0]+n[0]*d,y,p[1]+n[1]*d];
     quad('aoW',P(A,o,0),P(B,o,0),P(B,o,.32),P(A,o,.32),[n[0],0,n[1]],[0,0,1,0,1,1,0,1]);
     quad('aoW',P(A,o,WH),P(B,o,WH),P(B,o,WH-.3),P(A,o,WH-.3),[n[0],0,n[1]],[0,0,1,0,1,1,0,1]);
     quad('aoW',P(A,0,.002),P(B,0,.002),P(B,.34,.002),P(A,.34,.002),[0,1,0],[0,0,1,0,1,1,0,1]);
@@ -794,6 +798,7 @@ function buildHouse(i){
     for(let a=0;a<A;a++){let b=0;while(b<B){const x=horiz?b:a,y=horiz?a:b;
       if(!(open(x,y)&&wallC(x+dx,y+dy))){b++;continue}const key=faceKey(x,y,x+dx,y+dy);let e=b;
       while(e<B){const xx=horiz?e:a,yy=horiz?a:e;if(!(open(xx,yy)&&wallC(xx+dx,yy+dy))||faceKey(xx,yy,xx+dx,yy+dy)!==key)break;e++}
+      if(key==='-'){b=e;continue}
       if(horiz){const x0=b*CS,x1=e*CS,z=dy<0?y*CS:(y+1)*CS;
         if(dy<0)quad(key,[x0,0,z],[x1,0,z],[x1,WH,z],[x0,WH,z],[0,0,1],[x0/2,0,x1/2,0,x1/2,v1,x0/2,v1]);
         else quad(key,[x1,0,z],[x0,0,z],[x0,WH,z],[x1,WH,z],[0,0,-1],[-x1/2,0,-x0/2,0,-x0/2,v1,-x1/2,v1]);
@@ -822,10 +827,11 @@ function buildHouse(i){
     if(key==='aoW'){const me=new THREE.Mesh(geo,aoMat);me.renderOrder=1;house.add(me);continue}
     if(key==='sk')mm=M.skirt;
     else if(key[0]==='f'){const t=floorFor(mid,key[1]);mm=fine?mat(t,{roughness:glossy?.32:.55,normalMap:normalFrom(t.image,glossy?5:3,'fn'+mid+key[1]),normalScale:new THREE.Vector2(.8,.8)}):mat(t,{roughness:.75,bumpMap:t,bumpScale:.015})}
+    else if(key==='X')mm=gardenMats().facade;
     else if(key==='ceil')mm=mat(ceilTex,{roughness:1});else if(key==='A')mm=mat(closetTex,{roughness:.8});else if(key==='D')mm=mat(doorTex,{roughness:.8});
     else{const t=wallFor(mid,key);mm=fine?mat(t,{roughness:'bw'.includes(key)?.4:.92,normalMap:normalFrom(t.image,'bw'.includes(key)?4:1.4,'wn'+mid+key),normalScale:new THREE.Vector2(.7,.7)}):mat(t,{roughness:.95})}
     const me=new THREE.Mesh(geo,mm);me.receiveShadow=true;me.castShadow=key[0]!=='f'&&key!=='sk';house.add(me)}
-  m.furnish();buildNav();setupLights();
+  m.furnish();FD=null;porch.intensity=0;if(m.front)buildGarden(m,mid);buildNav();setupLights();
   mergeStatic(house);
   house.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material!==M.mirrorHi)o.material.envMapIntensity=.3});
 }
@@ -1155,11 +1161,9 @@ function furnishVenerio(){
   windowCm('S',140,261,1.0,2.2,{curtain:M.sheer});
   pendant(175,611,'dome');pendant(380,560,'globe');pendant(215,823,'cone');pendant(275,823,'cone');sw(cm(110),cm(400)+.003,0);
   /* --- Ingresso --- */
-  {const z0=cm(993)-.05,z1=cm(993)-.008;boxM(cm(411),z0,cm(501),z1,0,2.1,M.walnut,false,.006);
-   for(const[y0,y1]of[[.15,.95],[1.1,1.95]])for(const[x0,x1]of[[419,453],[459,493]])boxM(cm(x0),z0-.012,cm(x1),z0,y0,y1,M.walnut,false,.006);
+  {const z0=cm(993)-.05;
    boxM(cm(405),z0-.012,cm(411),cm(993),0,2.16,M.lacq,false,.003);boxM(cm(501),z0-.012,cm(507),cm(993),0,2.16,M.lacq,false,.003);boxM(cm(405),z0-.012,cm(507),cm(993),2.1,2.16,M.lacq,false,.003);
-   rod(cm(489),1.02,z0-.05,.14,'x',M.brass,.01);rod(cm(496),1.02,z0-.03,.05,'z',M.brass,.008);
-   const ph=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.02,10),M.brass);ph.rotation.x=Math.PI/2;ph.position.set(cm(456),1.55,z0-.01);house.add(ph)}
+  }
   F(474,725,520,898,.4,.46,M.oak,true,.01);for(const y of[730,893])F(476,y-3,518,y+3,0,.4,M.dark,false,.004);F(475,728,519,895,.46,.52,M.fabGreen,false,.03);
   for(let i=0;i<3;i++){F(482+i*0,760+i*40,508,772+i*40,0,.09,pick(M.shoes),false,.03)}
   F(516,740,520,880,1.68,1.76,M.walnut,false,.006);for(const y of[760,800,840,870])rod(cm(511),1.7,cm(y),.1,'x',M.brass,.008);
@@ -1966,13 +1970,85 @@ addEventListener('mousemove',e=>{
 
 // cosa c'è davanti a Naomi entro un metro (armadio, porta o niente)
 function front(){const ca=Math.cos(S.a),sa=Math.sin(S.a);for(let d=.25;d<=1.2;d+=.05){const x=S.px+ca*d,y=S.py+sa*d;const c=cellM(x,y);if(c==='A'||c==='D')return c;if(solidM(x,y))return'#'}return''}
+/* ================= giardino davanti alla casa ================= */
+let GMAT=null,FD=null;
+const porch=new THREE.SpotLight(0xffc98a,0,10,.85,.7,2);scene.add(porch,porch.target);
+const sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;sky.visible=false;scene.add(sky);
+{const p=[];for(let i=0;i<700;i++){const a=Math.random()*6.283,e=Math.asin(.08+Math.random()*.92);p.push(Math.cos(a)*Math.cos(e)*45,Math.sin(e)*45,Math.sin(a)*Math.cos(e)*45)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));sky.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xd6defa,size:1.4,sizeAttenuation:false,fog:false,transparent:true,opacity:.75,depthWrite:false})))}
+function gardenMats(){if(GMAT)return GMAT;
+  const hedge=ctex(256,256,(x,w,h)=>{x.fillStyle='#13200d';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const g=35+Math.random()*65|0;x.fillStyle=`rgba(${g*.45|0},${g},${g*.32|0},${.5+Math.random()*.5})`;x.beginPath();x.ellipse(Math.random()*w,Math.random()*h,2+Math.random()*4,1+Math.random()*2,Math.random()*3,0,7);x.fill()}});
+  const roof=ctex(256,256,(x,w,h)=>{x.fillStyle='#24140f';x.fillRect(0,0,w,h);for(let j=0;j<h;j+=16)for(let i=(j/16%2)*12;i<w+24;i+=24){x.fillStyle=shade('#5a3227',rnd(-16,8));x.beginPath();x.ellipse(i,j+9,11,9,0,0,Math.PI);x.fill();x.fillStyle='rgba(0,0,0,.4)';x.fillRect(i-12,j+15,24,2)}});
+  const fac=ctex(256,346,(x,w,h)=>{x.fillStyle='#8b8577';x.fillRect(0,0,w,h);speck(x,w,h,2600,.14);stains(x,w,h,6);x.fillStyle='#4e4a43';x.fillRect(0,h-34,w,34);speck(x,w,h,300,.2,'255,255,255')});
+  const st=ctex(512,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#020309');g.addColorStop(.5,'#081120');g.addColorStop(1,'#0e1722');x.fillStyle=g;x.fillRect(0,0,w,h);
+    const m=x.createRadialGradient(380,58,2,380,58,46);m.addColorStop(0,'rgba(240,244,255,1)');m.addColorStop(.2,'rgba(210,222,250,.55)');m.addColorStop(1,'rgba(150,170,220,0)');x.fillStyle=m;x.fillRect(330,8,100,100)});
+  sky.material.map=st;sky.material.needsUpdate=true;
+  return GMAT={hedge:mat(hedge,{roughness:1}),roof:mat(roof,{roughness:.85,side:THREE.DoubleSide}),facade:mat(fac,{roughness:.95}),wood:mat(null,{color:0x4a3524,roughness:.8}),
+    paint:mat(null,{color:0xcfc8b8,roughness:.7}),stone:mat(null,{color:0x6f6b63,roughness:.95}),door:mat(null,{color:0x22362c,roughness:.45}),dark:mat(null,{color:0x141619,roughness:.6}),
+    glass:mat(null,{color:0xfff0d0,emissive:0xffcf8a,emissiveIntensity:3}),trunk:mat(null,{color:0x2a1d14,roughness:1}),leaf:mat(null,{color:0x0f1a0c,roughness:1}),mat:mat(null,{color:0x3a2a1c,roughness:1})}}
+function buildGarden(m,mid){const G=gardenMats(),f=m.front,hz=m.houseZ,XW=MW*CS;
+  let x0=1e9,x1=-1e9,z1=-1e9;for(const[x,y]of RC.g||[]){if((y+.5)*CS<hz)continue;x0=Math.min(x0,x*CS);x1=Math.max(x1,(x+1)*CS);z1=Math.max(z1,(y+1)*CS)}
+  if(x0>x1)return;
+  let gx0=1e9,gx1=-1e9;const gy=Math.round(z1/CS);for(let x=0;x<MW;x++)if(cell(x,gy)==='D'){gx0=Math.min(gx0,x*CS);gx1=Math.max(gx1,(x+1)*CS)}
+  const gc=(gx0+gx1)/2,gw=Math.min(1.1,gx1-gx0),dc=(f.x0+f.x1)/2;
+  // facciata oltre il giardino, gronda e tetto
+  if(x0>.01)boxM(0,hz,x0,hz+.02,0,WH,G.facade,false,0);if(x1<XW-.01)boxM(x1,hz,XW,hz+.02,0,WH,G.facade,false,0);
+  boxM(-.3,hz-.1,XW+.3,hz+.45,WH-.04,WH+.1,G.dark,false,0);
+  {const geo=new THREE.BufferGeometry(),a=[-.3,WH+.06,hz+.45],b=[XW+.3,WH+.06,hz+.45],c=[XW+.3,WH+2.6,hz-4.8],d=[-.3,WH+2.6,hz-4.8],sl=Math.hypot(2.54,5.25);
+   geo.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c,...d],3));geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,XW/1.2,0,XW/1.2,sl/1.2,0,sl/1.2],2));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+   const r=new THREE.Mesh(geo,G.roof);r.receiveShadow=true;house.add(r)}
+  // porta d'ingresso vera, che si apre verso l'interno
+  if(f.x0>f.cx0+.01)boxM(f.cx0,f.dz0,f.x0,f.dz1,0,WH,G.facade,true,0);if(f.cx1>f.x1+.01)boxM(f.x1,f.dz0,f.cx1,f.dz1,0,WH,G.facade,true,0);
+  boxM(f.x0,f.dz0,f.x1,f.dz1,2.12,WH,G.facade,false,0);
+  {const L=f.x1-f.x0,g=new THREE.Group();g.position.set(f.x0,0,f.z);house.add(g);g.userData.door=true;
+   const p=(bw,bh,bd,x,y,z,mm=G.door)=>{const me=new THREE.Mesh(rboxGeo(bw,bh,bd,Math.min(.006,bd/3)),mm);me.position.set(x,y,z);me.castShadow=me.receiveShadow=true;g.add(me);return me};
+   p(L-.01,2.08,.05,L/2,1.04,0);for(const sd of[-1,1]){for(const[y,hh]of[[.55,.7],[1.5,.85]])p(L-.24,hh,.012,L/2,y,sd*.027);
+     const kn=new THREE.Mesh(new THREE.SphereGeometry(.03,14,10),M.brass);kn.position.set(L-.08,1.02,sd*.045);g.add(kn)}
+   p(.16,.03,.012,L/2,1.25,.03,M.brass);
+   FD={g,hx:f.x0,hz:f.z,L,ao:Math.PI/2,ac:0,t:0,dir:-1,front:true,inX:dc,inZ:f.z-1.3};DOORS.push(FD)}
+  boxM(dc-.45,f.dz1,dc+.45,f.dz1+.55,0,.012,G.mat,false,0);
+  // lanterna accanto alla porta
+  {const lx=f.cx1+.3;boxM(lx-.1,hz+.01,lx+.1,hz+.21,2.08,2.14,G.dark,false,0);boxM(lx-.08,hz+.02,lx+.08,hz+.18,1.8,1.85,G.dark,false,0);boxM(lx-.025,hz,lx+.025,hz+.04,1.6,2.1,G.dark,false,0);boxM(lx-.065,hz+.035,lx+.065,hz+.165,1.85,2.08,G.glass,false,0);
+   porch.position.set(lx,2.35,hz+.35);porch.target.position.set(lx,0,hz+4.2);porch.target.updateMatrixWorld();porch.intensity=2.4}
+  // siepi ai lati, staccionata col cancello davanti
+  boxM(x0,hz,x0+.5,z1,0,1.15,G.hedge,true,0);boxM(x1-.5,hz,x1,z1,0,1.15,G.hedge,true,0);
+  const fz=z1-.06;
+  for(const[a,b]of[[x0+.5,gc-gw/2-.08],[gc+gw/2+.08,x1-.5]]){if(b-a<.1)continue;
+    for(const y of[.32,.74])boxM(a,fz-.05,b,fz-.02,y,y+.07,G.paint,false,0);
+    for(let x=a+.06;x<b-.03;x+=.14)boxM(x-.035,fz-.02,x+.035,fz+.005,0,.92,G.paint,false,0);
+    for(let x=a;x<=b+.01;x+=Math.max(.6,(b-a)/Math.max(1,Math.round((b-a)/1.6))))boxM(x-.05,fz-.07,x+.05,fz+.03,0,1.02,G.paint,false,0)}
+  for(const sd of[-1,1])boxM(gc+sd*(gw/2+.04)-.05,fz-.08,gc+sd*(gw/2+.04)+.05,fz+.04,0,1.2,G.paint,false,0);
+  for(const y of[.25,.8])boxM(gc-gw/2,fz-.02,gc+gw/2,fz+.01,y,y+.07,G.wood,false,0);
+  for(let x=gc-gw/2+.06;x<gc+gw/2-.03;x+=.12)boxM(x-.03,fz-.01,x+.03,fz+.02,.05,1.05,G.wood,false,0);
+  // sentiero di pietre dalla porta al cancello
+  {const sx=dc,sz=f.dz1+.75,ex=gc,ez=z1-.6,n=Math.max(2,Math.round(Math.hypot(ex-sx,ez-sz)/.62));
+   for(let i=0;i<=n;i++){const t=i/n,px=sx+(ex-sx)*t+rnd(-.06,.06),pz=sz+(ez-sz)*t;boxM(px-.24,pz-.17,px+.24,pz+.17,0,.022,G.stone,false,.01)}}
+  // cespugli lungo la facciata e una panchina
+  for(let x=x0+1.1;x<x1-.9;x+=rnd(1.6,2.4)){if(Math.abs(x-dc)<1.3||Math.abs(x-(f.cx1+.3))<.6)continue;const r=rnd(.32,.48),b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),G.hedge);
+    b.scale.y=.8;b.position.set(x,r*.7,hz+.5);b.castShadow=b.receiveShadow=true;house.add(b);colliders.push([x-r,hz+.5-r,x+r,hz+.5+r])}
+  {const zc=(hz+z1)/2+.4,bx=x0+.55;boxM(bx+.05,zc-.7,bx+.5,zc+.7,.42,.47,G.wood,true,0);boxM(bx,zc-.7,bx+.05,zc+.7,.47,.88,G.wood,false,0);
+   for(const dz of[-.62,.62])boxM(bx+.05,zc+dz-.04,bx+.45,zc+dz+.04,0,.42,G.dark,false,0)}
+  // prato che continua oltre la recinzione, alberi nel buio e cielo
+  {const gt=floorFor(mid,'g'),geo=new THREE.PlaneGeometry(160,160);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*80,uv.getY(i)*80);
+   const pl=new THREE.Mesh(geo,mat(gt,{roughness:1}));pl.rotation.x=-Math.PI/2;pl.position.set(XW/2,-.03,z1);pl.receiveShadow=true;house.add(pl)}
+  for(let i=0;i<14;i++){const sd=i%3,px=sd===0?rnd(x0-12,x1+12):sd===1?rnd(x0-9,x0-2.5):rnd(x1+2.5,x1+9),pz=sd===0?rnd(z1+2.5,z1+14):rnd(hz+1,z1+4),h=rnd(3,5.5);
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.16,h*.45,8),G.trunk);t.position.set(px,h*.22,pz);house.add(t);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(rnd(1,1.6),h*.8,9),G.leaf);c.position.set(px,h*.58,pz);c.castShadow=true;house.add(c)}
+  sky.position.set(XW/2,0,z1);sky.visible=true}
+// la porta d'ingresso si chiude a chiave quando l'entità caccia
+function frontDoorTick(){if(!FD)return;const hunting=S.hunt>0||S.pre>0;
+  if(hunting&&!FD.locked){FD.locked=true;if(doorHeld===FD)doorHeld=null;
+    if(roomAt(S.px,S.py)!=='g'&&dist(S.px,S.py,FD.hx,FD.hz)<FD.L+.45){S.px=FD.inX;S.py=FD.inZ}
+    if(FD.t>.01){FD.goal=0;FD.slam=1}}
+  else if(!hunting&&FD.locked){FD.locked=false;if(roomAt(S.px,S.py)!=='g')say('Senti scattare la serratura della porta d\'ingresso',2.5)}}
+function lockedMsg(){say('La porta è chiusa a chiave!',2);sfx.knock(0,.8)}
 /* ================= luci delle stanze e interruttori ================= */
 // poche luci vere riusate: vanno ai lampadari accesi più vicini e visibili, così il gioco resta fluido
 const RL=[];for(let i=0;i<(TOUCH?3:5);i++){const l=new THREE.PointLight(0xffd6a6,0,7,2);scene.add(l);RL.push(l)}
 let bulbOn=null,opalOn=null,RLT=0,RLC=[],LFT=0;
 function setupLights(){
   if(!bulbOn){bulbOn=M.bulb.clone();bulbOn.emissiveIntensity=4;opalOn=M.opal.clone();opalOn.emissive=new THREE.Color(0xffdcae);opalOn.emissiveIntensity=1.2}
-  for(const f of LFIX){f.room=roomAt(f.x,f.z);f.off=f.m.map(o=>o.material)}LFIX=LFIX.filter(f=>f.room);
+  for(const f of LFIX){f.room=roomAt(f.x,f.z);f.off=f.m.map(o=>o.material);f.m.forEach(o=>o.userData.dyn=true)}LFIX=LFIX.filter(f=>f.room);
   for(const s of LSW)if(!s.room)s.room=roomAt(s.x+s.nx*.25,s.z+s.nz*.25);
   const need=new Set(LFIX.map(f=>f.room));for(const s of LSW)need.delete(s.room);for(const k of need)autoSwitch(k);
   for(const k in ROOMS){LON[k]=false;LF[k]=0}RLC=[];RLT=0}
@@ -2007,7 +2083,7 @@ function interact(){
   const c=front();
   if(c==='A'){S.hidden=true;S.seenHide=S.hunt>0&&los(S.gx,S.gy,S.px,S.py)&&dist(S.gx,S.gy,S.px,S.py)<8;sfx.creak(0,1)}
   else if(c==='D'){
-    if(S.hunt>0||S.pre>0){say('La porta è bloccata!');sfx.knock(0,1);return}
+    if(S.hunt>0||S.pre>0){say('Il cancello non si apre durante la caccia');sfx.knock(0,1);return}
     if(!S.guess){say("Scegli un'entità nel diario (J) prima di uscire");return}
     finish(false);
   }
@@ -2043,7 +2119,7 @@ function losG(x0,y0,x1,y1){if(!los(x0,y0,x1,y1))return false;const d=dist(x0,y0,
 function path(sx,sy,tx,ty,strict=2){
   const k=(x,y)=>y*MW+x,prev=new Int32Array(MW*MH).fill(-2),q=[k(sx,sy)];prev[q[0]]=-1;const goal=k(tx,ty),nb=strict===2?NAVB:strict===1?NAVB0:null,coarse=strict&&CS>=.5;
   for(let h=0;h<q.length;h++){const c=q[h];if(c===goal)break;const x=c%MW,y=c/MW|0;
-    for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(solid(nx,ny))continue;if(nb&&nb[k(nx,ny)]&&k(nx,ny)!==goal)continue;if(coarse&&segHit(toM(x),toM(y),toM(nx),toM(ny)))continue;const nk=k(nx,ny);if(prev[nk]!==-2)continue;prev[nk]=c;q.push(nk)}}
+    for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(solid(nx,ny)||cell(nx,ny)==='g')continue;if(nb&&nb[k(nx,ny)]&&k(nx,ny)!==goal)continue;if(coarse&&segHit(toM(x),toM(y),toM(nx),toM(ny)))continue;const nk=k(nx,ny);if(prev[nk]!==-2)continue;prev[nk]=c;q.push(nk)}}
   if(prev[k(tx,ty)]===-2)return strict&&NAVB?path(sx,sy,tx,ty,strict-1):[];const o=[];let c=k(tx,ty);while(c!==-1&&c!==k(sx,sy)){o.push([toM(c%MW),toM(c/MW|0)]);c=prev[c]}return o.reverse()}
 const pathM=(x0,y0,x1,y1)=>path(Math.floor(x0/CS),Math.floor(y0/CS),Math.floor(x1/CS),Math.floor(y1/CS));
 function panOf(x,y){return Math.sin(Math.atan2(y-S.py,x-S.px)-S.a)}
@@ -2059,12 +2135,12 @@ function doorHits(d,ang,x,y,r){const ex=d.hx+Math.cos(-ang)*d.L,ez=d.hz+Math.sin
 const doorRay=new THREE.Raycaster();let doorHeld=null;
 function doorAtAim(){if(!DOORS.length)return null;doorRay.setFromCamera({x:0,y:0},cam);doorRay.far=2.2;
   const h=doorRay.intersectObjects(DOORS.map(d=>d.g),true)[0];return h?DOORS.find(d=>{let o=h.object;while(o){if(o===d.g)return true;o=o.parent}return false}):null}
-function grabDoor(){const d=doorAtAim();if(!d)return false;doorHeld=d;d.cr=0;d.goal=null;return true}
-function toggleDoor(d){d.goal=d.t>.5?0:1;sfx.creak(0,.6)}
+function grabDoor(){const d=doorAtAim();if(!d)return false;if(d.locked){lockedMsg();return true}doorHeld=d;d.cr=0;d.goal=null;return true}
+function toggleDoor(d){if(d.locked){lockedMsg();return}d.goal=d.t>.5?0:1;sfx.creak(0,.6)}
 function moveDoors(dt){
-  for(const d of DOORS){if(d.goal==null||d===doorHeld)continue;const st=Math.sign(d.goal-d.t)*dt*1.15;const nt=Math.abs(d.goal-d.t)<=Math.abs(st)?d.goal:d.t+st;
+  for(const d of DOORS){if(d.goal==null||d===doorHeld)continue;const st=Math.sign(d.goal-d.t)*dt*(d.slam?4:1.15);const nt=Math.abs(d.goal-d.t)<=Math.abs(st)?d.goal:d.t+st;
     if(doorHits(d,d.ac+(d.ao-d.ac)*nt,S.px,S.py,.22)){d.goal=null;continue}
-    if(nt===0&&d.t>0)sfx.knock(0,.25);d.t=nt;d.g.rotation.y=doorAng(d);if(d.t===d.goal)d.goal=null}
+    if(nt===0&&d.t>0)sfx.knock(0,d.slam?1:.25);d.t=nt;d.g.rotation.y=doorAng(d);if(d.t===d.goal){d.goal=null;d.slam=0}}
   const d=doorHeld;if(!d)return;if(dist(S.px,S.py,d.hx,d.hz)>d.L+1.6)doorHeld=null;if(d.cr>0)d.cr-=dt}
 // mx,my: quanto si è mosso il mouse. In avanti/indietro spinge o tira, a destra/sinistra la sposta di lato
 function doorDrag(mx,my){const d=doorHeld;if(!d)return;const ph=-doorAng(d),r=d.L*.85,k=d.ao-d.ac;
@@ -2079,7 +2155,7 @@ addEventListener('mouseup',()=>doorHeld=null);
 /* ================= logica ================= */
 function update(dt){
   S.t+=dt;moveDoors(dt);S.eye+=((S.crouch?EYE*.65:EYE)-S.eye)*Math.min(1,dt*9);
-  roomLightsTick(dt);if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
+  roomLightsTick(dt);frontDoorTick();if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
   let turn=(K.ArrowLeft?-1:0)+(K.ArrowRight?1:0);
   if(freeLook&&document.pointerLockElement!==cv){const E=.12;if(mxN<E)turn-=(E-mxN)/E*1.2;else if(mxN>1-E)turn+=(mxN-(1-E))/E*1.2}
   S.a+=turn*2.2*dt;
@@ -2100,9 +2176,9 @@ function update(dt){
   if(!(K.ShiftLeft||K.ShiftRight||(TJ.id!==null&&TJ.m>.95))||!mv)S.stam=Math.min(1,S.stam+dt*.15);
   const room=roomAt(S.px,S.py);const inHome=room===S.home;
   let drain=.16;if(inHome)drain+=.35;if(!S.torch&&!LON[room])drain+=.2;if(S.hunt>0)drain+=.5;if(S.hidden)drain+=.15;
-  S.calm=Math.max(0,S.calm-drain*dt);
+  const out=room==='g';if(out)S.calm=Math.min(100,S.calm+.2*dt);else S.calm=Math.max(0,S.calm-drain*dt);
   if(S.calm<30||S.hunt>0||S.pre>0){S.hbT-=dt;if(S.hbT<=0){S.hbT=S.hunt>0?.5:.9;sfx.heart()}}
-  const cold=has('G')?-4:6;let target=inHome?cold:room==='i'?15:13;if(S.type.spread&&!inHome)target=9;
+  const cold=has('G')?-4:6;let target=out?7:inHome?cold:room==='i'?15:13;if(S.type.spread&&!inHome)target=9;
   S.temp+=(target-S.temp)*dt*.35;S.tempT-=dt;if(S.tempT<=0){S.tempT=TV(1,[1.1,.6,.25]);const e=TV(1,[.9,.4,.1]);S.tempShow=S.temp+rnd(-e,e)}
   ghostUpdate(dt);moveItems(dt);moveOrbs(dt);
   for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);
@@ -2123,7 +2199,7 @@ function followPath(sp,dt){
     if(d<=left){S.gx=tx;S.gy=ty;left-=d;S.gpath.shift()}else{S.gx+=(tx-S.gx)/d*left;S.gy+=(ty-S.gy)/d*left;left=0}}
   return!S.gpath.length}
 function ghostUpdate(dt){
-  const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py);
+  const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g';
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;a.mesh.material=ashMatS;sfx.crunch(panOf(a.x,a.y),volOf(a.x,a.y))}
   if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur;S.gRe=0;say('Caccia! Scappa o nasconditi',2)}return}
   if(S.hunt>0){
@@ -2132,10 +2208,10 @@ function ghostUpdate(dt){
     if(S.gRe<=0){S.gRe=.45;
       if(found)S.gpath=pathM(S.gx,S.gy,S.px,S.py);
       else if(!S.gpath.length){const c=pick(Math.random()<.5?cellsOf(MAPDEF.hall):cellsOf(S.home));S.gpath=pathM(S.gx,S.gy,toM(c[0]),toM(c[1]))}}
-    if(found&&!S.hidden&&losG(S.gx,S.gy,S.px,S.py)&&gd<1.2){if(gd>.01){const m=Math.min(gd,T.spd*dt);S.gx+=(S.px-S.gx)/gd*m;S.gy+=(S.py-S.gy)/gd*m}}
+    if(found&&!out&&!S.hidden&&losG(S.gx,S.gy,S.px,S.py)&&gd<1.2){if(gd>.01){const m=Math.min(gd,T.spd*dt);S.gx+=(S.px-S.gx)/gd*m;S.gy+=(S.py-S.gy)/gd*m}}
     else followPath(T.spd*(1+Math.min(.1,(S.lvl-1)/900))*(los(S.gx,S.gy,S.px,S.py)&&!S.hidden?1.12:1),dt);
     S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=.5;sfx.gstep(panOf(S.gx,S.gy),volOf(S.gx,S.gy)*(T.dark?.35:1))}
-    if(!S.hidden&&gd<.6){finish(true);return}
+    if(!S.hidden&&!out&&gd<.6){finish(true);return}
     if(S.hidden&&found&&gd<1.4){finish(true);return}
     if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);makeOrbs()}}S.cool=rnd(25,40);const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];say('Il silenzio torna nella casa',2.5)}
     return;
@@ -2146,16 +2222,16 @@ function ghostUpdate(dt){
   const act=1+(100-S.calm)/60+(!S.torch&&T.id==='lam'?1:0);
   S.evT-=dt*act;
   if(S.evT<=0){S.evT=rnd(12,22)*(1+Math.min(.3,(S.lvl-1)/300));
-    const r=Math.random(),seen=gd<10&&los(S.gx,S.gy,S.px,S.py);
+    const r=Math.random(),seen=!out&&gd<10&&los(S.gx,S.gy,S.px,S.py);
     emfSpot(S.gx,S.gy,has('E')&&Math.random()<.35?5:pick([2,2,3,4]));
     const near=S.items.filter(it=>it.rest&&dist(it.x,it.z,S.gx,S.gy)<2.5);
     if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);emfSpot(it.x,it.z,has('E')&&Math.random()<.5?5:3);sfx.creak(panOf(it.x,it.z),volOf(it.x,it.z)*2)}
-    else if(T.dark&&S.torch&&gd<7&&Math.random()<.3){S.torch=false;sfx.click();say('La torcia si è spenta da sola…',2.5)}
+    else if(T.dark&&!out&&S.torch&&gd<7&&Math.random()<.3){S.torch=false;sfx.click();say('La torcia si è spenta da sola…',2.5)}
     else if(seen&&r<.25*(T.showMul||1)){S.show=1.8;S.calm=Math.max(0,S.calm-(T.showCost||9));S.flick=1;sfx.whisper()}
     else if(r<.7){if(T.wander)for(let i=0;i<4;i++)burst(.07,170,3,.9*volOf(S.gx,S.gy),panOf(S.gx,S.gy),i*.5);else sfx.knock(panOf(S.gx,S.gy),volOf(S.gx,S.gy))}
-    else{sfx.creak(panOf(S.gx,S.gy),volOf(S.gx,S.gy)*2);if(gd<8)S.flick=.6}
+    else{sfx.creak(panOf(S.gx,S.gy),volOf(S.gx,S.gy)*2);if(gd<8&&!out)S.flick=.6}
   }
-  if(S.cool<=0&&S.calm<T.thr&&Math.random()<dt*.05){S.pre=3;S.cool=999;sfx.scream();S.gpath=[];say('La torcia trema…',3)}
+  if(S.cool<=0&&S.calm<T.thr&&!out&&Math.random()<dt*.05){S.pre=3;S.cool=999;sfx.scream();S.gpath=[];say('La torcia trema…',3)}
 }
 function tools(dt,inHome){
   // il lettore EMF misura dove si trova: in mano o appoggiato in casa
@@ -2191,11 +2267,11 @@ function drawScreens(){
     t.needsUpdate=true}
 }
 function render(){
-  const torchOn=S.torch&&!(S.flick>0&&Math.random()<.6);
+  const outside=roomAt(S.px,S.py)==='g',fl=S.flick>0&&!outside,torchOn=S.torch&&!(fl&&Math.random()<.6);
   const useBob=SET.bob&&!reduce,bob=useBob?Math.sin(S.bob)*.035:0;
   cam.position.set(S.px,S.eye+Math.abs(bob)*.8*(S.crouch?.5:1),S.py);
   cam.rotation.set(S.pitch,-S.a-Math.PI/2,useBob?Math.sin(S.bob*.5)*.008:0);
-  spot.intensity=torchOn?1.7*(S.flick>0?rnd(.3,1):1):0;fill.intensity=torchOn?.35:.1;updRoomLights(1/60);
+  spot.intensity=torchOn?1.7*(fl?rnd(.3,1):1):0;fill.intensity=torchOn?.35:.1;updRoomLights(1/60);
   {const u=dust.material.uniforms;u.on.value=torchOn?1:0;u.t.value=S.t;u.pr.value=R.getPixelRatio();cam.updateMatrixWorld();u.tp.value.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(u.td.value);
    // i granelli restano fermi: solo quelli che escono dal cubo attorno a Naomi ricompaiono dal lato opposto
    const dp=dustG.attributes.position.array;let ch=false;for(let i=0;i<dustN;i++){for(const k of[0,2]){const c=k?S.py:S.px,v=dp[i*3+k];if(v<c-DUSTB){dp[i*3+k]+=DUSTB*2;ch=true}else if(v>c+DUSTB){dp[i*3+k]-=DUSTB*2;ch=true}}}if(ch)dustG.attributes.position.needsUpdate=true}
@@ -2239,8 +2315,9 @@ function hudTick(){
   if(S.hidden)p=kE+' — esci dall\'armadio';
   else if(aimIt)p=(TOUCH?'Prendi':'E')+' — riprendi '+TOOLS[aimIt.id].n;
   else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E o clic')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
+  else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?' · per socchiuderla tieni premuto Usa e trascina':' · per socchiuderla tieni premuto il clic e muovi il mouse');
-  else{const c=front();if(c==='A')p=kE+' — nasconditi nell\'armadio';else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — porta d\'ingresso (scegli prima un\'entità nel diario)'}
+  else{const c=front();if(c==='A')p=kE+' — nasconditi nell\'armadio';else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — cancello (scegli prima un\'entità nel diario)'}
   $('prompt').textContent=p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
   const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
@@ -2458,7 +2535,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   if(SET.map>=MAPS.length)SET.map=0;
   const steps=[
     ['Preparo luci e riflessi…',()=>{initPost();contactInit()}],
-    ['Dipingo le pareti…',()=>{baseTextures();materials();buildEnv();for(const m of MAPS)for(const r in m.names){wallFor(m.id,r);floorFor(m.id,r)}wallFor('salici','hw')}],
+    ['Dipingo le pareti…',()=>{baseTextures();materials();buildEnv();for(const m of MAPS)for(const r in m.names){if(r!=='g')wallFor(m.id,r);floorFor(m.id,r)}wallFor('salici','hw')}],
     ['Costruisco '+MAPS[SET.map].name+'…',()=>buildHouse(SET.map)],
     ['Evoco le presenze…',()=>{buildGhost();buildBits()}],
     ['Preparo lo zaino…',()=>buildTools()],
