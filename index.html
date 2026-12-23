@@ -100,6 +100,7 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 .pc.lock{opacity:.45;cursor:default}
 .pc b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:21px;display:block}
 .pc span{font:400 14px/1.4 Karla,sans-serif;color:var(--dim);display:block}
+.abil{margin:0 0 7px;padding:0 0 7px;border-bottom:1px solid rgba(255,255,255,.1)}.abil b{color:var(--warm)}
 .bio{background:var(--panel);border-left:3px solid var(--warm);padding:10px 14px;margin:12px 0;font-size:15px}
 .sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .sw button{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #222}
@@ -1411,19 +1412,21 @@ function buildMenuScene(){
   mGhost=ghost.clone();mGhost.position.set(-1.9,0,-1.1);mGhost.rotation.y=.5;mGhost.visible=false;mScene.add(mGhost);
 }
 let naomi3D=null;const CH3D={};
-const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni · investigatrice',
+const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni · investigatrice',ab:{ev:1.35},abt:['Occhio da investigatrice','le prove si mostrano più spesso e il termometro si stabilizza prima.'],
   bio:'<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.'},
- {k:'christian',m:1,n:'Christian',url:'modelli/christian.glb',eye:1.02,sub:'5 anni · il fratellino',
+ {k:'christian',m:1,n:'Christian',url:'modelli/christian.glb',eye:1.02,sub:'5 anni · il fratellino',ab:{step:.6,seen:.75,drain:1.25},abt:['Piccolo e silenzioso','fa meno rumore ed è più difficile da vedere. In cambio perde la calma prima.'],
   bio:'<b>Christian</b>, 5 anni, il fratello di Naomi. Alto 1,10 m, caschetto castano con la frangia dritta e il pigiama coi dinosauri. Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'},
- {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,sub:'la mamma',
+ {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,sub:'la mamma',ab:{drain:.78,tea:12},abt:['Sangue freddo','perde la calma più lentamente e la tisana le fa più effetto.'],
   bio:'<b>Cristina</b>, la mamma di Naomi e Christian. Alta 1,74 m, capelli lunghi castani con le ciocche bionde, felpa grigia e la collana con la C. È venuta a riportare a casa i ragazzi, ma quando una porta si è chiusa da sola ha acceso la torcia ed è rimasta.'},
- {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,sub:'il papà',
+ {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,sub:'il papà',ab:{stam:.62,step:1.3},abt:['Fiato lungo','corre più a lungo prima di stancarsi. In cambio i suoi passi si sentono da più lontano.'],
   bio:'<b>Stefano</b>, il papà di Naomi e Christian. Alto 1,82 m, snello, barba folta e capelli corti ai lati ma lunghi sopra, portati di lato e all\'indietro. Ha la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
 // si scarica subito solo il personaggio scelto, gli altri dopo: il menu si apre prima
 const PGL={};
 function needPG(P){if(!PGL[P.k]){PGL[P.k]=1;loadNaomi3D(P)}}
 function loadPGs(){needPG(curPG());let n=0;const t=setInterval(()=>{if(CH3D[curPG().k]||++n>60){clearInterval(t);PGS.forEach(needPG)}},400)}
 function curPG(){return PGS[SET.pg]||PGS[0]}
+// abilità di chi gioca: ev prove, step rumore dei passi, seen quanto è visibile, drain calma persa, tea tisana, stam fiato
+const ABD={ev:1,step:1,seen:1,drain:1,tea:0,stam:1},AB=k=>{const a=curPG().ab;return a&&k in a?a[k]:ABD[k]};
 function setPG(i){SET.pg=PGS[i]?i:0;const P=curPG();EYE=P.eye;save();if(PGL[P.k]===undefined&&Object.keys(PGL).length)needPG(P);
   for(const k in CH3D){const r=CH3D[k];if(r&&r.M)r.M.visible=(k===P.k)}
   const r=CH3D[P.k];if(r&&r.M){naomi3D=r;if(fpArm&&fpArm3D&&fpArm3D.parent===fpArm)fpArm.remove(fpArm3D);fpArm3D=r.fp||null;attachFP3D()}}
@@ -2190,7 +2193,7 @@ function useTool(){
     S.ash.push({x,y,step:0,mesh:m});S.ashLeft--;S.used[3]=true;sfx.ash();
   }else if(S.tool===5){
     if(S.tea<=0){say('Il thermos è vuoto');return}
-    S.tea--;S.used[5]=true;S.calm=Math.min(100,S.calm+TV(5,[30,35,40]));sfx.drink();say('La tisana calda ti rimette in sesto');
+    S.tea--;S.used[5]=true;S.calm=Math.min(100,S.calm+TV(5,[30,35,40])+AB('tea'));sfx.drink();say('La tisana calda ti rimette in sesto');
   }else if(S.tool===7)takePhoto();
   else if(S.tool===9)dropTool(false);
 }
@@ -2259,21 +2262,21 @@ function update(dt){
     if(fw>.3){const C=closetAtAim();if(C&&C.t>.9&&dist(S.px,S.py,C.fx,C.fz)<.85)enterCloset(C)}
     if(!S.closet&&(fw||st)){
       const run=(K.ShiftLeft||K.ShiftRight||tRun)&&S.stam>.05&&!S.crouch;const sp=(run?3.1:(S.crouch?.85:1.7)*amt)*dt;
-      if(run)S.stam=Math.max(0,S.stam-dt*.2);
+      if(run)S.stam=Math.max(0,S.stam-dt*.2*AB('stam'));
       const ca=Math.cos(S.a),sa=Math.sin(S.a),l=Math.hypot(fw,st);
       const dx=(ca*fw-sa*st)/l*sp,dy=(sa*fw+ca*st)/l*sp;
       if(!blocked(S.px+dx,S.py,.22))S.px+=dx;if(!blocked(S.px,S.py+dy,.22))S.py+=dy;
-      mv=run?2:1;S.stepT-=dt*(run?1.6:1);if(S.stepT<=0){S.stepT=.5;sfx.step(run?1.25:S.crouch?.3:.8,roomAt(S.px,S.py));noise(S.px,S.py,run?7:S.crouch?.6:2.6)}
+      mv=run?2:1;S.stepT-=dt*(run?1.6:1);if(S.stepT<=0){S.stepT=.5;sfx.step((run?1.25:S.crouch?.3:.8)*Math.sqrt(AB('step')),roomAt(S.px,S.py));noise(S.px,S.py,(run?7:S.crouch?.6:2.6)*AB('step'))}
       S.bob+=dt*(run?12:8);
     }
   }
   if(!(K.ShiftLeft||K.ShiftRight||(TJ.id!==null&&TJ.m>.95))||!mv)S.stam=Math.min(1,S.stam+dt*.15);
   const room=roomAt(S.px,S.py);const inHome=room===S.home;
   let drain=.16;if(inHome)drain+=.35;if(!S.torch&&!LON[room])drain+=.2;if(S.hunt>0)drain+=.5;if(S.hidden)drain+=.15;
-  const out=room==='g';if(out)S.calm=Math.min(100,S.calm+.2*dt);else S.calm=Math.max(0,S.calm-drain*dt);
+  const out=room==='g';if(out)S.calm=Math.min(100,S.calm+.2*dt);else S.calm=Math.max(0,S.calm-drain*AB('drain')*dt);
   if(S.calm<30||S.hunt>0||S.pre>0){S.hbT-=dt;if(S.hbT<=0){S.hbT=S.hunt>0?Math.max(.36,Math.min(.95,.32+dist(S.gx,S.gy,S.px,S.py)*.075)):.9;sfx.heart(S.hunt>0?1:.8)}}
   const cold=has('G')?-4:6;let target=out?7:inHome?cold:room==='i'?15:13;if(S.type.spread&&!inHome)target=9;
-  S.temp+=(target-S.temp)*dt*.35;S.tempT-=dt;if(S.tempT<=0){S.tempT=TV(1,[1.1,.6,.25]);const e=TV(1,[.9,.4,.1]);S.tempShow=S.temp+rnd(-e,e)}
+  S.temp+=(target-S.temp)*dt*.35*AB('ev');S.tempT-=dt;if(S.tempT<=0){S.tempT=TV(1,[1.1,.6,.25]);const e=TV(1,[.9,.4,.1]);S.tempShow=S.temp+rnd(-e,e)}
   ghostUpdate(dt);moveItems(dt);moveOrbs(dt);
   for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);
   if(S.flash>0)S.flash-=dt;
@@ -2291,7 +2294,7 @@ function ghostDoor(){const p=S.gpath[Math.min(S.gpath.length-1,Math.max(1,Math.c
   return false}
 function ghostTarget(){
   const pool=S.type.stay||Math.random()<.8?cellsOf(S.home):cellsOf(MAPDEF.hall);
-  if(has('C')&&S.ash.length&&Math.random()<.35){const a=pick(S.ash);return[a.x,a.y]}
+  if(has('C')&&S.ash.length&&Math.random()<.35*AB('ev')){const a=pick(S.ash);return[a.x,a.y]}
   if(!S.type.stay&&roomAt(S.px,S.py)!=='g'){const q=Math.random();if(S.nz&&S.nz.r>3&&S.t-S.nz.t<12&&q<.15)return[S.nz.x,S.nz.y];if(S.calm<55&&q>.88)return[S.px,S.py]}
   const c=pick(pool);return[toM(c[0]),toM(c[1])];
 }
@@ -2310,7 +2313,7 @@ function noise(x,y,r){if(!S)return;S.nz={x,y,t:S.t,r};const A=S.ai;if(!(S.hunt>0
   if(A.tg&&A.tg.c&&A.wt>0)return;const j=d*.1;A.lx=x;A.ly=y;const p=pathM(S.gx,S.gy,x+rnd(-j,j),y+rnd(-j,j));S.gpath=p.length?p:pathM(S.gx,S.gy,x,y);A.m='inv';A.wt=0;A.tg=null;notice()}
 function notice(){const A=S.ai;if(S.t-A.nt<3.5)return;A.nt=S.t;sfx.notice(posA(S.gx,S.gy),S.type.dark?.5:1)}
 function ghostSees(x,y){if(S.hidden||roomAt(S.px,S.py)==='g')return false;const T=S.type,d=dist(S.gx,S.gy,x,y),lit=S.torch||LON[roomAt(S.px,S.py)];
-  if(d>(lit?T.eye||8:T.eyeD||2.8)*(S.crouch?.65:1)*keen())return false;
+  if(d>(lit?T.eye||8:T.eyeD||2.8)*(S.crouch?.65:1)*AB('seen')*keen())return false;
   if(d>1.5){const a=Math.atan2(y-S.gy,x-S.gx)-S.ai.h;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>1.75)return false}
   return los(S.gx,S.gy,x,y)&&!shutBetween(S.gx,S.gy,x,y)}
 function goTo(x,y){S.gpath=pathM(S.gx,S.gy,x,y)}
@@ -2365,11 +2368,11 @@ function ghostUpdate(dt){
   S.evT-=dt*act;
   if(S.evT<=0){S.evT=rnd(12,22)*(1+Math.min(.3,(S.lvl-1)/300));
     const r=Math.random(),seen=!out&&gd<10&&los(S.gx,S.gy,S.px,S.py);
-    emfSpot(S.gx,S.gy,has('E')&&Math.random()<.35?5:pick([2,2,3,4]));
+    emfSpot(S.gx,S.gy,has('E')&&Math.random()<.35*AB('ev')?5:pick([2,2,3,4]));
     const near=S.items.filter(it=>it.rest&&dist(it.x,it.z,S.gx,S.gy)<2.5);
-    if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);emfSpot(it.x,it.z,has('E')&&Math.random()<.5?5:3);sfx.creak(posA(it.x,it.z),2)}
+    if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);emfSpot(it.x,it.z,has('E')&&Math.random()<.5*AB('ev')?5:3);sfx.creak(posA(it.x,it.z),2)}
     else if(T.dark&&!out&&S.torch&&gd<7&&Math.random()<.3){S.torch=false;sfx.click();say('La torcia si è spenta da sola…',2.5)}
-    else if(seen&&r<.25*(T.showMul||1)){S.show=1.8;S.calm=Math.max(0,S.calm-(T.showCost||9));S.flick=1;sfx.whisper(posA(S.gx,S.gy))}
+    else if(seen&&r<.25*(T.showMul||1)){S.show=1.8;S.calm=Math.max(0,S.calm-(T.showCost||9)*AB('drain'));S.flick=1;sfx.whisper(posA(S.gx,S.gy))}
     else if(r<.7){if(T.wander)for(let i=0;i<4;i++)burst(.07,170,3,.9,posA(S.gx,S.gy),i*.5);else sfx.knock(posA(S.gx,S.gy),1)}
     else{sfx.creak(posA(S.gx,S.gy),2);if(gd<8&&!out)S.flick=.6}
   }
@@ -2389,10 +2392,10 @@ function tools(dt,inHome){
   }
   if(S.tool===2&&has('R')&&inHome&&!S.hunt){
     S.radioT-=dt;if(S.radioT<=0){S.radioT=rnd(4,8);
-      if(Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;sfx.whisper();S.calm=Math.max(0,S.calm-3)}}
+      if(Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*AB('ev')){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;sfx.whisper();S.calm=Math.max(0,S.calm-3)}}
   }
   if(S.tool===4&&has('S')&&inHome&&!S.hunt){
-    S.mirT-=dt;if(S.mirT<=0){S.mirT=rnd(4,7);if(Math.random()<TV(4,[.25,.32,.4])){S.face=1.4;S.calm=Math.max(0,S.calm-4);tone(220,110,.8,.12,'triangle')}}
+    S.mirT-=dt;if(S.mirT<=0){S.mirT=rnd(4,7);if(Math.random()<TV(4,[.25,.32,.4])*AB('ev')){S.face=1.4;S.calm=Math.max(0,S.calm-4);tone(220,110,.8,.12,'triangle')}}
   }
 }
 
@@ -2585,7 +2588,7 @@ function miniMap(cvs,m){if(!m.grid)m.grid=m.make();const g=cvs.getContext('2d'),
   g.fillStyle='#e8c562';g.beginPath();g.arc(ox+m.start[0]/m.cs*s,oy+m.start[1]/m.cs*s,3,0,7);g.fill()}
 function renderMenuUI(){
   $('pglist').innerHTML=PGS.map((p,i)=>`<button class="pc ${i===SET.pg?'sel':''}" data-pg="${i}" aria-pressed="${i===SET.pg}"><b>${p.n}</b><span>${p.sub}</span></button>`).join('');
-  $('pgbio').innerHTML=curPG().bio;
+  $('pgbio').innerHTML=`<p class="abil"><b>${curPG().abt[0]}</b>: ${curPG().abt[1]}</p>${curPG().bio}`;
   document.querySelectorAll('#coats').forEach(c=>{const w=c.previousElementSibling;c.style.display=SET.pg?'none':'';if(w&&/cappotto|giacca/i.test(w.textContent))w.style.display=SET.pg?'none':''});
   if(LV()<COATLV[SET.coat]){setCoat(0)}
   $('coats').innerHTML=COATS.map((c,i)=>{const lk=LV()<COATLV[i];return`<button class="${i===SET.coat?'sel':''} ${lk?'lk':''}" data-c="${i}" ${lk?'disabled':''} style="background:#${c.h.toString(16).padStart(6,'0')}" aria-label="Giacca ${c.n}${lk?', dal livello '+COATLV[i]:''}" title="${c.n}${lk?' · dal livello '+COATLV[i]:''}">${lk?'<small>'+COATLV[i]+'</small>':''}</button>`}).join('');
@@ -2694,7 +2697,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
