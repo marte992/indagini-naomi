@@ -459,7 +459,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-const TIPS=['Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
+const TIPS=['Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
 let TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
@@ -1729,14 +1729,14 @@ function buildTools(){
 /* ================= dati di gioco (velocità in m/s, distanze in m) ================= */
 const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce'};
 const TYPES=[
- {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta.',thr:45,spd:1.9,dur:20,radio:.75},
- {id:'dam',name:'La Dama Cerea',ev:'SGC',note:'Si mostra volentieri, e ogni apparizione costa molta calma.',thr:45,spd:1.9,dur:20,showMul:2,showCost:16},
- {id:'poz',name:'Lo Spirito del Pozzo',ev:'GCO',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza.',thr:45,spd:1.4,dur:24,spread:1},
- {id:'omb',name:"L'Ombra Lunga",ev:'BSR',note:'Caccia presto: già quando la calma scende sotto il 65%.',thr:65,spd:1.9,dur:20},
- {id:'sal',name:'Il Bambino di Sale',ev:'CBE',note:'Velocissimo a caccia, ma le sue cacce durano poco.',thr:45,spd:2.9,dur:11},
- {id:'cus',name:'Il Custode Muto',ev:'BGO',note:'Non esce mai dalla sua stanza se non caccia. Trova chi si nasconde vicino a lui.',thr:45,spd:1.8,dur:20,stay:1},
- {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono.',thr:50,spd:1.8,dur:18,dark:1},
- {id:'pen',name:'Il Pendolo',ev:'RCO',note:'Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio.',thr:45,spd:1.7,dur:20,wander:1}];
+ {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato.',thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
+ {id:'dam',name:'La Dama Cerea',ev:'SGC',note:'Si mostra volentieri, e ogni apparizione costa molta calma. A caccia ti vede da lontano, ma non apre mai gli armadi.',thr:45,spd:1.9,dur:20,showMul:2,showCost:16,eye:14,eyeD:4.5,clo:0},
+ {id:'poz',name:'Lo Spirito del Pozzo',ev:'GCO',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',thr:45,spd:1.4,dur:24,spread:1,sense:1},
+ {id:'omb',name:"L'Ombra Lunga",ev:'BSR',note:'Caccia presto: già quando la calma scende sotto il 65%. A caccia segue la torcia: spegnila e quasi non ti vede.',thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
+ {id:'sal',name:'Il Bambino di Sale',ev:'CBE',note:'Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi.',thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
+ {id:'cus',name:'Il Custode Muto',ev:'BGO',note:'Non esce mai dalla sua stanza se non caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza.',thr:45,spd:1.8,dur:20,stay:1,eye:8},
+ {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta.',thr:50,spd:1.8,dur:18,dark:1,eye:8},
+ {id:'pen',name:'Il Pendolo',ev:'RCO',note:'Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine.',thr:45,spd:1.7,dur:20,wander:1,eye:8}];
 const TOOLS=[
  {n:'Bussola',d:'Gira all\'impazzata vicino all\'entità.',ev:'B',ic:'<circle cx="24" cy="24" r="17"/><path d="M24 11l4 13-4 13-4-13z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Termometro',d:'Trova la stanza più fredda. Sotto zero è una prova.',ev:'G',ic:'<rect x="14" y="6" width="20" height="36" rx="4"/><rect x="18" y="11" width="12" height="9" rx="1"/><circle cx="24" cy="32" r="3"/>'},
@@ -1778,7 +1778,7 @@ function applyAudio(){if(!AC)return;master.gain.value=SET.vm/100*.9;sfxBus.gain.
 function mkPan(){const p=AC.createPanner();p.panningModel=TOUCH?'equalpower':'HRTF';p.rolloffFactor=0;p.end=p;if(AC.createStereoPanner){p.sp=AC.createStereoPanner();p.connect(p.sp);p.end=p.sp}return p}
 function setPan(p,x,y){const a=Math.atan2(y-S.py,x-S.px)-S.a,r=Math.sin(a),f=Math.cos(a);if(p.sp)p.sp.pan.value=r*.55;if(p.positionX){p.positionX.value=r;p.positionY.value=0;p.positionZ.value=-f}else p.setPosition(r,0,-f)}
 // quanti muri e porte chiuse ci sono tra chi gioca e il suono
-function occl(x,y){const px=S.closet?S.closet.fx:S.px,py=S.closet?S.closet.fz:S.py,d=dist(px,py,x,y),n=Math.ceil(d/.06);let o=0,was=true;
+function occl(x,y,px=S.closet?S.closet.fx:S.px,py=S.closet?S.closet.fz:S.py){const d=dist(px,py,x,y),n=Math.ceil(d/.06);let o=0,was=true;
   for(let i=1;i<n;i++){const t=i/n;if(t*d>d-.2)break;const s=solidM(px+(x-px)*t,py+(y-py)*t);if(s&&!was)o++;was=s}
   for(const q of DOORS){if(q.t>.25)continue;const a=doorAng(q);if(segX(px,py,x,y,q.hx,q.hz,q.hx+Math.cos(-a)*q.L,q.hz+Math.sin(-a)*q.L))o+=.8}
   return Math.min(4,o)}
@@ -1823,6 +1823,7 @@ const sfx={
   scream:p=>{tone(900,180,1.2,.35,'sawtooth',0,p);tone(620,90,1.4,.3,'square',0,p);burst(1.2,700,.5,.6,p)},
   rise:()=>{tone(34,66,2.9,.5,'triangle');air(2.9,180,700,1.2,.22,null,0,.92)},
   gstep:(p,v)=>{const q=rnd(.9,1.1);burst(.13,115*q,1,1*v,p);tone(64*q,34,.16,.7*v,'sine',0,p);burst(.07,480*q,1.3,.75*v,p,.01);burst(.04,1500*q,1.5,.22*v,p,.02)},
+  notice:(p,v)=>{tone(92,48,.7,.5*v,'sawtooth',0,p);air(.8,380,900,2,.6*v,p,0,.25)},
   drink:()=>{for(let i=0;i<4;i++)burst(.08,500+i*80,4,.2,0,i*.12)},
   buzz:()=>tone(rnd(300,500),rnd(200,300),.12,.05,'square'),zip:()=>{burst(.25,3000,2,.12);burst(.2,2200,2,.1,0,.12)}
 };
@@ -2121,9 +2122,9 @@ function closetTick(dt){
   for(const c of CLOS){if(c.goal==null)continue;const st=Math.sign(c.goal-c.t)*dt*2.2;c.t=Math.abs(c.goal-c.t)<=Math.abs(st)?c.goal:c.t+st;
     for(const l of c.leaves)l.g.rotation.y=-l.sg*c.t*1.75;if(c.t===c.goal){if(c.t===0)sfx.shut(null,0);c.goal=null}}
   const h=!!(S.closet&&S.closet.t<.04);
-  if(h&&!S.hidden){const C=S.closet;S.seenHide=S.hunt>0&&dist(S.gx,S.gy,C.fx,C.fz)<8&&los(S.gx,S.gy,C.fx,C.fz)}
+  if(h&&!S.hidden){const C=S.closet;S.seenHide=S.hunt>0&&!!S.ai&&S.t-S.ai.seen<.7}
   S.hidden=h}
-function toggleCloset(c){c.goal=c.t>.5?0:1;sfx.creak(0,.7)}
+function toggleCloset(c){c.goal=c.t>.5?0:1;sfx.creak(0,.7);noise(c.fx,c.fz,2.6)}
 function closetAtAim(){if(!CLOS.length)return null;const ca=Math.cos(S.a),sa=Math.sin(S.a);
   for(let d=.2;d<=1.3;d+=.05){const x=S.px+ca*d,y=S.py+sa*d;for(const c of CLOS){const[a,b,e,f]=c.rect;if(x>a-.03&&x<e+.03&&y>b-.03&&y<f+.03)return c}if(solidM(x,y))return null}return null}
 function useCloset(){if(S.closet){toggleCloset(S.closet);return true}const c=closetAtAim();if(!c)return false;toggleCloset(c);return true}
@@ -2133,7 +2134,7 @@ function frontDoorTick(){if(!FD)return;const hunting=S.hunt>0||S.pre>0;
     if(roomAt(S.px,S.py)!=='g'&&dist(S.px,S.py,FD.hx,FD.hz)<FD.L+.45){S.px=FD.inX;S.py=FD.inZ}
     if(FD.t>.01){FD.goal=0;FD.slam=1}}
   else if(!hunting&&FD.locked){FD.locked=false;sfx.lock(posA(FD.hx,FD.hz));if(roomAt(S.px,S.py)!=='g')say('Senti scattare la serratura della porta d\'ingresso',2.5)}}
-function lockedMsg(){say('La porta è chiusa a chiave!',2);sfx.knock(0,.8)}
+function lockedMsg(){say('La porta è chiusa a chiave!',2);sfx.knock(0,.8);noise(S.px,S.py,7)}
 /* ================= luci delle stanze e interruttori ================= */
 // poche luci vere riusate: vanno ai lampadari accesi più vicini e visibili, così il gioco resta fluido
 const RL=[];for(let i=0;i<(TOUCH?3:5);i++){const l=new THREE.PointLight(0xffd6a6,0,7,2);scene.add(l);RL.push(l)}
@@ -2209,7 +2210,7 @@ function buildNav(){NAVB=markNav(CS<.5?.14:0);NAVB0=markNav(0);
 const navFree=(x,y)=>!(NAVB&&NAVB[Math.floor(y/CS)*MW+Math.floor(x/CS)]);
 function segHit(x0,y0,x1,y1){for(const[a,b,c,d]of colliders){const A=a+.04,B=b+.04,C=c-.04,D=d-.04;for(let t=0;t<=1;t+=.1){const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(x>A&&x<C&&y>B&&y<D)return true}}return false}
 function losG(x0,y0,x1,y1){if(!los(x0,y0,x1,y1))return false;const d=dist(x0,y0,x1,y1),n=Math.ceil(d/.05);for(let i=1;i<n;i++){const t=i/n;if(!navFree(x0+(x1-x0)*t,y0+(y1-y0)*t))return false}return true}
-function path(sx,sy,tx,ty,strict=2){
+function path(sx,sy,tx,ty,strict=2){if(!(sx>=0&&sy>=0&&tx>=0&&ty>=0&&sx<MW&&tx<MW&&sy<MH&&ty<MH))return[];
   const k=(x,y)=>y*MW+x,prev=new Int32Array(MW*MH).fill(-2),q=[k(sx,sy)];prev[q[0]]=-1;const goal=k(tx,ty),nb=strict===2?NAVB:strict===1?NAVB0:null,coarse=strict&&CS>=.5;
   for(let h=0;h<q.length;h++){const c=q[h];if(c===goal)break;const x=c%MW,y=c/MW|0;
     for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(solid(nx,ny)||cell(nx,ny)==='g')continue;if(nb&&nb[k(nx,ny)]&&k(nx,ny)!==goal)continue;if(coarse&&segHit(toM(x),toM(y),toM(nx),toM(ny)))continue;const nk=k(nx,ny);if(prev[nk]!==-2)continue;prev[nk]=c;q.push(nk)}}
@@ -2227,7 +2228,7 @@ const doorRay=new THREE.Raycaster();let doorHeld=null;
 function doorAtAim(){if(!DOORS.length)return null;doorRay.setFromCamera({x:0,y:0},cam);doorRay.far=2.2;
   const h=doorRay.intersectObjects(DOORS.map(d=>d.g),true)[0];return h?DOORS.find(d=>{let o=h.object;while(o){if(o===d.g)return true;o=o.parent}return false}):null}
 function grabDoor(){const d=doorAtAim();if(!d)return false;toggleDoor(d);return true}
-function toggleDoor(d){if(d.locked){lockedMsg();return}d.goal=d.t>.5?0:1;sfx.creak(posA(d.hx,d.hz),.6)}
+function toggleDoor(d){if(d.locked){lockedMsg();return}d.goal=d.t>.5?0:1;sfx.creak(posA(d.hx,d.hz),.6);noise(d.hx,d.hz,4.5)}
 function moveDoors(dt){
   for(const d of DOORS){if(d.goal==null||d===doorHeld)continue;const st=Math.sign(d.goal-d.t)*dt*(d.slam?4:1.15);const nt=Math.abs(d.goal-d.t)<=Math.abs(st)?d.goal:d.t+st;
     if(doorHits(d,d.ac+(d.ao-d.ac)*nt,S.px,S.py,.22)){d.goal=null;continue}
@@ -2262,7 +2263,7 @@ function update(dt){
       const ca=Math.cos(S.a),sa=Math.sin(S.a),l=Math.hypot(fw,st);
       const dx=(ca*fw-sa*st)/l*sp,dy=(sa*fw+ca*st)/l*sp;
       if(!blocked(S.px+dx,S.py,.22))S.px+=dx;if(!blocked(S.px,S.py+dy,.22))S.py+=dy;
-      mv=run?2:1;S.stepT-=dt*(run?1.6:1);if(S.stepT<=0){S.stepT=.5;sfx.step(run?1.25:S.crouch?.3:.8,roomAt(S.px,S.py))}
+      mv=run?2:1;S.stepT-=dt*(run?1.6:1);if(S.stepT<=0){S.stepT=.5;sfx.step(run?1.25:S.crouch?.3:.8,roomAt(S.px,S.py));noise(S.px,S.py,run?7:S.crouch?.6:2.6)}
       S.bob+=dt*(run?12:8);
     }
   }
@@ -2277,7 +2278,7 @@ function update(dt){
   for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);
   if(S.flash>0)S.flash-=dt;
   S.nT-=dt;if(S.nT<=0){S.nT=rnd(1,2.5);S.nOn=Math.random()<TV(0,[.6,.7,.82])}
-  tools(dt,inHome);
+  tools(dt,inHome);if(S.hunt>0&&S.tool===2&&!S.hidden){S.rnT=(S.rnT||0)-dt;if(S.rnT<=0){S.rnT=1;noise(S.px,S.py,5)}}
   audioTick(dt,room,inHome);
   hudTick();
 }
@@ -2291,6 +2292,7 @@ function ghostDoor(){const p=S.gpath[Math.min(S.gpath.length-1,Math.max(1,Math.c
 function ghostTarget(){
   const pool=S.type.stay||Math.random()<.8?cellsOf(S.home):cellsOf(MAPDEF.hall);
   if(has('C')&&S.ash.length&&Math.random()<.35){const a=pick(S.ash);return[a.x,a.y]}
+  if(!S.type.stay&&roomAt(S.px,S.py)!=='g'){const q=Math.random();if(S.nz&&S.nz.r>3&&S.t-S.nz.t<12&&q<.15)return[S.nz.x,S.nz.y];if(S.calm<55&&q>.88)return[S.px,S.py]}
   const c=pick(pool);return[toM(c[0]),toM(c[1])];
 }
 function followPath(sp,dt){
@@ -2299,21 +2301,60 @@ function followPath(sp,dt){
   while(left>0&&S.gpath.length){const[tx,ty]=S.gpath[0];const d=dist(S.gx,S.gy,tx,ty);
     if(d<=left){S.gx=tx;S.gy=ty;left-=d;S.gpath.shift()}else{S.gx+=(tx-S.gx)/d*left;S.gy+=(ty-S.gy)/d*left;left=0}}
   return!S.gpath.length}
+/* ---- mente dell'entità: vede, ascolta, ricorda, cerca ---- */
+function shutBetween(x0,y0,x1,y1){for(const q of DOORS){if(q.t>.3)continue;const a=doorAng(q);if(segX(x0,y0,x1,y1,q.hx,q.hz,q.hx+Math.cos(-a)*q.L,q.hz+Math.sin(-a)*q.L))return true}return false}
+const keen=()=>1+Math.min(.15,(S.lvl-1)/600);
+// un rumore di chi gioca: r è fin dove si sente in campo aperto; muri e porte chiuse lo smorzano
+function noise(x,y,r){if(!S)return;S.nz={x,y,t:S.t,r};const A=S.ai;if(!(S.hunt>0)||!A||A.m==='chase')return;
+  const d=dist(S.gx,S.gy,x,y);if(d*(1+.4*occl(x,y,S.gx,S.gy))>r*(S.type.ear||1)*keen())return;
+  if(A.tg&&A.tg.c&&A.wt>0)return;const j=d*.1;A.lx=x;A.ly=y;const p=pathM(S.gx,S.gy,x+rnd(-j,j),y+rnd(-j,j));S.gpath=p.length?p:pathM(S.gx,S.gy,x,y);A.m='inv';A.wt=0;A.tg=null;notice()}
+function notice(){const A=S.ai;if(S.t-A.nt<3.5)return;A.nt=S.t;sfx.notice(posA(S.gx,S.gy),S.type.dark?.5:1)}
+function ghostSees(x,y){if(S.hidden||roomAt(S.px,S.py)==='g')return false;const T=S.type,d=dist(S.gx,S.gy,x,y),lit=S.torch||LON[roomAt(S.px,S.py)];
+  if(d>(lit?T.eye||8:T.eyeD||2.8)*(S.crouch?.65:1)*keen())return false;
+  if(d>1.5){const a=Math.atan2(y-S.gy,x-S.gx)-S.ai.h;if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>1.75)return false}
+  return los(S.gx,S.gy,x,y)&&!shutBetween(S.gx,S.gy,x,y)}
+function goTo(x,y){S.gpath=pathM(S.gx,S.gy,x,y)}
+function planSearch(first){const A=S.ai,T=S.type,ox=first?A.lx:S.gx,oy=first?A.ly:S.gy,q=[],clo=T.clo==null?.2:T.clo;
+  for(const c of CLOS.map(c=>[dist(c.fx,c.fz,ox,oy),c]).sort((a,b)=>a[0]-b[0])){const k=c[1];if(k===S.closet&&S.hidden&&S.seenHide){q.unshift({x:k.fx,y:k.fz,c:k});continue}
+    if(c[0]<4.5&&k.t<.5&&Math.random()<clo*(first?1:.5))q.push({x:k.fx,y:k.fz,c:k})}
+  const cell1=r=>{const c=pick(cellsOf(r));return{x:toM(c[0]),y:toM(c[1])}},rooms=MAPDEF.ghostRooms;
+  if(T.wander){for(let i=0;i<2;i++)q.push(cell1(rooms[A.ord++%rooms.length]))}
+  else if(T.stay){q.push(cell1(S.home),cell1(MAPDEF.hall),cell1(S.home))}
+  else q.push(...rooms.map(cell1).map(c=>[dist(c.x,c.y,ox,oy)+rnd(0,4),c]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(c=>c[1]));
+  A.q=q;A.m='search';nextSearch()}
+function nextSearch(){const A=S.ai;A.wt=0;A.tg=A.q.shift()||null;if(A.tg)goTo(A.tg.x,A.tg.y)}
+function huntStart(){S.gpath=[];const x=S.px+rnd(-2.5,2.5),y=S.py+rnd(-2.5,2.5);S.ai={m:'inv',lx:S.px,ly:S.py,seen:-9,sT:0,rT:0,wt:0,nt:-9,q:[],tg:null,ord:Math.random()*6|0,h:Math.atan2(S.py-S.gy,S.px-S.gx),fT:7};S.seenHide=false;
+  // a volte parte verso chi gioca, a volte comincia dalle stanze vicine a sé
+  if(Math.random()<.35)goTo(x,y);if(!S.gpath.length){S.ai.lx=S.gx;S.ai.ly=S.gy;planSearch(false)}}
+// ritorna true se l'entità ha preso chi gioca
+function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
+  A.sT-=dt;if(A.sT<=0){A.sT=.1;if(!out&&ghostSees(tpx,tpy)){if(A.m!=='chase'){A.m='chase';A.rT=0;A.tg=null;A.wt=0;notice()}A.seen=S.t}}
+  if(T.sense&&A.m!=='chase'){A.fT-=dt;if(A.fT<=0){A.fT=11;if(!S.hidden&&!out){const x=tpx+rnd(-3,3),y=tpy+rnd(-3,3);goTo(x,y);if(S.gpath.length){A.lx=x;A.ly=y;A.m='inv';A.tg=null;notice()}}}}
+  if(T.stay&&S.hidden&&S.closet&&dist(S.gx,S.gy,S.closet.fx,S.closet.fz)<1.9&&!(A.tg&&A.tg.c===S.closet)){A.m='search';A.tg={x:S.closet.fx,y:S.closet.fz,c:S.closet};A.wt=0;goTo(A.tg.x,A.tg.y)}
+  let sp=T.spd*(1+Math.min(.1,(S.lvl-1)/900));if(T.dark&&LON[roomAt(S.gx,S.gy)])sp*=.7;
+  if(A.m==='chase'){
+    const fresh=S.t-A.seen<(T.mem||.6);if(fresh&&!S.hidden){A.lx=tpx;A.ly=tpy}
+    A.rT-=dt;if(A.rT<=0){A.rT=.3;goTo(A.lx,A.ly)}
+    if(fresh&&!S.hidden&&!out&&gdT<1.2&&losG(S.gx,S.gy,tpx,tpy)&&!shutBetween(S.gx,S.gy,tpx,tpy)){if(gdT>.01){const m=Math.min(gdT,sp*dt);S.gx+=(tpx-S.gx)/gdT*m;S.gy+=(tpy-S.gy)/gdT*m}}
+    else followPath(sp*(S.t-A.seen<.3?1.06:1),dt);
+    if(!fresh){A.m='last';goTo(A.lx,A.ly)}}
+  else if(A.m==='last'||A.m==='inv'){if(followPath(sp*1.03,dt)){A.wt+=dt;if(A.wt>.5)planSearch(true)}}
+  else if(!A.tg)planSearch(false);
+  else if(A.wt>0){A.wt-=dt;if(A.wt<=0){if(A.tg.c&&S.closet===A.tg.c)return true;nextSearch()}}
+  else if(followPath(sp*(T.sr||.75),dt)){
+    if(A.tg.c){const c=A.tg.c;if(dist(S.gx,S.gy,c.fx,c.fz)>.6)nextSearch();else{A.wt=.8;if(c.t<.5){c.goal=1;sfx.creak(posA(c.fx,c.fz),1.4)}A.h=Math.atan2(-c.nz,-c.nx)}}
+    else A.wt=T.wander?1:rnd(.8,1.9)}
+  const mx=S.gx-x0,my=S.gy-y0;if(mx*mx+my*my>1e-7){const a=Math.atan2(my,mx)-A.h;A.h+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*7)}
+  else if(A.wt>0&&!(A.tg&&A.tg.c))A.h+=dt*2.2;
+  return!S.hidden&&!out&&gdT<.6&&!shutBetween(S.gx,S.gy,tpx,tpy)}
 function ghostUpdate(dt){
   const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g',tpx=S.closet?S.closet.fx:S.px,tpy=S.closet?S.closet.fz:S.py,gdT=dist(S.gx,S.gy,tpx,tpy);
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;a.mesh.material=ashMatS;sfx.crunch(posA(a.x,a.y),1)}
-  if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur;S.gRe=0;say('Caccia! Scappa o nasconditi',2)}return}
+  if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur;huntStart();say('Caccia! Scappa o nasconditi',2)}return}
   if(S.hunt>0){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
-    S.gRe-=dt;const found=!S.hidden||S.seenHide||(T.stay&&gd<4);
-    if(S.gRe<=0){S.gRe=.45;
-      if(found)S.gpath=pathM(S.gx,S.gy,tpx,tpy);
-      else if(!S.gpath.length){const c=pick(Math.random()<.5?cellsOf(MAPDEF.hall):cellsOf(S.home));S.gpath=pathM(S.gx,S.gy,toM(c[0]),toM(c[1]))}}
-    if(found&&!out&&!S.hidden&&losG(S.gx,S.gy,tpx,tpy)&&gdT<1.2){if(gdT>.01){const m=Math.min(gdT,T.spd*dt);S.gx+=(tpx-S.gx)/gdT*m;S.gy+=(tpy-S.gy)/gdT*m}}
-    else followPath(T.spd*(1+Math.min(.1,(S.lvl-1)/900))*(los(S.gx,S.gy,S.px,S.py)&&!S.hidden?1.12:1),dt);
-    S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=.5;sfx.gstep(posA(S.gx,S.gy),(T.dark?.35:1))}
-    if(!S.hidden&&!out&&gdT<.6){finish(true);return}
-    if(S.hidden&&found&&gd<1.4){finish(true);return}
+    if(huntMind(dt,tpx,tpy,gdT,out)){finish(true);return}
+    S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=T.wander?.6:Math.max(.3,Math.min(.62,.95/T.spd));if(S.ai.wt<=0)sfx.gstep(posA(S.gx,S.gy),(T.dark?.35:1))}
     if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);makeOrbs()}}S.cool=rnd(25,40);const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
     return;
   }
@@ -2474,7 +2515,7 @@ function showRewards(dead,right,score,evOk){
   const pct=after.next?Math.round(after.into/after.next*100):100;
   $('endrw').innerHTML=`<div class="rw"><div><b>+${xp}</b><span>esperienza${mul>1?' (mappa ×'+mul+')':''}</span></div><div><b>+${money}</b><span>monete · ora ${PROG.money}</span></div>
     <div class="lvbox"><b>Livello ${after.L}</b> <span>${titleOf(after.L)}</span><div class="xpb"><i style="width:${pct}%"></i></div><small>${after.next?after.into+' / '+after.next+' esperienza':'Livello massimo!'}</small></div></div>
-    ${after.L>before.L?'<p class="lvup">Sei salita al livello '+after.L+'!</p>':''}${ups.length?'<ul class="unl">'+ups.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>':''}`;
+    ${after.L>before.L?'<p class="lvup">Sei '+(curPG().m?'salito':'salita')+' al livello '+after.L+'!</p>':''}${ups.length?'<ul class="unl">'+ups.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>':''}`;
   if(after.L>before.L)tone(523,523,.18,.15,'triangle',.3),tone(659,659,.18,.15,'triangle',.5),tone(784,784,.35,.15,'triangle',.7);
 }
 function toMenu(){
@@ -2653,7 +2694,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
