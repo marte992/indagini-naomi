@@ -1477,16 +1477,22 @@ function buildMenuScene(){
   naomi=makeNaomi();mScene.add(naomi);
   mTorch=new THREE.SpotLight(0xffe7c0,2.4,6,.38,.5,1.6);mTorch.position.set(.02,-.43,0);const tt=new THREE.Object3D();tt.position.set(.02,-3,0);
   naomi.userData.torchArm.add(mTorch,tt);mTorch.target=tt;
-  PGS.forEach(P=>loadNaomi3D(P));
+  loadPGs();
   mGhost=ghost.clone();mGhost.position.set(-1.9,0,-1.1);mGhost.rotation.y=.5;mGhost.visible=false;mScene.add(mGhost);
 }
 let naomi3D=null;const CH3D={};
 const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni · investigatrice',
   bio:'<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.'},
  {k:'christian',n:'Christian',url:'modelli/christian.glb',eye:1.02,sub:'5 anni · il fratellino',
-  bio:'<b>Christian</b>, 5 anni, il fratello di Naomi. Alto 1,10 m, caschetto castano con la frangia dritta e il pigiama coi dinosauri. Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'}];
+  bio:'<b>Christian</b>, 5 anni, il fratello di Naomi. Alto 1,10 m, caschetto castano con la frangia dritta e il pigiama coi dinosauri. Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'},
+ {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,sub:'la mamma',
+  bio:'<b>Cristina</b>, la mamma di Naomi e Christian. Alta 1,74 m, capelli lunghi castani con le ciocche bionde, felpa grigia e la collana con la C. È venuta a riportare a casa i ragazzi, ma quando una porta si è chiusa da sola ha acceso la torcia ed è rimasta.'}];
+// si scarica subito solo il personaggio scelto, gli altri dopo: il menu si apre prima
+const PGL={};
+function needPG(P){if(!PGL[P.k]){PGL[P.k]=1;loadNaomi3D(P)}}
+function loadPGs(){needPG(curPG());let n=0;const t=setInterval(()=>{if(CH3D[curPG().k]||++n>60){clearInterval(t);PGS.forEach(needPG)}},400)}
 function curPG(){return PGS[SET.pg]||PGS[0]}
-function setPG(i){SET.pg=PGS[i]?i:0;const P=curPG();EYE=P.eye;save();
+function setPG(i){SET.pg=PGS[i]?i:0;const P=curPG();EYE=P.eye;save();if(PGL[P.k]===undefined&&Object.keys(PGL).length)needPG(P);
   for(const k in CH3D){const r=CH3D[k];if(r&&r.M)r.M.visible=(k===P.k)}
   const r=CH3D[P.k];if(r&&r.M){naomi3D=r;if(fpArm&&fpArm3D&&fpArm3D.parent===fpArm)fpArm.remove(fpArm3D);fpArm3D=r.fp||null;attachFP3D()}}
 const attrAt=(a,i,k)=>k===0?a.getX(i):k===1?a.getY(i):k===2?a.getZ(i):a.getW(i);   // componente k del vertice i
@@ -2449,7 +2455,7 @@ function finish(dead){
   const mins=(performance.now()-S.start)/60000,right=S.guess===S.type.id,gT=TYPES.find(t=>t.id===S.guess);
   let evOk=0;for(const e in S.marks)if((S.marks[e]===1&&has(e))||(S.marks[e]===2&&!has(e)))evOk++;
   const where=ROOMS[S.home].toLowerCase();
-  if(dead){sfx.scream();S.show=99;$('endt').textContent='Naomi non è più uscita';$('endd').textContent=`${S.type.name} l'ha trovata. Si nascondeva qui: ${where}.`}
+  if(dead){sfx.scream();S.show=99;$('endt').textContent=curPG().n+' non è più '+(curPG().k==='christian'?'uscito':'uscita');$('endd').textContent=`${S.type.name} l'ha ${curPG().k==='christian'?'trovato':'trovata'}. Si nascondeva qui: ${where}.`}
   else{$('endt').textContent=right?'Caso risolto':'Ipotesi sbagliata';
     $('endd').textContent=right?`Era davvero ${S.type.name}: si nascondeva qui, ${where}. ${MAPS[CUR].name} può tornare a dormire.`:`Hai indicato ${gT.name}, ma in casa c'era ${S.type.name} (${where}).`}
   const score=dead?0:(right?100:20)+evOk*10+Math.round(S.calm/4)+Math.min(2,S.photos)*15;
