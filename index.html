@@ -42,7 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 
 /* caricamento */
-#loading{background:radial-gradient(ellipse at 50% 40%,#13201d 0,#050707 65%);flex-direction:column;text-align:center;z-index:5}
+#loading{background:radial-gradient(ellipse at 50% 40%,#13201d 0,#050707 65%);flex-direction:column;align-items:center;text-align:center;z-index:5}
 #loading h1{font-size:clamp(34px,6vw,60px);color:#eef0e6;text-shadow:0 0 28px rgba(134,214,203,.35)}
 #loading .sub{color:var(--dim);margin:10px 0 34px}
 .torch{width:74px;height:74px;margin:0 auto 26px;position:relative}
@@ -1418,7 +1418,7 @@ const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni ·
  {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,sub:'la mamma',
   bio:'<b>Cristina</b>, la mamma di Naomi e Christian. Alta 1,74 m, capelli lunghi castani con le ciocche bionde, felpa grigia e la collana con la C. È venuta a riportare a casa i ragazzi, ma quando una porta si è chiusa da sola ha acceso la torcia ed è rimasta.'},
  {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,sub:'il papà',
-  bio:'<b>Stefano</b>, il papà di Naomi e Christian. Alto 1,82 m, snello, barba folta e capelli cortissimi, con la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
+  bio:'<b>Stefano</b>, il papà di Naomi e Christian. Alto 1,82 m, snello, barba folta e capelli corti ai lati ma lunghi sopra, portati di lato e all\'indietro. Ha la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
 // si scarica subito solo il personaggio scelto, gli altri dopo: il menu si apre prima
 const PGL={};
 function needPG(P){if(!PGL[P.k]){PGL[P.k]=1;loadNaomi3D(P)}}
