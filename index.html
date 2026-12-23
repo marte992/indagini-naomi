@@ -1439,7 +1439,7 @@ function loadNaomi3D(P){
         const ms=Array.isArray(o.material)?o.material:[o.material];
         for(const m of ms){if(!m)continue;
           if(/lens/i.test(m.name)){m.transparent=true;m.opacity=.12;m.depthWrite=false}
-          else if(m.transparent||m.alphaTest>0||/long01|bob01|eyebrow|eyelash/i.test(m.name)){m.transparent=false;m.alphaTest=.5;m.depthWrite=true;m.side=THREE.DoubleSide}
+          else if(m.transparent||m.alphaTest>0||/long01|bob01|eyebrow|eyelash/i.test(m.name)){m.transparent=false;m.alphaTest=/long01_(barba|baffi|ciuffo|lati)/i.test(m.name)?.22:.5;m.depthWrite=true;m.side=THREE.DoubleSide}
           if(m.map)m.map.anisotropy=4}}});
     const B=n=>bones[n];
     if(!B('Head')||!B('RightArm')||!B('LeftArm')){console.warn(P.n+' 3D: ossa mancanti');return}
