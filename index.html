@@ -89,7 +89,7 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #endrw .rw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
 #endrw .rw>div{background:#101413;border-radius:8px;padding:10px 14px}#endrw .rw b{font-size:22px;display:block}#endrw .rw span{color:var(--dim);font-size:14px}
 #endrw .lost{color:#e8b38a;font-size:14px;margin:4px 0 10px}
-.shop .have{display:inline-block;margin:6px 8px 0 0;color:var(--dim);font-size:13px}.shop .have b{color:#e8c562}
+.shop .cons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shop .have{white-space:nowrap;margin:0;color:var(--dim);font-size:13px}.it.shop .have b{display:inline;color:#e8c562}
 #endrw .lvbox{grid-column:span 2}{color:var(--dim)}
 .lvup{color:var(--warm);font:400 24px 'IM Fell English SC',serif;margin:6px 0}.unl{margin:4px 0 0;padding-left:20px;color:var(--acc)}
 @media (max-height:520px){#plv{padding:4px 10px;gap:8px}.lvb{width:34px;height:34px;font-size:15px}.money{font-size:15px}}
@@ -239,7 +239,7 @@ body.touch #prompt{top:auto;bottom:calc(196px + env(safe-area-inset-bottom));lef
 body.touch #calm{left:calc(14px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:min(180px,26vw);font-size:13px}
 body.touch #stam{left:calc(14px + env(safe-area-inset-left));top:calc(52px + env(safe-area-inset-top));width:min(110px,18vw)}
 body.touch #room{right:calc(14px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));font-size:12px}body.touch #room b{font-size:14px}
-body.touch #msg{top:calc(64px + env(safe-area-inset-top));font-size:15px;width:min(48vw,400px)}
+body.touch #msg{top:calc(64px + env(safe-area-inset-top));font-size:15px;width:min(42vw,360px)}
 body.touch #whisper{top:30%}
 #stick{pointer-events:none}
 #rotate{position:absolute;inset:0;z-index:9;background:#050707;color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;font-size:18px}
@@ -2580,7 +2580,7 @@ function renderProg(){const I=lvInfo(),pct=I.next?Math.round(I.into/I.next*100):
     else if(LV()<need)act=`<span class="need">Dal livello ${need}</span>`;
     else act=`<button class="buy" data-b="${i}" ${PROG.money<price?'disabled':''}>${label} · ${COIN}${price}</button>`;
     const nextTxt=tr<3?`<span class="nx">${tr?'Poi: ':''}${sh.t[tr]}</span>`:'';
-    if(tr&&isCons(i))act=`<span class="have">Ne hai <b>${stock(i)}</b></span><button class="buy" data-u="${i}" ${PROG.money<sh.u?'disabled':''}>Compra 1 · ${COIN}${sh.u}</button>`+act;
+    if(tr&&isCons(i))act=`<div class="cons"><span class="have">Ne hai <b>${stock(i)}</b></span><button class="buy" data-u="${i}" ${PROG.money<sh.u?'disabled':''}>Compra 1 · ${COIN}${sh.u}</button></div>`+act;
     return`<div class="it shop ${tr?'own':''}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${tr?sh.t[tr-1]:t.d}</span>${nextTxt}${act}</div></div>`}).join('');
   const nx=BAGLV.find(([l])=>l>I.L);
   $('savetxt').innerHTML=`I progressi restano su questo dispositivo. Per giocare su un altro telefono o computer scarica il salvataggio e poi caricalo di là. <br>Partite: <b>${PROG.games}</b> · casi risolti: <b>${PROG.solved}</b> · record: <b>${PROG.best}</b> punti${nx?' · zaino da '+nx[1]+' posti al livello '+nx[0]:''}.`}
