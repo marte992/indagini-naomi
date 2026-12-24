@@ -1693,7 +1693,7 @@ function furnishSalmastra(){salmastraMats();const W=Math.PI/2,Z=Math.PI;
   closetM(cm(550),cm(1055),-1,0,1.1,.6,2.12,2.1,2,M.iron,M.ironL,'knob');windowCm('S',470,550,1.75,2.2,{noRad:1});pendant(510,740,'cone');pendant(505,1000,'cone');sw(cm(520),cm(620)+.003,0);doorwayCm(420,610,510,620,[420,620,420,710]);
   /* --- Sartoria --- */
   mannequin(1000,1165,M.fabBeige,1,1);mannequin(1085,1180,M.velvR,1);mannequin(1200,1165,M.fabBeige,0);mannequin(1205,1005,M.velvB,1);
-  F(975,850,1110,935,.8,.84,M.oak,true,.012);F(985,858,1100,927,.0,.1,M.oak,false,.008);for(const x of[980,1098])F(x,856,x+7,929,.1,.8,M.oak,false,.008);F(990,862,1060,925,.84,.852,M.lace,false,.004);{const a=rod(cm(1082),.855,cm(895),.2,'z',M.steel,.004);a.rotation.y=.4;const b=rod(cm(1086),.855,cm(895),.2,'z',M.steel,.004);b.rotation.y=-.2;for(let i=0;i<5;i++)Cy(1068+i*8,866,.014,.84,.89,[M.fabRed,M.fabBlue,M.fabMust,M.lace,M.velvG][i],false,14)}
+  F(952,850,1087,935,.8,.84,M.oak,true,.012);F(962,858,1077,927,.0,.1,M.oak,false,.008);for(const x of[957,1075])F(x,856,x+7,929,.1,.8,M.oak,false,.008);F(967,862,1037,925,.84,.852,M.lace,false,.004);{const a=rod(cm(1059),.855,cm(895),.2,'z',M.steel,.004);a.rotation.y=.4;const b=rod(cm(1063),.855,cm(895),.2,'z',M.steel,.004);b.rotation.y=-.2;for(let i=0;i<5;i++)Cy(1045+i*8,866,.014,.84,.89,[M.fabRed,M.fabBlue,M.fabMust,M.lace,M.velvG][i],false,14)}
   // macchina da cucire a pedale
   F(945,800,990,840,.0,.01,M.dark,false,0);F(1130,640,1229,690,.72,.76,M.walnut,true,.01);for(const x of[1137,1218]){for(const y of[647,683])tube([[cm(x),.72,cm(y)],[cm(x)+(x<1200?.05:-.05),.38,cm(y)],[cm(x),.02,cm(y)]],.012,M.iron,12)}F(1155,650,1205,682,.1,.12,M.iron,false,.005);F(1160,660,1206,676,.76,.79,M.ebony,false,.008);F(1198,661,1207,675,.79,.96,M.ebony,false,.02);F(1162,662,1207,674,.95,1.02,M.ebony,false,.025);F(1162,663,1171,673,.84,.96,M.ebony,false,.015);{const w=Cy(1212,668,.065,.98,1.0,M.gold,false,28);w.rotation.z=W}rod(cm(1166),.83,cm(668),.08,'y',M.steel,.003);stoolW(1180,718);
   // maschere di cera su mensola
@@ -3150,7 +3150,9 @@ function doorHits(d,ang,x,y,r){const ex=d.hx+Math.cos(-ang)*d.L,ez=d.hz+Math.sin
   return Math.hypot(x-(d.hx+vx*u),y-(d.hz+vz*u))<r+.03}
 // tieni premuto il mouse guardando una porta: si apre o si chiude finché tieni premuto, rilasci e resta lì (anche socchiusa)
 const doorRay=new THREE.Raycaster();let doorHeld=null;
-function doorAtAim(){if(!DOORS.length)return null;doorRay.setFromCamera({x:0,y:0},cam);doorRay.far=2.2;
+// davanti a un armadio una porta spalancata lì accanto non deve rubargli il comando
+function doorAtAim(){const d=doorRayAim();if(d&&d.t>.5&&!d.locked){const c=closetAtAim();if(c&&dist(S.px,S.py,c.fx,c.fz)<.8)return null}return d}
+function doorRayAim(){if(!DOORS.length)return null;doorRay.setFromCamera({x:0,y:0},cam);doorRay.far=2.2;
   const h=doorRay.intersectObjects(DOORS.map(d=>d.g),true)[0];return h?DOORS.find(d=>{let o=h.object;while(o){if(o===d.g)return true;o=o.parent}return false}):null}
 function grabDoor(){if(S.dead)return false;const d=doorAtAim();if(!d)return false;toggleDoor(d);return true}
 function toggleDoor(d){if(S.dead)return;if(d.locked){lockedMsg();return}d.goal=d.t>.5?0:1;sfx.creak(posA(d.hx,d.hz),.6);noise(d.hx,d.hz,4.5)}
@@ -3170,6 +3172,9 @@ function doorDrag(mx,my){const d=doorHeld;if(!d)return;const ph=-doorAng(d),r=d.
 addEventListener('mouseup',()=>doorHeld=null);
 
 /* ================= logica ================= */
+// chi si trova dentro un ingombro (uscendo da un armadio, o per una porta che si muove) va nel punto libero più vicino della stessa stanza
+function unstick(){if(!blocked(S.px,S.py,.22))return false;const r0=roomAt(S.px,S.py);for(let r=.05;r<=1.4;r+=.05)for(let k=0;k<24;k++){const x=S.px+Math.cos(k*.2618)*r,y=S.py+Math.sin(k*.2618)*r;if(!blocked(x,y,.23)&&(!r0||roomAt(x,y)===r0)&&!onSt(x,y)){S.px=x;S.py=y;return true}}return false}
+let stuckT=0;
 function update(dt){
   const act=phase==='play';if(NET.game&&S.dead){dyingTick(dt);if(S.wr)wraithTick(dt,act)}
   if(S.dying&&!NET.game){S.t+=dt;if(S.msgT>0)S.msgT-=dt;S.show=.6;dyingTick(dt);if(phase==='play')hudTick();return}
@@ -3184,7 +3189,7 @@ function update(dt){
   let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),st=(K.KeyD?1:0)-(K.KeyA?1:0),amt=1,tRun=false;
   if(TJ.id!==null&&TJ.m>.12){fw=-TJ.vy;st=TJ.vx;amt=Math.min(1,.35+TJ.m*.8);tRun=TJ.m>.97&&TJ.run}else if(PADM.mv>0){fw=-PADM.ly;st=PADM.lx;amt=Math.min(1,.3+PADM.mv*.75);tRun=PADM.run}
   if(!act)fw=st=0;
-  if(S.closet){const C=S.closet;if(!fw&&!st)S.clLock=false;if(!S.clLock&&C.t>.9&&(fw>.3||Math.abs(st)>.5)){S.closet=null;S.hidden=false;S.px=C.fx;S.py=C.fz;sfx.creak(0,.4)}}
+  if(S.closet){const C=S.closet;if(!fw&&!st)S.clLock=false;if(!S.clLock&&C.t>.9&&(Math.abs(fw)>.3||Math.abs(st)>.5)){S.closet=null;S.hidden=false;S.px=C.fx;S.py=C.fz;unstick();sfx.creak(0,.4)}}
   else if(!S.hidden){
     if(fw>.3){const C=closetAtAim();if(C&&C.t>.9&&dist(S.px,S.py,C.fx,C.fz)<.85)enterCloset(C)}
     if(!S.closet&&(fw||st)){
@@ -3192,7 +3197,8 @@ function update(dt){
       if(run)S.stam=Math.max(0,S.stam-dt*.2*AB('stam'));
       const ca=Math.cos(S.a),sa=Math.sin(S.a),l=Math.hypot(fw,st);
       const dx=(ca*fw-sa*st)/l*sp,dy=(sa*fw+ca*st)/l*sp;
-      if(!blocked(S.px+dx,S.py,.22))S.px+=dx;if(!blocked(S.px,S.py+dy,.22))S.py+=dy;
+      const ox=S.px,oy=S.py;if(!blocked(S.px+dx,S.py,.22))S.px+=dx;if(!blocked(S.px,S.py+dy,.22))S.py+=dy;
+      if(S.px===ox&&S.py===oy){stuckT+=dt;if(stuckT>.3){stuckT=0;unstick()}}else stuckT=0;
       mv=run?2:1;S.stepT-=dt*(run?1.6:1);if(S.stepT<=0){S.stepT=.5;sfx.step((run?1.25:S.crouch?.3:.8)*Math.sqrt(AB('step')),roomAt(S.px,S.py));noise(S.px,S.py,(run?7:S.crouch?.6:2.6)*AB('step'))}
       S.bob+=dt*(run?12:8);
     }
@@ -4147,7 +4153,7 @@ $('glrel').onclick=()=>location.reload();
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={ERRL,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={ERRL,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
