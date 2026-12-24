@@ -165,7 +165,7 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #prompt{position:absolute;left:50%;top:60%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:6px;white-space:nowrap}
 #prompt:empty{display:none}
 #whisper{position:absolute;left:0;right:0;top:34%;text-align:center;font:italic 34px "IM Fell English SC",serif;color:#cfe9e4;text-shadow:0 0 18px #86d6cb;opacity:0;transition:opacity .4s}
-#msg{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;color:#f0c9c4;font-size:18px;width:90%}
+#msg{text-shadow:0 0 3px #000,0 1px 4px #000,0 0 14px rgba(0,0,0,.9);position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;color:#f0c9c4;font-size:18px;width:90%}
 #journal,#pause,#bagov{background:rgba(5,7,7,.94)}
 #flashfx{background:#fff;opacity:0;pointer-events:none}
 .bagcard{max-width:720px}
@@ -519,7 +519,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-const TIPS=['Radio, lettore EMF, videocamera e termometro elettronico vanno accesi. Durante una caccia spegnili: l\'entità li sente anche se sei nascosto.','In ogni casa c\'è un solo oggetto maledetto. Aiuta molto, ma prima o poi scatena una caccia che il crocifisso non ferma.','Una radio lasciata accesa sul pavimento può distrarre l\'entità mentre ti nascondi.','Una foto all\'oggetto maledetto vale 35 punti, anche dopo che si è rotto.','Nel diario segna solo le prove di cui sei convinto: quelle sbagliate tolgono punti.','Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
+const TIPS=['Prima di ogni caccia la casa ti avvisa: luci che tremano, colpi a ritmo, gelo o porte che sbattono. Hai pochi secondi per nasconderti o uscire.','Radio, lettore EMF, videocamera e termometro elettronico vanno accesi. Durante una caccia spegnili: l\'entità li sente anche se sei nascosto.','In ogni casa c\'è un solo oggetto maledetto. Aiuta molto, ma prima o poi scatena una caccia che il crocifisso non ferma.','Una radio lasciata accesa sul pavimento può distrarre l\'entità mentre ti nascondi.','Una foto all\'oggetto maledetto vale 35 punti, anche dopo che si è rotto.','Nel diario segna solo le prove di cui sei convinto: quelle sbagliate tolgono punti.','Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
 let TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
@@ -2167,8 +2167,8 @@ function useCursed(){const id=S.tool;if(S.cq<=0){say('Non ha più alcun potere',
 // l'entità è costretta a farsi sentire: lascia una traccia dove si trova
 function provoke(){if(S.hunt>0||S.pre>0)return;S.evT=Math.min(S.evT,.15)}
 function curse(){if(NET.game&&!NET.host){nsend({k:'cur'},NET.hid);return}startCurse()}
-function startCurse(){if(S.done)return;const nw=!(S.hunt>0||S.pre>0);S.cursed=true;S.cool=999;if(S.hunt>0)S.hunt=Math.min(45,S.hunt+12);else if(nw){S.pre=2.5;S.gpath=[]}
-  const t='Caccia maledetta! Il crocifisso non può fermarla';say(t,4);sfx.scream(posA(S.gx,S.gy));sfx.rise();if(NET.game){nsend({k:'say',m:t,d:4});nsend({k:'fx',l:[['scream',{x:S.gx,y:S.gy}],['rise']]})}}
+function startCurse(){if(S.done)return;const nw=!(S.hunt>0||S.pre>0);S.cursed=true;S.cool=999;if(S.hunt>0)S.hunt=Math.min(45,S.hunt+12);else if(nw){S.pre=preLen();S.gpath=[]}
+  const t='Caccia maledetta! Il crocifisso non può fermarla';say(t,4);if(!nw)sfx.scream(posA(S.gx,S.gy));sfx.rise();if(NET.game){nsend({k:'say',m:t,d:4});nsend({k:'fx',l:nw?[['rise']]:[['scream',{x:S.gx,y:S.gy}],['rise']]})}}
 function lowerCur(id){let i=S.hand.indexOf(id);if(i>=0)S.hand.splice(i,1);else{i=S.bag.indexOf(id);if(i<0)return;S.bag.splice(i,1)}fixTool();S.cq=0;layItem(id,0,0,S.own[id]||NET.id,S.px+Math.cos(S.a)*.35,S.py+Math.sin(S.a)*.35)}
 function cursedTick(dt){
   if(S.pullT>0)S.pullT-=dt;
@@ -2480,7 +2480,7 @@ function closetAtAim(){if(!CLOS.length)return null;const ca=Math.cos(S.a),sa=Mat
   for(let d=.2;d<=1.3;d+=.05){const x=S.px+ca*d,y=S.py+sa*d;for(const c of CLOS){const[a,b,e,f]=c.rect;if(x>a-.03&&x<e+.03&&y>b-.03&&y<f+.03)return c}if(solidM(x,y))return null}return null}
 function useCloset(){if(S.dead)return false;if(S.closet){toggleCloset(S.closet);return true}const c=closetAtAim();if(!c)return false;toggleCloset(c);return true}
 function enterCloset(c){S.closet=c;S.clLock=true;S.px=c.ix;S.py=c.iz;S.a=Math.atan2(c.nz,c.nx);S.pitch=0;S.crouch=false;sfx.creak(0,.4)}
-function frontDoorTick(){if(!FD)return;const hunting=S.hunt>0||S.pre>0;
+function frontDoorTick(){if(!FD)return;const hunting=S.hunt>0;
   if(hunting&&!FD.locked){FD.locked=true;sfx.lock(posA(FD.hx,FD.hz));if(doorHeld===FD)doorHeld=null;
     if(roomAt(S.px,S.py)!=='g'&&dist(S.px,S.py,FD.hx,FD.hz)<FD.L+.45){S.px=FD.inX;S.py=FD.inZ}
     if(FD.t>.01){FD.goal=0;FD.slam=1}}
@@ -2512,13 +2512,35 @@ function switchAtAim(){if(!LSW.length)return null;const dir=new THREE.Vector3();
     const d=v.normalize().dot(dir)+(l<.7?.02:0);if(d>bd&&los(S.px,S.py,s.x+s.nx*.08,s.z+s.nz*.08)){bd=d;best=s}}return best}
 function useSwitch(){if(S.dead)return false;const s=switchAtAim();if(!s)return false;toggleLight(s.room);return true}
 // durante la caccia le luci accese tremolano; ogni tanto l'entità spegne la luce della stanza in cui si trova
-function roomLightsTick(dt){const hunt=S.hunt>0||S.pre>0;
-  LFT-=dt;if(LFT<=0){LFT=rnd(.08,.22);for(const k in LON){const nv=!LON[k]?0:hunt?(reduce?.5:pick([0,.2,.6,1,1])):1;if(nv!==LF[k]){LF[k]=nv;applyRoom(k)}}}
-  if(!hunt&&(!NET.game||NET.host)){const g=roomAt(S.gx,S.gy);if(g&&LON[g]&&Math.random()<dt*.012){LON[g]=false;LF[g]=0;applyRoom(g);sfx.click();if(roomAt(S.px,S.py)===g){S.calm=Math.max(0,S.calm-3);say('La luce si è spenta da sola…',2.5)}}}}
+/* ---------- segnali prima della caccia ----------
+   quattro eventi, ognuno condiviso da due entità: aiuta a capire chi è, ma non basta da solo */
+const OMEN={lam:'luci',luc:'luci',pen:'battito',cus:'battito',poz:'gelo',omb:'gelo',sal:'porte',dam:'porte'},OMD=[4.5,3.4,2.2];
+const preLen=()=>OMD[S.diff]+rnd(0,.5);
+const roomLit=k=>LON[k]||!!(S.om&&S.om.r===k);
+function omenFree(k){if(k&&k in LON){LF[k]=LON[k]?1:0;applyRoom(k)}}
+const omenFreeAll=()=>{for(const k in LON)omenFree(k)};
+function omenTick(dt){
+  if(!(S.pre>0)){if(S.om){omenFreeAll();for(const l of RL)l.color.copy(l.userData.c0);if(S.om.d&&!S.om.d.locked)S.om.d.goal=1;S.om=null}return}
+  const at=roomAt(S.px,S.py),r=at in LON&&at!=='g'?at:null;
+  if(!S.om){S.om={k:OMEN[S.type.id],t:0,b:0,n:0,r:null,d:null};for(const l of RL)if(!l.userData.c0)l.userData.c0=l.color.clone();
+    if(at!=='g'&&S.diff<2&&!(S.msgT>0&&/^Caccia maledetta/.test(S.msg)))say(S.diff?'Sta per succedere qualcosa…':'Sta per cominciare una caccia: nasconditi o esci!',S.diff?2.5:4);if(S.om.k==='gelo')sfx.breath(null,1)}
+  const o=S.om,u=Math.min(1,o.t/OMD[S.diff]);o.t+=dt;o.b-=dt;
+  if(o.r!==r){omenFree(o.r);o.r=r}
+  let v=null;
+  if(o.k==='luci'){S.flick=.2;if(o.b<=0){o.b=reduce?.5:rnd(.08,.2);o.n++;v=reduce?(o.n%2?.45:1):o.n%2?rnd(.7,1.25):rnd(0,.25);if(r&&!reduce)burst(.04,rnd(2400,5200),7,.3)}}
+  else if(o.k==='battito'){if(o.b<=0){o.n++;o.b=.42-.2*u;v=o.n%2;if(o.n%2){burst(.07,150,3,.9);tone(120,62,.12,.4)}}}
+  else if(o.k==='gelo'){if(u>.6)S.flick=.2;if(o.b<=0){o.b=.09;v=Math.max(.05,1.15*(1-u))*rnd(.85,1);for(const l of RL)l.color.copy(l.userData.c0).lerp(new THREE.Color(0x3f7dff),Math.min(1,u*2.2));if(++o.n%5===0)tone(rnd(1050,1300),rnd(1700,2100),.05,.25)}}
+  else if(o.b<=0){o.b=.36;o.n++;v=o.n%2?1.1:.35;
+    if(r&&o.n%2){const D=DOORS.filter(d=>!d.front&&!d.locked&&dist((d.hx??-99),(d.hz??-99),S.px,S.py)<4.5).sort((a,b)=>dist(a.hx,a.hz,S.px,S.py)-dist(b.hx,b.hz,S.px,S.py))[0];if(D&&doorHeld!==D){o.d=D;D.goal=D.t>.5?0:1;D.slam=1;sfx.shut(posA(D.hx,D.hz),1)}else sfx.knock(null,.6)}}
+  // reagiscono la stanza di chi gioca e tutte le luci accese della casa
+  if(v!==null)for(const k in LON)if(k===r||LON[k]){LF[k]=v;applyRoom(k)}}
+function roomLightsTick(dt){omenTick(dt);const hunt=S.hunt>0;
+  LFT-=dt;if(LFT<=0){LFT=rnd(.08,.22);for(const k in LON){if(S.om)continue;const nv=!LON[k]?0:hunt?(reduce?.5:pick([0,.2,.6,1,1])):1;if(nv!==LF[k]){LF[k]=nv;applyRoom(k)}}}
+  if(!hunt&&!S.om&&(!NET.game||NET.host)){const g=roomAt(S.gx,S.gy);if(g&&LON[g]&&Math.random()<dt*.012){LON[g]=false;LF[g]=0;applyRoom(g);sfx.click();if(roomAt(S.px,S.py)===g){S.calm=Math.max(0,S.calm-3);say('La luce si è spenta da sola…',2.5)}}}}
 function updRoomLights(dt){
   RLT-=dt;if(RLT<=0){RLT=.12;const pr=roomAt(S.px,S.py);RLC=[];
-    for(const f of LFIX){if(!LON[f.room])continue;const d=dist(S.px,S.py,f.x,f.z);if(d>15)continue;if(f.room===pr||los(S.px,S.py,f.x,f.z))RLC.push([d,f])}RLC.sort((a,b)=>a[0]-b[0])}
-  for(let i=0;i<RL.length;i++){const l=RL[i],e=RLC[i];if(!e||!LON[e[1].room]){l.intensity=0;continue}const f=e[1];l.position.set(f.x,f.y,f.z);l.intensity=1.8*LF[f.room]}}
+    for(const f of LFIX){if(!roomLit(f.room))continue;const d=dist(S.px,S.py,f.x,f.z);if(d>15)continue;if(f.room===pr||los(S.px,S.py,f.x,f.z))RLC.push([d,f])}RLC.sort((a,b)=>a[0]-b[0])}
+  for(let i=0;i<RL.length;i++){const l=RL[i],e=RLC[i];if(!e||!roomLit(e[1].room)){l.intensity=0;continue}const f=e[1];l.position.set(f.x,f.y,f.z);l.intensity=1.8*LF[f.room]}}
 function interact(){
   if(S.dead)return;
   if(S.closet){toggleCloset(S.closet);return}
@@ -2714,7 +2736,7 @@ function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
 function ghostUpdate(dt){
   const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g',tpx=S.closet?S.closet.fx:S.px,tpy=S.closet?S.closet.fz:S.py,gdT=dist(S.gx,S.gy,tpx,tpy);
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;if(NET.game)nsend({k:'as',u:a.u});a.mesh.material=ashMatS;sfx.crunch(posA(a.x,a.y),1)}
-  if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur*DF().dur*(S.cursed?1.3:1);huntStart();say(S.cursed?'Caccia maledetta! Scappa o nasconditi':'Caccia! Scappa o nasconditi',2);for(const i of S.items)i.lu=false}return}
+  if(S.pre>0){S.pre-=dt;if(S.pre<=0){sfx.scream(posA(S.gx,S.gy));S.hunt=T.dur*DF().dur*(S.cursed?1.3:1);huntStart();say(S.cursed?'Caccia maledetta! Scappa o nasconditi':'Caccia! Scappa o nasconditi',2);for(const i of S.items)i.lu=false}return}
   if(S.hunt>0){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
     if(huntMind(dt,tpx,tpy,gdT,out)){caught();return}
@@ -2738,7 +2760,7 @@ function ghostUpdate(dt){
     else if(r<.7){if(T.wander)sfx.tock(posA(S.gx,S.gy));else sfx.knock(posA(S.gx,S.gy),1)}
     else{sfx.creak(posA(S.gx,S.gy),2);if(gd<8&&!out)S.flick=.6}
   }
-  if(S.cool<=0&&teamCalm()<T.thr+DF().thr&&!out&&Math.random()<dt*.05*DF().hunt&&!cruStopsHunt()){S.pre=3;S.cool=999;sfx.scream(posA(S.gx,S.gy));sfx.rise();S.gpath=[];say('La torcia trema…',3)}
+  if(S.cool<=0&&teamCalm()<T.thr+DF().thr&&!out&&Math.random()<dt*.05*DF().hunt&&!cruStopsHunt()){S.pre=preLen();S.cool=999;sfx.rise();S.gpath=[]}
 }
 function tools(dt,inHome){
   // il lettore EMF misura dove si trova: in mano o appoggiato in casa
@@ -2822,7 +2844,7 @@ function render(){
   if(T3[0].visible)T3[0].userData.needle.rotation.y=-S.needle;
   drawScreens();
   $('slats').className='fx'+(S.hidden?' on':'');if(S.closet)S.closet.leaves.forEach(l=>l.g.visible=!S.hidden);
-  $('huntfx').style.opacity=S.hunt>0||S.pre>0?(.7+.3*Math.sin(S.t*8)):0;
+  $('huntfx').style.opacity=S.hunt>0?(.7+.3*Math.sin(S.t*8)):0;
   for(const f of FISH){const a=S.t*f.sp+f.ph,x=f.cx+Math.cos(a)*f.rx,z=f.cz+Math.sin(a*1.3)*f.rz;f.m.rotation.y=Math.atan2(-(Math.cos(a*1.3)*1.3*f.rz),-Math.sin(a)*f.rx)*(f.sp>0?1:-1)+(f.sp>0?0:Math.PI);
     f.m.position.set(x,f.y+Math.sin(a*2)*.01,z)}
   present(scene,cam);
@@ -3206,7 +3228,7 @@ function hostGhost(dt){if(!pickVictim(dt))return;NET.mc=S.calm;NET.dead1=0;NET.t
   if(NET.out.length)nsend({k:'fx',l:NET.out.slice(0,12)});
   if(NET.dead1){const id=NET.dead1;NET.dead1=0;nsend({k:'dead',id});netDead(id)}}
 function guestGhost(dt){const d=dist(S.gx,S.gy,NET.gx,NET.gy);if(d>.004){const m=Math.min(d,Math.max(.5,d*9)*dt);S.gx+=(NET.gx-S.gx)/d*m;S.gy+=(NET.gy-S.gy)/d*m}
-  if(S.hunt>0)S.flick=Math.max(S.flick,Math.random()<.04?.3:0);else if(S.pre>0)S.flick=.2}
+  if(S.hunt>0)S.flick=Math.max(S.flick,Math.random()<.04?.3:0)}
 const ghostStep=dt=>NET.game?(NET.host?hostGhost(dt):guestGhost(dt)):ghostUpdate(dt);
 /* ---- a ogni passo: manda ciò che è cambiato, muovi i compagni ---- */
 function netTick(dt){if(!NET.game)return;
