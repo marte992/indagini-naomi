@@ -33,3 +33,21 @@ Un sito statico non si addormenta: si apre subito, da qualsiasi browser.
 ## Aggiornamenti
 
 Ogni volta che le modifiche arrivano su GitHub, Render ripubblica il sito da solo in un paio di minuti.
+
+## Giocare insieme: il server delle stanze
+
+La cartella `server/` contiene un piccolo server che collega fino a 4 giocatori con un codice di 5 caratteri.
+Passa solo i messaggi della partita: non chiede nomi e non salva nulla.
+
+Su Render: **New** → **Web Service** → stesso repository, poi:
+
+- **Name**: `indagini-naomi-stanze` (il gioco cerca `https://indagini-naomi-stanze.onrender.com`; se il nome è occupato, cambia `NETURL` in `index.html`)
+- **Root Directory**: `server`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start`
+- **Instance Type**: Free
+
+Il piano gratuito si addormenta dopo un po' senza giocatori: la prima stanza può richiedere circa un minuto.
+Se il gioco cambia indirizzo, aggiungi la variabile `ORIGINS` con il nuovo indirizzo.
+
+Prova sul PC: in `server/` esegui `npm install`, `npm start` e, in un'altra finestra, `npm test`.

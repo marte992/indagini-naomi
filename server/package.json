@@ -1,0 +1,10 @@
+{
+  "name": "indagini-naomi-stanze",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server delle stanze per il multiplayer: passa i messaggi tra chi gioca insieme, non salva nulla.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
