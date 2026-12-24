@@ -233,32 +233,32 @@ body.touch #tc{display:block}#tc[hidden]{display:none!important}
 #stickhint[hidden]{display:none}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;width:58px;height:58px;min-height:0;padding:0;background:rgba(10,14,13,.5);border:1.5px solid rgba(220,230,225,.32);color:#e9ece4;font:600 11px Karla,sans-serif;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;text-align:center;line-height:1.05;touch-action:none;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(2px)}
 .tb svg{width:22px;height:22px;flex:none}
-.tb.big{width:84px;height:84px;font-size:13px;border:2px solid var(--acc);background:rgba(10,30,27,.55)}.tb.big svg{width:30px;height:30px}
-.tb.dn{background:rgba(134,214,203,.4)}.tb.sm{width:46px;height:46px;border-radius:12px}.tb.sm svg{width:20px;height:20px}
+.tb.big{width:68px;height:68px;font-size:12px;border:2px solid var(--acc);background:rgba(10,30,27,.55)}.tb.big svg{width:25px;height:25px}
+.tb.dn{background:rgba(134,214,203,.4)}.tb.sm{width:40px;height:40px;border-radius:10px}.tb.sm svg{width:20px;height:20px}
 .tb.on{border-color:var(--warm);color:var(--warm)}
-#tUse{right:calc(24px + env(safe-area-inset-right));bottom:calc(28px + env(safe-area-inset-bottom))}
-#tAct{right:calc(130px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));width:62px;height:62px}
-#tPlace{right:calc(104px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));width:54px;height:54px}
-#tThrow{right:calc(38px + env(safe-area-inset-right));bottom:calc(140px + env(safe-area-inset-bottom));width:54px;height:54px}
-#tCrouch{right:calc(176px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top))}
-#tPause{right:calc(14px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top))}
-#tJour{right:calc(68px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top))}
-#tTorch{right:calc(122px + env(safe-area-inset-right));top:calc(62px + env(safe-area-inset-top))}
+#tUse{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+#tAct,#tPlace,#tCrouch{width:50px;height:50px;font-size:10px;right:calc(19px + env(safe-area-inset-right))}#tAct svg,#tPlace svg,#tCrouch svg{width:18px;height:18px}
+#tAct{bottom:calc(88px + env(safe-area-inset-bottom))}
+#tPlace{bottom:calc(144px + env(safe-area-inset-bottom))}
+#tCrouch{bottom:calc(200px + env(safe-area-inset-bottom))}
+#tPause{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
+#tJour{right:calc(56px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
+#tTorch{right:calc(102px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top))}
 body.touch #bar{pointer-events:auto;top:calc(8px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);max-width:calc(100vw - 2*min(250px,34vw));flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
 body.touch #bar div{padding:7px 9px;font-size:12px;border-radius:10px;display:flex;align-items:center;gap:5px;min-height:38px;background:rgba(10,14,13,.62)}
 body.touch #bar div.on{background:rgba(20,50,46,.75)}
 body.touch #bar small{display:none}
 body.touch #bar svg{width:18px;height:18px;flex:none}
 body.touch #cross{width:6px;height:6px;margin:-3px}
-body.touch #prompt{top:auto;bottom:calc(196px + env(safe-area-inset-bottom));left:auto;right:calc(16px + env(safe-area-inset-right));transform:none;white-space:normal;max-width:min(300px,40vw);text-align:right;font-size:13px}
-body.touch #calm{left:calc(14px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:min(180px,26vw);font-size:13px}
-body.touch #stam{left:calc(14px + env(safe-area-inset-left));top:calc(52px + env(safe-area-inset-top));width:min(110px,18vw)}
-body.touch #room{right:calc(14px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));font-size:12px}body.touch #room b{font-size:14px}
+body.touch #prompt{top:auto;bottom:calc(36px + env(safe-area-inset-bottom));white-space:normal;width:max-content;max-width:min(300px,42vw);text-align:center;font-size:13px;padding:5px 11px}
+body.touch #calm{left:calc(14px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:min(104px,24vw);font-size:11px}body.touch #calm .bar{height:5px;margin-top:3px}
+body.touch #stam{left:calc(14px + env(safe-area-inset-left));top:calc(34px + env(safe-area-inset-top));width:min(70px,16vw)}body.touch #stam .bar{height:3px}
+body.touch #room{right:auto;top:auto;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:11px;opacity:.75}body.touch #room b{display:inline;font-size:12px;font-weight:600}body.touch #room span:not(:empty)::before{content:' · '}
 body.touch #msg{top:calc(64px + env(safe-area-inset-top));font-size:15px;width:min(42vw,360px)}
 body.touch #whisper{top:30%}
 #stick{pointer-events:none}
 #rotate{position:absolute;inset:0;z-index:9;background:#050707;color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;font-size:18px}
-@media (orientation:portrait){body.touch.playing:not(.rotok) #rotate{display:flex}body.touch #bar{top:calc(118px + env(safe-area-inset-top));left:auto;right:calc(14px + env(safe-area-inset-right));transform:none;max-width:calc(100vw - 28px)}body.touch #msg{top:calc(170px + env(safe-area-inset-top));width:84vw}}
+@media (orientation:portrait){body.touch.playing:not(.rotok) #rotate{display:flex}body.touch #bar{top:calc(58px + env(safe-area-inset-top));left:auto;right:calc(14px + env(safe-area-inset-right));transform:none;max-width:calc(100vw - 28px)}body.touch #msg{top:calc(112px + env(safe-area-inset-top));width:84vw}body.touch #prompt{bottom:calc(196px + env(safe-area-inset-bottom));max-width:56vw}}
 /* schermi bassi (telefono in orizzontale) */
 @media (max-height:520px){
   .mcol{padding:10px 14px;gap:8px}.mcol h1{font-size:24px}#tabs button{min-height:36px;padding:4px 8px;font-size:13px}
@@ -347,7 +347,7 @@ body.touch #whisper{top:30%}
     <div id="cross"></div>
     <div id="calm">Calma <span id="calmv">100%</span><div class="bar"><i id="calmb"></i></div></div>
     <div id="stam"><div class="bar"><i id="stamb"></i></div></div>
-    <div id="room"><b id="roomn"></b><span id="roomt">Torcia accesa</span></div>
+    <div id="room"><b id="roomn"></b><span id="roomt"></span></div>
     <div id="msg"></div>
     <div id="whisper"></div>
     <div id="prompt"></div>
@@ -359,10 +359,9 @@ body.touch #whisper{top:30%}
     <div id="stickhint" aria-hidden="true"></div>
     <button class="tb big" id="tUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 10V8a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 13.5V12a2 2 0 0 1 4 0"/></svg>Usa</button>
     <button class="tb" id="tAct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M3 21h18M14 12h.01"/></svg><span id="tActL">Prendi<br>Porta</span></button>
-    <button class="tb" id="tThrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5M19 5h-7M19 5v7"/></svg>Lancia</button>
     <button class="tb" id="tPlace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Posa</button>
     <button class="tb sm" id="tTorch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l-1 7h-4z"/><path d="M10 9h4v11a2 2 0 0 1-4 0z"/></svg></button>
-    <button class="tb sm" id="tCrouch" aria-label="Accucciati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="5" r="2"/><path d="M10 8l3 5-4 3 2 4M11 10l4 1M5 21h14"/></svg></button>
+    <button class="tb" id="tCrouch" aria-label="Abbassati o rialzati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="5" r="2"/><path d="M10 8l3 5-4 3 2 4M11 10l4 1M5 21h14"/></svg><span id="tCrL">Giù</span></button>
     <button class="tb sm" id="tJour" aria-label="Diario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></button>
     <button class="tb sm" id="tPause" aria-label="Pausa"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></button>
   </div>
@@ -433,7 +432,7 @@ body.touch #whisper{top:30%}
             <label for="o-se">Sensibilità del mouse <input id="o-se" type="range" min="1" max="10"></label>
             <div class="keys">
               <div><b>W A S D</b> muoviti</div><div><b>Shift</b> corri</div><div><b>Clic</b> usa, accendi o spegni</div>
-              <div><b>F</b> torcia</div><div><b>C</b> accucciati</div><div><b>Q</b> lancia l'oggetto</div><div><b>G</b> appoggia l'oggetto</div><div><b>E</b> riprendi un oggetto</div><div><b>B</b> apri lo zaino</div><div><b>1–3</b> strumenti in mano</div><div><b>E</b> armadio / porta</div><div><b>J</b> diario</div><div><b>P</b> pausa</div>
+              <div><b>F</b> torcia</div><div><b>C</b> accucciati</div><div><b>G</b> appoggia l'oggetto</div><div><b>E</b> riprendi un oggetto</div><div><b>B</b> apri lo zaino</div><div><b>1–3</b> strumenti in mano</div><div><b>E</b> armadio / porta</div><div><b>J</b> diario</div><div><b>P</b> pausa</div>
             </div>
           </div>
           <div class="set">
@@ -2233,7 +2232,7 @@ function itemBlocked(it,nx,nz,r){if(!blocked(nx,nz,r))return false;if(it.y<.15)r
   for(const d of DOORS)if(doorHits(d,doorAng(d),nx,nz,r))return true;
   const dx=nx-it.x,dz=nz-it.z,l=Math.hypot(dx,dz);if(l>1e-5&&supHits(_sa.set(it.x,it.y+.03,it.z),new THREE.Vector3(dx/l,0,dz/l),l+r).length)return true;
   return supAt(nx,it.y+.05,nz)<.15}
-function dropTool(force){
+function dropTool(){
   if(S.dead)return;
   if(S.hidden)return;if(S.tool<0){say('Non hai niente in mano');return}
   const id=S.tool;if(id===12&&S.on[12]){say('L\'anello non si sfila più!',2);return}if(id===11&&S.dolT>0)return;S.hand.splice(S.slot,1);fixTool();
@@ -2244,9 +2243,8 @@ function dropTool(force){
     // mirando il bordo o il fianco di un mobile basso, l'oggetto va sul piano sopra
     if(h&&Math.abs(faceY(h))<=.7){const l=Math.hypot(dir.x,dir.z)||1,X=h.point.x+dir.x/l*.12,Z=h.point.z+dir.z/l*.12,Y=supAt(X,Math.min(1.6,h.point.y+.6),Z);h=Y>.15&&Y>h.point.y-.06?{point:{x:X,y:Y,z:Z}}:null}
     else if(h&&faceY(h)<0)h=null;
-  // mirando un mobile vicino l'oggetto ci va sopra, anche se lo si lancia
-  if(force&&!(h&&h.point.y>.15&&h.point.y<1.6)){it.vx=dir.x*5.2;it.vy=dir.y*5.2+1.4;it.vz=dir.z*5.2;it.sp=rnd(6,12)*(Math.random()<.5?-1:1);sfx.zip()}
-  else{
+  // mirando un mobile vicino l'oggetto ci va sopra
+  {
     if(h&&h.point.y<1.6){it.x=h.point.x;it.z=h.point.z;it.y=h.point.y;it.sup=h.point.y;it.rest=true}else{it.vy=-.5;it.vx=dir.x*.6;it.vz=dir.z*.6}
     sfx.click()}
   m.rotation.y=-S.a;m.position.set(it.x,it.y+m.userData.off,it.z);S.items.push(it);netItem(it);
@@ -2343,8 +2341,7 @@ addEventListener('keydown',e=>{
   if(phase!=='play')return;
   const d=/^Digit([1-9])$/.exec(e.code);
   if(d)pickSlot(+d[1]-1);
-  if(e.code==='KeyQ')dropTool(true);
-  if(e.code==='KeyG')dropTool(false);
+  if(e.code==='KeyG')dropTool();
   if(e.code==='KeyB')openBag('play');
   if(e.code==='KeyF'&&!S.dead){S.torch=!S.torch;sfx.click()}
   if(e.code==='KeyC'||e.code==='ControlLeft'){S.crouch=!S.crouch}
@@ -2551,7 +2548,7 @@ function useTool(){
     if(S.tea<=0){say('Il thermos è vuoto');return}
     S.tea--;markUsed(5);S.calm=Math.min(100,S.calm+TV(5,[30,35,40])+AB('tea'));sfx.drink();say('La tisana calda ti rimette in sesto');
   }else if(S.tool===7)takePhoto();
-  else if(S.tool===9)dropTool(false);
+  else if(S.tool===9)dropTool();
 }
 function say(t,d=2.5){if(NET.tick){if(/da sola…$/.test(t)){if(NET.sw){nsend({k:'say',m:t,d},NET.sw.id);return}}else nsend({k:'say',m:t,d})}S.msg=t;S.msgT=d}
 
@@ -2840,7 +2837,7 @@ function hudTick(){
   $('calmv').textContent=Math.round(S.calm)+'%';$('calmb').style.width=S.calm+'%';$('calmb').style.background=S.calm<35?'#d9534a':S.calm<60?'#e0a96d':'#86d6cb';
   $('stamb').style.width=S.stam*100+'%';
   const r=roomAt(S.px,S.py);$('roomn').textContent=r?ROOMS[r]:'';
-  $('roomt').textContent=S.wr?'Sei un fantasma':(S.torch?'Torcia accesa':'Torcia spenta')+(r&&LON[r]?' · luce accesa':'');if(TOUCH){$('tTorch').classList.toggle('on',S.torch);$('tCrouch').classList.toggle('on',!!S.crouch)}
+  $('roomt').textContent=S.wr?'Sei un fantasma':'';if(TOUCH){$('tTorch').classList.toggle('on',S.torch);$('tCrouch').classList.toggle('on',!!S.crouch);const cl=S.crouch?'Su':'Giù';if($('tCrL').textContent!==cl)$('tCrL').textContent=cl}
   $('msg').textContent=S.msgT>0?S.msg:'';
   $('whisper').style.opacity=S.wT>0?1:0;
   let p='';
@@ -2975,8 +2972,7 @@ function tbtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.p
   const off=e=>{b.classList.remove('dn');up&&up()};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 tbtn('tUse',()=>{if(phase!=='play')return;if(S.closet?useCloset():(useSwitch()||grabDoor()||useCloset()))return;useTool()},()=>{doorHeld=null});
 tbtn('tAct',()=>{if(phase==='play')interact()});
-tbtn('tThrow',()=>{if(phase==='play')dropTool(true)});
-tbtn('tPlace',()=>{if(phase==='play')dropTool(false)});
+tbtn('tPlace',()=>{if(phase==='play')dropTool()});
 tbtn('tTorch',()=>{if(phase==='play'&&!S.dead){S.torch=!S.torch;sfx.click()}});
 $('tTorch').setAttribute('aria-label','Torcia');
 tbtn('tCrouch',()=>{if(phase==='play'){S.crouch=!S.crouch}});
