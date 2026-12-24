@@ -33,7 +33,7 @@ h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-hei
 button{overflow-wrap:break-word;font:600 16px Karla,sans-serif;min-height:44px;padding:10px 20px;border-radius:6px;border:1px solid #3a4644;background:#18201f;color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
 .padf{outline:3px solid #e8c562!important;outline-offset:3px;border-radius:6px}body.pad{cursor:none}
-#padt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:rgba(8,14,14,.94);border:1px solid #e8c562;border-radius:8px;padding:9px 16px;font-weight:600;pointer-events:none}#padt[hidden]{display:none}
+#padt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;background:rgba(8,14,14,.94);border:1px solid #e8c562;border-radius:8px;padding:9px 16px;font-weight:600;pointer-events:none}#padt[hidden],#glost[hidden]{display:none}#glost{position:fixed;inset:0;z-index:98;background:#050707;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px}#glost b{font-size:1.4rem}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button.main{background:var(--acc);color:#071513;border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:default}
@@ -378,6 +378,7 @@ body.touch #whisper{top:30%}
 
   <!-- menu -->
   <div id="padt" role="status" hidden></div>
+  <div id="glost" role="alert" hidden><b>Riaccendo le luci…</b><span>La grafica si è interrotta un attimo: la partita è in pausa e riparte da sola.</span><button id="glrel" hidden>Ricarica la pagina</button></div>
   <div id="menu" class="ov" hidden>
     <div class="mcol">
       <h1>Le indagini paranormali di Naomi</h1>
@@ -2534,20 +2535,20 @@ function creakS(dur,f,vol,p){if(!AC||document.hidden)return;const t=AC.currentTi
   g.gain.linearRampToValueAtTime(0,t+dur+.05);o.connect(b).connect(m);o.connect(b2).connect(m);m.connect(g).connect(out(p));o.start(t);o.stop(t+dur+.1)}
 const TILE='bwkpi';
 const sfx={
-  step:(v,r)=>{const q=rnd(.88,1.12);if(r==='g'){air(.16,1500*q,900,.8,.16*v,null,0,.2);burst(.07,420*q,1,.1*v)}
+  step:(v=1,r='')=>{const q=rnd(.88,1.12);if(r==='g'){air(.16,1500*q,900,.8,.16*v,null,0,.2);burst(.07,420*q,1,.1*v)}
     else if(TILE.includes(r)){burst(.05,900*q,1.6,.2*v);burst(.08,230*q,1.2,.16*v)}
     else{burst(.09,240*q,1.2,.2*v);tone(105*q,62,.08,.1*v);if(Math.random()<.05)creakS(.3,rnd(60,90),.05*v)}},
   heart:(v=1)=>{tone(70,40,.16,.45*v);tone(65,38,.16,.35*v,'sine',.22)},
-  knock:(p,v)=>{for(let i=0;i<3;i++){burst(.07,170,3,.9*v,p,i*.24);tone(150,80,.07,.35*v,'sine',i*.24,p)}},
-  creak:(p,v)=>creakS(rnd(.6,1.1),rnd(55,95),.32*v,p),
+  knock:(p,v=1)=>{for(let i=0;i<3;i++){burst(.07,170,3,.9*v,p,i*.24);tone(150,80,.07,.35*v,'sine',i*.24,p)}},
+  creak:(p,v=1)=>creakS(rnd(.6,1.1),rnd(55,95),.32*v,p),
   shut:(p,s)=>{burst(.1,190,1.2,s?1.1:.35,p);tone(s?95:120,42,s?.3:.12,s?.9:.25,'sine',0,p);burst(.03,2100,3,s?.4:.14,p,.03);if(s)burst(.4,480,.8,.3,p,.02)},
   lock:p=>{burst(.03,2600,5,.7,p);burst(.05,900,4,.8,p,.09);tone(210,120,.06,.35,'square',.09,p)},
   whisper:p=>{for(let i=0;i<7;i++){const w=i*.15+rnd(0,.04);air(.17,rnd(1500,3600),rnd(1300,3000),7,.8,p,w,.3);air(.15,rnd(500,900),rnd(400,800),5,.4,p,w,.3)}},
-  breath:(p,v)=>{air(1.1,500,1050,1.6,.55*v,p,0,.7);air(1.5,850,330,1.4,.7*v,p,1.25,.25)},
+  breath:(p,v=1)=>{air(1.1,500,1050,1.6,.55*v,p,0,.7);air(1.5,850,330,1.4,.7*v,p,1.25,.25)},
   settle:p=>{if(Math.random()<.5)creakS(rnd(.5,1.3),rnd(38,70),.55,p);else for(let i=0,n=1+Math.random()*3|0;i<n;i++)burst(.05,rnd(300,700),5,.6,p,i*rnd(.12,.5))},
   drip:p=>{for(let i=0,n=2+Math.random()*3|0;i<n;i++)tone(rnd(1050,1300),rnd(1700,2100),.05,.3,'sine',i*rnd(.9,1.3),p)},
   ash:()=>burst(.25,900,.6,.2),
-  crunch:(p,v)=>{for(let i=0;i<3;i++)burst(.05,1400,2,.4*v,p,i*.09)},click:()=>burst(.03,2500,1,.2),
+  crunch:(p,v=1)=>{for(let i=0;i<3;i++)burst(.05,1400,2,.4*v,p,i*.09)},click:()=>burst(.03,2500,1,.2),
   scream:p=>sfx.cry(p,1),
   // un verso per ogni aspetto: v 1 è l'urlo della caccia
   cry:(p,v)=>{const k=(LOOKS[S?S.look:0]||LOOKS[0]).k;
@@ -2563,14 +2564,15 @@ const sfx={
     else{tone(622,600,.18,.07,'triangle',0,p);tone(587,560,.18,.07,'triangle',.22,p);tone(466,440,.35,.07,'triangle',.44,p)}},
   rise:()=>{tone(34,66,2.9,.5,'triangle');air(2.9,180,700,1.2,.22,null,0,.92)},
   gstep:(p,v)=>{const q=rnd(.9,1.1);burst(.13,115*q,1,1*v,p);tone(64*q,34,.16,.7*v,'sine',0,p);burst(.07,480*q,1.3,.75*v,p,.01);burst(.04,1500*q,1.5,.22*v,p,.02)},
-  notice:(p,v)=>{tone(92,48,.7,.5*v,'sawtooth',0,p);air(.8,380,900,2,.6*v,p,0,.25)},
+  notice:(p,v=1)=>{tone(92,48,.7,.5*v,'sawtooth',0,p);air(.8,380,900,2,.6*v,p,0,.25)},
   drink:()=>{for(let i=0;i<4;i++)burst(.08,500+i*80,4,.2,0,i*.12)},
   buzz:()=>tone(rnd(300,500),rnd(200,300),.12,.05,'square'),zip:()=>{burst(.25,3000,2,.12);burst(.2,2200,2,.1,0,.12)}
 };
 sfx.tock=p=>{for(let i=0;i<4;i++)burst(.07,170,3,.9,p,i*.5)};
 sfx.cruz=p=>{tone(196,98,.9,.16,'sawtooth');burst(.5,1800,1.5,.33,p)};
-sfx.pstep=(p,v)=>{burst(.09,240*rnd(.88,1.12),1.2,.42*v,p);tone(105,62,.08,.2*v,'sine',0,p)};
-for(const n in sfx){const f=sfx[n];sfx[n]=(...a)=>{if(NET.tick){if(NFX.has(n))NET.out.push([n,...a.map(v=>v&&typeof v==='object'?{x:+v.x.toFixed(2),y:+v.y.toFixed(2)}:v)]);if(NET.sw){if(n!=='click')NET.q.push(()=>f(...a));return}}return f(...a)}}
+sfx.pstep=(p,v=1)=>{burst(.09,240*rnd(.88,1.12),1.2,.42*v,p);tone(105,62,.08,.2*v,'sine',0,p)};
+const quiet=(f,a)=>{try{return f(...a)}catch(e){oops('suono',e)}};
+for(const n in sfx){const f=sfx[n];sfx[n]=(...a)=>{if(NET.tick){if(NFX.has(n))NET.out.push([n,...a.map(v=>v&&typeof v==='object'?{x:+v.x.toFixed(2),y:+v.y.toFixed(2)}:v)]);if(NET.sw){if(n!=='click')NET.q.push(()=>quiet(f,a));return}}return quiet(f,a)}}
 const FRIDGE=[3.2,9.61];
 function loopTo(L,x,y,vol,dt){L.k-=dt;if(L.k<=0){L.k=.12;if(vol>0){const[,d,o]=sndAt(x,y,S.closet?S.closet.fx:S.px,S.closet?S.closet.fz:S.py);L.v=farG(d,o);L.f.frequency.value=farF(d,o)}}
   L.g.gain.value+=(vol*L.v-L.g.gain.value)*Math.min(1,dt*7);if(vol>0)setPan(L.pn,toFl(x,flo(S.px)),y)}
@@ -4108,11 +4110,26 @@ function dynRes(now){if(phase!=='play'){DR.n=0;DR.t0=now;DR.low=DR.high=0;return
   if(now-DR.last>6000){if(DR.low>=2&&DR.s>fl){ns=Math.max(fl,DR.s-.1);DR.cap=ns}else if(DR.high>=3&&DR.s<1){ns=Math.min(1,DR.s+.1)}}
   if(ns!==DR.s){DR.last=now;DR.low=DR.high=0}
   if(ns!==DR.s){DR.s=ns;R.setPixelRatio(Math.min(devicePixelRatio,(QUAL[SET.q]||QUAL.alta).pr*(TOUCH?.8:1))*DR.s);resize()}}
-function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;padTick(dt);micTick(dt);musTick(dt);vcTick(dt);
-  if(phase==='menu')renderMenu(dt);
-  else if(S&&phase!=='loading'){if(phase==='play'||NET.game&&phase!=='end')update(dt);if(phase==='play'||NET.game&&phase!=='end')objTick(dt);viewTick();render()}
-  if(SET.gr&&!reduce&&(gT++%3===0))grain();
-  requestAnimationFrame(loop)}
+/* il ciclo chiede sempre il fotogramma successivo prima di lavorare e ogni parte è protetta:
+   un errore può saltare un pezzo di fotogramma, mai fermare la partita */
+let loopT=0,GLOST=0;const ERRL=[];
+function oops(w,e){const k=w+': '+(e&&e.message||e),o=ERRL.find(x=>x.k===k);if(o){o.n++;return}if(ERRL.length<20)ERRL.push({k,n:1});console.warn('Errore superato in '+k,e&&e.stack)}
+const safe=(w,f,a)=>{try{f(a)}catch(e){oops(w,e)}};
+// se un numero diventa non valido si torna all'ultimo buono, altrimenti lo schermo resterebbe nero
+const SOK={},SNUM={px:0,py:0,a:0,pitch:0,eye:1.4,fy:0,calm:50,stam:1,bob:0,gx:0,gy:0,hunt:0,cool:20,up:0,va:0,flick:0,show:0,t:0};
+function sane(){if(!S)return;if(SOK.s!==S){for(const k in SNUM)SOK[k]=Number.isFinite(S[k])?S[k]:SNUM[k];SOK.s=S}
+  for(const k in SNUM){if(Number.isFinite(S[k]))SOK[k]=S[k];else if(S[k]!==undefined){oops('numero '+k,'non valido');S[k]=SOK[k];if(k==='gx'||k==='gy')S.gpath=[]}}}
+function loop(now){requestAnimationFrame(loop);loopT=performance.now();if(GLOST)return;
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;safe('risoluzione',dynRes,now);safe('controller',padTick,dt);safe('microfono',micTick,dt);safe('musica',musTick,dt);safe('voce',vcTick,dt);
+  if(phase==='menu')safe('menu',renderMenu,dt);
+  else if(S&&phase!=='loading'){if(phase==='play'||NET.game&&phase!=='end')safe('partita',update,dt);sane();if(phase==='play'||NET.game&&phase!=='end')safe('obiettivi',objTick,dt);safe('stanze',viewTick);safe('immagine',render)}
+  if(SET.gr&&!reduce&&(gT++%3===0))safe('grana',grain)}
+/* scheda grafica persa (succede quando il computer o il telefono è sotto sforzo): si mette in pausa, si aspetta e si riparte */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLOST=performance.now();if(phase==='play')safe('pausa',pauseGame);$('glost').hidden=false;$('glrel').hidden=true;setTimeout(()=>{if(GLOST)$('glrel').hidden=false},5000)});
+cv.addEventListener('webglcontextrestored',()=>{setTimeout(()=>{const old=scene.environment,oldM=MIRENV;safe('riflessi',buildEnv);
+  const fix=o=>{for(const m of[].concat(o.material||[])){if(m.envMap&&(m.envMap===oldM||m.envMap===old)){m.envMap=m.envMap===oldM?MIRENV:scene.environment;m.needsUpdate=true}}};scene.traverse(fix);mScene.traverse(fix);
+  safe('grafica',applyGraphics);safe('schermo',resize);DR.t0=0;last=performance.now();GLOST=0;$('glost').hidden=true},60)});
+$('glrel').onclick=()=>location.reload();
 
 /* ================= caricamento iniziale ================= */
 (async()=>{
@@ -4130,7 +4147,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;p
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={ERRL,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
