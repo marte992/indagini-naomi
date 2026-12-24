@@ -3289,8 +3289,8 @@ function objTick(dt){if(!S.obj||S.dead||S.dying)return;
   const r=roomAt(S.px,S.py);if(r&&r!=='g'&&!S.torch&&!LON[r]){S.obD+=dt;if(S.obD>=45)objDone('buio')}}
 function endObj(dead,right,perf,mins){if(dead||!S.obj)return;const ok=k=>{if(S.obj.includes(k))S.obOk[k]=1};if(S.calm>50)ok('calma');if(perf)ok('prove');if(right&&mins<12)ok('veloce')}
 function objPay(dead,mul){const L=(S.obj||[]).filter(k=>S.obOk[k]),c=L.reduce((a,k)=>a+OBJ[k].c,0)*mul*(dead?.5:1);return{n:L.length,c:Math.round(c),xp:Math.round(L.length*20*mul*(dead?.5:1))}}
-const objRows=end=>S.obj.map(k=>`<li class="${S.obOk[k]?'ok':end?'no':''}"><span>${S.obOk[k]?'✓':end?'✕':'○'}</span><span>${OBJ[k].t}</span><i>${OBJ[k].c} monete</i></li>`).join('');
-function objJournal(){return S.obj&&S.obj.length?`<ul class="obl"><b>Obiettivi della notte</b>${objRows()}</ul>`:''}
+const objRows=end=>S.obj.map(k=>`<li class="${S.obOk[k]?'ok':end?'no':''}"><span>${S.obOk[k]?'✓':end?'✕':'○'}</span><span>${OBJ[k].t}</span><i>+${OBJ[k].c}</i></li>`).join('');
+function objJournal(){return S.obj&&S.obj.length?`<ul class="obl"><b>Obiettivi della notte (in monete)</b>${objRows()}</ul>`:''}
 function objEnd(o){return S.obj&&S.obj.length?`<ul class="obl"><b>Obiettivi della notte: ${o.n} di ${S.obj.length}${o.c?' · +'+o.c+' monete':''}</b>${objRows(1)}</ul>`:''}
 
 /* ================= pausa e fine ================= */
@@ -3523,7 +3523,7 @@ const alive=()=>[...NET.pl.values()].filter(p=>!p.dead);
 const isHostMsg=p=>p.id===NET.hid;
 /* ---- messaggi della partita ---- */
 const NMSG={
-  me(p,d){if(Array.isArray(d.own))p.own=d.own.map(Number).filter(i=>TOOLS[i]).slice(0,20);if(Array.isArray(d.left))p.left=d.left.filter(l=>Array.isArray(l)&&TOOLS[l[0]]).slice(0,20);p.lv=nn(d.lv,1,100)|0;if(d.df!==undefined&&isHostMsg(p)){NET.df=DIFF[d.df]?d.df:1;NET.mp=MAPS[d.mp]?d.mp|0:0}if(phase==='menu')renderNet()},
+  me(p,d){if(Array.isArray(d.own))p.own=d.own.map(Number).filter(i=>TOOLS[i]).slice(0,20);if(Array.isArray(d.left))p.left=d.left.filter(l=>Array.isArray(l)&&TOOLS[l[0]]).slice(0,20);p.lv=nn(d.lv,1,100)|0;if(d.df!==undefined&&isHostMsg(p)){NET.df=DIFF[d.df]?d.df:1;NET.mp=MAPS[d.mp]?d.mp|0:0;if(phase==='menu'&&!NET.game&&NET.mp!==CUR)ensureMap(NET.mp)}if(phase==='menu')renderNet()},
   start(p,d){if(isHostMsg(p)&&!NET.game&&d.c)startGame(d.c)},
   p(p,d){const was=p.hidden;p.tx=nn(d.x);p.ty=nn(d.y);p.ta=nn(d.a,-1e6,1e6);p.pitch=nn(d.i,-1.5,1.5);const f=d.f|0;p.torch=!!(f&1);p.crouch=!!(f&2);p.hidden=!!(f&4);p.closet=CLOS[d.c]||null;p.tool=TOOLS[d.t]?d.t:-1;p.calm=nn(d.m,0,100);p.inv=Array.isArray(d.v)?d.v.filter(i=>TOOLS[i]).slice(0,12):[];
     if(!p.live||dist(p.px,p.py,p.tx,p.ty)>2.5){p.px=p.tx;p.py=p.ty;p.a=p.ta;p.live=true}
@@ -3719,7 +3719,10 @@ $('netbox').addEventListener('submit',e=>{e.preventDefault();initAudio();const c
 $('netbox').addEventListener('keydown',e=>e.stopPropagation());
 
 /* ================= avvio partita ================= */
-async function ensureMap(i){if(CUR===i)return;showLoading('Preparo la mappa…');lprog(.3,'Costruisco '+MAPS[i].name+'…');await nextFrame();buildHouse(i);applyGraphics();lprog(.8,'Accendo le luci…');await nextFrame();R.compile(scene,cam);lprog(1);await nextFrame();hideLoading()}
+// una costruzione alla volta: chi arriva dopo aspetta quella in corso
+let EMQ=Promise.resolve();
+function ensureMap(i){return EMQ=EMQ.catch(()=>{}).then(()=>makeMap(i))}
+async function makeMap(i){if(CUR===i)return;showLoading('Preparo la mappa…');lprog(.3,'Costruisco '+MAPS[i].name+'…');await nextFrame();buildHouse(i);applyGraphics();lprog(.8,'Accendo le luci…');await nextFrame();R.compile(scene,cam);lprog(1);await nextFrame();hideLoading()}
 async function startGame(cfg){
   initAudio();AC&&AC.resume&&AC.resume();
   await ensureMap(cfg&&MAPS[cfg.map]?cfg.map|0:cfg?0:SET.map);
