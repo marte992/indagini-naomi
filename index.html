@@ -316,7 +316,7 @@ body.touch #whisper{top:30%}
   #tabs button{flex:none;padding:10px 2px 12px;font-size:clamp(14px,1.2vw,17px);background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;color:#aaa698;overflow:visible}
   #tabs button:hover{color:#fff}#tabs button[aria-selected=true]{background:none;border-color:var(--warm);color:#fff}
   .panels{padding:4px 14px 12px 2px}.panel h2{font-size:clamp(26px,2.2vw,34px);margin:0 0 16px}.panel h2:not(:first-child){margin-top:34px}
-  .cards{gap:16px}.pc{padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start}.pc b{font-size:23px;margin-bottom:4px}.pc span{font-size:15px;line-height:1.5}
+  .cards{gap:16px}.pc{padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-start}.pc b{font-size:23px;margin-bottom:4px}#pglist .pc{justify-content:center}#pglist .pc b{margin:0}.pc span{font-size:15px;line-height:1.5}
   #pglist{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bio{padding:16px 20px;margin:20px 0;font-size:16px;line-height:1.55}#diffbio{padding-left:38px}#diffbio li{margin:5px 0}
   .abil{margin-bottom:10px;padding-bottom:10px}.sw{gap:14px;margin:12px 0 4px 4px}
@@ -1545,14 +1545,14 @@ function buildMenuScene(){
   mGhost=ghost.clone();mGhost.position.set(-1.05,0,-1.25);mGhost.rotation.y=.5;mGhost.visible=false;mScene.add(mGhost);
 }
 let naomi3D=null;const CH3D={};
-const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,sub:'11 anni · investigatrice',ab:{ev:1.35},abt:['Occhio da investigatrice','le prove si mostrano più spesso e il termometro si stabilizza prima.'],
-  bio:'<b>Naomi</b>, 11 anni. Alta 1,52 m, capelli lisci biondo cenere che arrivano alle spalle, occhiali dorati dalla montatura sottile. Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.'},
- {k:'christian',m:1,n:'Christian',url:'modelli/christian.glb',eye:1.02,sub:'5 anni · il fratellino',ab:{step:.6,seen:.75,drain:1.25},abt:['Piccolo e silenzioso','fa meno rumore ed è più difficile da vedere. In cambio perde la calma prima.'],
-  bio:'<b>Christian</b>, 5 anni, il fratello di Naomi. Alto 1,10 m, caschetto castano con la frangia dritta e il pigiama coi dinosauri. Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'},
- {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,sub:'la mamma',ab:{drain:.78,tea:12},abt:['Sangue freddo','perde la calma più lentamente e la tisana le fa più effetto.'],
-  bio:'<b>Cristina</b>, la mamma di Naomi e Christian. Alta 1,74 m, capelli lunghi castani con le ciocche bionde, felpa grigia e la collana con la C. È venuta a riportare a casa i ragazzi, ma quando una porta si è chiusa da sola ha acceso la torcia ed è rimasta.'},
- {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,sub:'il papà',ab:{stam:.62,step:1.3},abt:['Fiato lungo','corre più a lungo prima di stancarsi. In cambio i suoi passi si sentono da più lontano.'],
-  bio:'<b>Stefano</b>, il papà di Naomi e Christian. Alto 1,82 m, snello, barba folta e capelli corti ai lati ma lunghi sopra, portati di lato e all\'indietro. Ha la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
+const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,ab:{ev:1.35},abt:['Occhio da investigatrice','le prove si mostrano più spesso e il termometro si stabilizza prima.'],
+  bio:'Ha ereditato la torcia del nonno e la sua curiosità: dove gli adulti sentono solo scricchiolii, lei prende appunti.'},
+ {k:'christian',m:1,n:'Christian',url:'modelli/christian.glb',eye:1.02,ab:{step:.6,seen:.75,drain:1.25},abt:['Piccolo e silenzioso','fa meno rumore ed è più difficile da vedere. In cambio perde la calma prima.'],
+  bio:'Vede tutto da più in basso e passa dove i grandi non guardano: sotto i tavoli, dietro le tende. Non ha paura del buio, dice lui.'},
+ {k:'cristina',n:'Cristina',url:'modelli/cristina.glb',eye:1.62,ab:{drain:.78,tea:12},abt:['Sangue freddo','perde la calma più lentamente e la tisana le fa più effetto.'],
+  bio:'È venuta a riportare a casa i ragazzi, ma quando una porta si è chiusa da sola ha acceso la torcia ed è rimasta.'},
+ {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,ab:{stam:.62,step:1.3},abt:['Fiato lungo','corre più a lungo prima di stancarsi. In cambio i suoi passi si sentono da più lontano.'],
+  bio:'Ha la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
 // si scarica subito solo il personaggio scelto, gli altri dopo: il menu si apre prima
 const PGL={};
 function needPG(P){if(!PGL[P.k]){PGL[P.k]=1;loadNaomi3D(P)}}
@@ -2995,7 +2995,7 @@ function miniMap(cvs,m){if(!m.grid)m.grid=m.make();const g=cvs.getContext('2d'),
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=grid[y][x];if(COL[c]){g.fillStyle=COL[c];g.fillRect(ox+x*s,oy+y*s,s+.6,s+.6)}}
   g.fillStyle='#e8c562';g.beginPath();g.arc(ox+m.start[0]/m.cs*s,oy+m.start[1]/m.cs*s,3,0,7);g.fill()}
 function renderMenuUI(){
-  $('pglist').innerHTML=PGS.map((p,i)=>`<button class="pc ${i===SET.pg?'sel':''}" data-pg="${i}" aria-pressed="${i===SET.pg}"><b>${p.n}</b><span>${p.sub}</span></button>`).join('');
+  $('pglist').innerHTML=PGS.map((p,i)=>`<button class="pc ${i===SET.pg?'sel':''}" data-pg="${i}" aria-pressed="${i===SET.pg}"><b>${p.n}</b></button>`).join('');
   $('pgbio').innerHTML=`<p class="abil"><b>${curPG().abt[0]}</b>: ${curPG().abt[1]}</p>${curPG().bio}`;
   document.querySelectorAll('#coats').forEach(c=>{const w=c.previousElementSibling;c.style.display=SET.pg?'none':'';if(w&&/cappotto|giacca/i.test(w.textContent))w.style.display=SET.pg?'none':''});
   if(LV()<COATLV[SET.coat]){setCoat(0)}
