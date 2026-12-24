@@ -22,6 +22,7 @@ body.touch.playing{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 #vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.8) 100%)}
 #grain{width:100%;height:100%;opacity:.07;mix-blend-mode:overlay}
 #grain.off{display:none}
+#bar .led{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;background:#4a504e}#bar .led.on{background:#59e08a;box-shadow:0 0 7px #59e08a}
 #deathfx{background:#000;opacity:0}#wraithfx{background:radial-gradient(ellipse at center,rgba(120,190,205,.10) 30%,rgba(60,120,150,.5) 100%);opacity:0;transition:opacity 1.2s}
 #huntfx{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(110,0,0,.7) 100%);opacity:0;transition:opacity .4s}
 #slats{display:none;background:linear-gradient(180deg,rgba(6,4,2,.55),transparent 18% 82%,rgba(6,4,2,.55)),linear-gradient(90deg,#070503 calc(50% - 22px),#3a2414 calc(50% - 19px),rgba(20,12,6,.5) calc(50% - 16px),transparent calc(50% - 11px) calc(50% + 11px),rgba(20,12,6,.5) calc(50% + 16px),#3a2414 calc(50% + 19px),#070503 calc(50% + 22px))}
@@ -95,6 +96,7 @@ button:disabled{opacity:.45;cursor:default}
 button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #endrw .rw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
 #endrw .rw>div{background:#101413;border-radius:8px;padding:10px 14px}#endrw .rw b{font-size:22px;display:block}#endrw .rw span{color:var(--dim);font-size:14px}
+#endrw .pts{list-style:none;margin:0 0 12px;padding:10px 14px;background:#101413;border-radius:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 26px;font-size:14px}#endrw .pts li{display:flex;justify-content:space-between;gap:10px;color:var(--dim)}#endrw .pts b{font-size:14px;color:var(--ink)}
 #endrw .lost{color:#e8b38a;font-size:14px;margin:4px 0 10px}
 .shop .cons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.shop .have{white-space:nowrap;margin:0;color:var(--dim);font-size:13px}.it.shop .have b{display:inline;color:#e8c562}
 #endrw .lvbox{grid-column:span 2}{color:var(--dim)}
@@ -430,7 +432,7 @@ body.touch #whisper{top:30%}
             <h3>Controlli</h3>
             <label for="o-se">Sensibilità del mouse <input id="o-se" type="range" min="1" max="10"></label>
             <div class="keys">
-              <div><b>W A S D</b> muoviti</div><div><b>Shift</b> corri</div><div><b>Clic</b> usa</div>
+              <div><b>W A S D</b> muoviti</div><div><b>Shift</b> corri</div><div><b>Clic</b> usa, accendi o spegni</div>
               <div><b>F</b> torcia</div><div><b>C</b> accucciati</div><div><b>Q</b> lancia l'oggetto</div><div><b>G</b> appoggia l'oggetto</div><div><b>E</b> riprendi un oggetto</div><div><b>B</b> apri lo zaino</div><div><b>1–3</b> strumenti in mano</div><div><b>E</b> armadio / porta</div><div><b>J</b> diario</div><div><b>P</b> pausa</div>
             </div>
           </div>
@@ -518,7 +520,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-const TIPS=['Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
+const TIPS=['Radio, lettore EMF, videocamera e termometro elettronico vanno accesi. Durante una caccia spegnili: l\'entità li sente anche se sei nascosto.','In ogni casa c\'è un solo oggetto maledetto. Aiuta molto, ma prima o poi scatena una caccia che il crocifisso non ferma.','Una radio lasciata accesa sul pavimento può distrarre l\'entità mentre ti nascondi.','Una foto all\'oggetto maledetto vale 35 punti, anche dopo che si è rotto.','Nel diario segna solo le prove di cui sei convinto: quelle sbagliate tolgono punti.','Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
 let TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
@@ -560,11 +562,11 @@ const SHOP=[
  {lv:1,p:0,up:[[6,120],[20,400]],t:['A mercurio: la colonnina scende piano, si legge sulla scala','Elettronico: preciso, ma ci mette 5 secondi a misurare','Elettronico rapido: misura subito, al decimo di grado']},
  {lv:1,p:0,up:[[10,180],[25,500]],t:['Sussurri rari','Sussurri più frequenti','Capta quasi ogni sussurro']},
  {lv:2,p:50,u:15,up:[[10,150],[25,450]],t:['3 manciate a sacchetto','5 manciate a sacchetto','8 manciate a sacchetto']},
- {lv:3,p:80,up:[[12,200],[28,550]],t:['Il volto appare di rado','Il volto appare più spesso','Riflette quasi sempre ciò che c\'è']},
+ {lv:3,p:70,up:[[12,200],[28,550]],t:['Il volto appare di rado','Il volto appare più spesso','Riflette quasi sempre ciò che c\'è']},
  {lv:1,p:0,u:10,up:[[8,100],[22,350]],t:['1 sorso a thermos (+30 calma)','2 sorsi a thermos (+35 calma)','3 sorsi a thermos (+40 calma)']},
  {lv:1,p:0,up:[[14,260],[32,700]],t:['Sente a 1,6 m','Sente a 2,2 m','Sente a 2,8 m']},
- {lv:6,p:150,up:[[16,300],[35,800]],t:['4 scatti','6 scatti, più nitidi','9 scatti, coglie quasi tutto']},
- {lv:8,p:200,up:[[18,350],[40,900]],t:['Immagine scura e rumorosa','Immagine più chiara','Visione notturna limpida']},
+ {lv:2,p:80,up:[[12,260],[30,700]],t:['4 scatti','6 scatti, più nitidi','9 scatti, coglie quasi tutto']},
+ {lv:6,p:160,up:[[18,350],[40,900]],t:['Immagine scura e rumorosa','Immagine più chiara','Visione notturna limpida']},
  {lv:5,p:100,u:30,up:[[15,250],[30,600]],t:['Protegge 3 m intorno · ferma 1 caccia','Protegge 4 m intorno · ferma 1 caccia','Protegge 5 m intorno · ferma 2 cacce']}];
 const CRU_R=()=>TV(9,[3,4,5]),CRU_N=()=>TV(9,[1,1,2]);
 const tier=i=>PROG.tools[i]||0;
@@ -1669,7 +1671,10 @@ const GRIPS=[
  {rot:[-.35,-.2,0],fr:FRV,roll:1.0,at:[.003,-.028,-.0135],hc:[0,.7],sh:['box',.027,.075,.014,0,0,0],th:[.9,.06,.42]},
  {rot:[.05,-.12,0],fr:FRS,roll:0,tilt:.5,at:[.065,-.008,0],hc:[0,.82],sh:['box',.065,.044,.024,0,0,0],th:[.3,.3,.9]},
  {rot:[.06,.18,0],fr:FRS,roll:0,tilt:.45,at:[.031,-.004,.01],hc:[0,.8],sh:['box',.031,.036,.07,0,0,0],th:[.4,.3,.85]},
- {rot:[.1,-.3,.05],fr:FRV,roll:1.0,at:[0,-.045,-.007],hc:[0,.9],sh:['box',.011,.085,.008,0,0,0],th:[.8,.3,.5]}];
+ {rot:[.1,-.3,.05],fr:FRV,roll:1.0,at:[0,-.045,-.007],hc:[0,.9],sh:['box',.011,.085,.008,0,0,0],th:[.8,.3,.5]},
+ {rot:[0,-.2,0],fr:FRV,roll:1.0,at:[0,-.13,-.011],hc:[0,.9],sh:['box',.011,.05,.011,0,-.13,0],th:[.8,.3,.5]},
+ {rot:[-.1,-.2,0],fr:FRV,roll:1.0,at:[.004,-.03,-.03],hc:[0,.78],sh:['ell',.036,.055,.026,0,0,0],th:[.86,.12,.45]},
+ {rot:[0,-.3,0],fr:FRV,roll:1.0,at:[0,-.045,-.007],hc:[0,.9],sh:['box',.011,.085,.008,0,0,0],th:[.8,.3,.5]}];
 // distanza di un punto dalla superficie dello strumento
 function gripSD(h,x,y,z){const k=h[0],c=k==='cyl'?3:4;x-=h[c];y-=h[c+1];z-=h[c+2];
   if(k==='box'){const a=Math.abs(x)-h[1],b=Math.abs(y)-h[2],d=Math.abs(z)-h[3];return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(d,0))+Math.min(Math.max(a,b,d),0)}
@@ -1851,6 +1856,7 @@ function buildBits(){
 /* ================= strumenti in mano ================= */
 const hand=new THREE.Group();hand.position.set(.24,-.22,-.45);cam.add(hand);
 const T3=[],EMFL=[];let fpArm=null,fpArm3D=null;let thermo,thermHg,radioS,mirS,photoS,sleeveMat,VCM;
+const MCRT=new THREE.WebGLRenderTarget(224,224),MCC=new THREE.PerspectiveCamera(74,1,.05,30);MCRT.texture.encoding=THREE.sRGBEncoding;let CMAT,RGEM,crackS;
 const VCRT=new THREE.WebGLRenderTarget(320,200),VCC=new THREE.PerspectiveCamera(58,1.6,.05,40);VCC.layers.enable(1);
 const flashL=new THREE.PointLight(0xf4f6ff,0,9,2);flashL.position.set(0,0,-.3);cam.add(flashL);
 function screenTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return{c,x:c.getContext('2d'),t}}
@@ -1923,10 +1929,10 @@ function buildTools(){
    const glass=new THREE.Mesh(new THREE.CircleGeometry(.018,24),new THREE.MeshStandardMaterial({color:0x14262e,roughness:.05,metalness:.9}));glass.rotation.y=Math.PI;glass.position.set(0,.005,-.0985);g.add(glass);
    const ir=new THREE.Mesh(new THREE.SphereGeometry(.004,8,6),new THREE.MeshBasicMaterial({color:0xff2a2a}));ir.position.set(.02,.03,-.07);g.add(ir);
    const scr=new THREE.Group();const fr=new THREE.Mesh(rboxGeo(.005,.072,.104,.004),blk);scr.add(fr);
-   VCM=new THREE.ShaderMaterial({uniforms:{t:{value:VCRT.texture},tm:{value:0},gn:{value:22},nz:{value:.12}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-     fragmentShader:`uniform sampler2D t;uniform float tm,gn,nz;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+   VCM=new THREE.ShaderMaterial({uniforms:{on:{value:0},t:{value:VCRT.texture},tm:{value:0},gn:{value:22},nz:{value:.12}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+     fragmentShader:`uniform sampler2D t;uniform float tm,gn,nz,on;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
        void main(){vec3 c=texture2D(t,vUv).rgb;float l=dot(c,vec3(.3,.59,.11));float v=1.-exp(-l*gn)+.06;v+=(h(vUv*300.+tm)-.5)*nz;v*=.85+.15*sin(vUv.y*240.);
-       float rec=step(.5,fract(tm*.8))*step(length(vUv-vec2(.08,.9)),.035);vec3 o=vec3(.25,1.,.35)*v;o=mix(o,vec3(1.,.1,.1),rec);gl_FragColor=vec4(o*1.4,1.);}`});
+       float rec=step(.5,fract(tm*.8))*step(length(vUv-vec2(.08,.9)),.035);vec3 o=vec3(.25,1.,.35)*v;o=mix(o,vec3(1.,.1,.1),rec);gl_FragColor=vec4(mix(vec3(.012,.016,.015),o*1.4,on),1.);}`});
    const pl=new THREE.Mesh(new THREE.PlaneGeometry(.096,.064),VCM);pl.rotation.y=Math.PI/2;pl.position.x=.003;scr.add(pl);
    scr.position.set(-.06,.03,.085);scr.rotation.y=-1.4;g.add(scr);
    const strap=new THREE.Mesh(rboxGeo(.012,.05,.1,.005),mat(null,{color:0x0e0f10,roughness:.95}));strap.position.set(.034,0,0);g.add(strap);
@@ -1935,6 +1941,32 @@ function buildTools(){
    const v=new THREE.Mesh(rboxGeo(.022,.17,.014,.003),wd),h=new THREE.Mesh(rboxGeo(.1,.022,.014,.003),wd);h.position.y=.04;g.add(v,h);
    const pv=new THREE.Mesh(new THREE.BoxGeometry(.006,.15,.004),br),ph=new THREE.Mesh(new THREE.BoxGeometry(.084,.006,.004),br);pv.position.z=ph.position.z=.008;ph.position.y=.04;g.add(pv,ph);
    g.userData.wood=wd;g.userData.brass=br;g.rotation.set(.1,-.3,.05);g.position.set(0,.02,0);T3.push(g)}
+  // specchio maledetto: esagono di legno portato dal mare, tre lune d'ottone e corda da pescatore
+  {const g=new THREE.Group(),wd=mat(null,{color:0x4a4234,roughness:.95}),dk=mat(null,{color:0x2b2620,roughness:1});
+   for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,b=new THREE.Mesh(rboxGeo(.118+(i%2)*.008,.021+(i%3)*.003,.018,.005),i%2?wd:mat(null,{color:0x5a5040,roughness:.95}));b.position.set(Math.cos(a)*.098,Math.sin(a)*.098,0);b.rotation.z=a+Math.PI/2+(i%2?.03:-.02);g.add(b)}
+   const bk=new THREE.Mesh(new THREE.CircleGeometry(.1,6),dk);bk.rotation.y=Math.PI;bk.position.z=-.006;g.add(bk);
+   CMAT=new THREE.MeshBasicMaterial({map:MCRT.texture,color:0x0a0f10});const gl=new THREE.Mesh(new THREE.CircleGeometry(.093,6),CMAT);gl.position.z=.002;g.add(gl);
+   crackS=screenTex(256,256);const ck=new THREE.Mesh(new THREE.CircleGeometry(.093,6),new THREE.MeshBasicMaterial({map:crackS.t,transparent:true,depthWrite:false}));ck.position.z=.0035;g.add(ck);
+   for(const[x,y,c]of[[-.042,.102,.6],[0,.112,1],[.042,.102,-.6]]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.0095,.0095,.005,20),M.brass);m.rotation.x=Math.PI/2;m.position.set(x,y,.011);g.add(m);if(c!==1){const n=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,.0052,20),dk);n.rotation.x=Math.PI/2;n.position.set(x+c*.008,y,.0112);g.add(n)}}
+   const hd=new THREE.Mesh(new THREE.CylinderGeometry(.009,.012,.1,10),wd);hd.position.y=-.14;g.add(hd);
+   for(let i=0;i<5;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.0118,.0022,6,14),mat(null,{color:0x3f6d78,roughness:1}));t.rotation.x=Math.PI/2;t.position.y=-.103-i*.0045;g.add(t)}
+   g.rotation.set(0,-.2,0);g.position.y=.05;T3.push(g)}
+  // bambola: cucita con uno strofinaccio a righe, capelli di lana turchese, un bottone e una croce per occhi
+  {const g=new THREE.Group(),tela=mat(ctex(64,64,(x,w,h)=>{x.fillStyle='#cdbb96';x.fillRect(0,0,w,h);x.fillStyle='rgba(60,90,120,.55)';for(let i=6;i<w;i+=16)x.fillRect(i,0,4,h);x.fillStyle='rgba(80,60,30,.12)';for(let i=0;i<h;i+=2)x.fillRect(0,i,w,1)}),{roughness:1}),sacco=mat(null,{color:0xb9a580,roughness:1}),lana=mat(null,{color:0x2f8f94,roughness:1}),filo=mat(null,{color:0x6d1f1c,roughness:1});
+   const bd=new THREE.Mesh(new THREE.SphereGeometry(.05,18,14),tela);bd.scale.set(.72,1.12,.5);g.add(bd);const he=new THREE.Mesh(new THREE.SphereGeometry(.036,18,14),sacco);he.scale.set(1,1.05,.85);he.position.y=.083;g.add(he);
+   for(let i=0;i<13;i++){const a=Math.PI*(.02+i/12*.96),l=new THREE.Mesh(new THREE.TorusGeometry(.012,.0032,6,12),lana);l.position.set(Math.cos(a)*.034,.088+Math.sin(a)*.033,(i%2)*.006-.003);l.rotation.set(i*.7,i*.4,a);g.add(l)}
+   const bt=new THREE.Mesh(new THREE.CylinderGeometry(.0075,.0075,.003,16),M.brass);bt.rotation.x=Math.PI/2;bt.position.set(-.0125,.088,.03);g.add(bt);
+   const st=(x,y,z,l,r,m=filo)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.0011,.0011,l,5),m);q.position.set(x,y,z);q.rotation.z=r;g.add(q)};st(.0125,.088,.031,.015,.78);st(.0125,.088,.031,.015,-.78);for(let i=0;i<5;i++)st(-.011+i*.0055,.069,.029,.006,i%2?.3:-.3);for(let i=0;i<6;i++)st(0,-.03+i*.012,.0262-Math.abs(i-2.5)*.0014,.011,1.57);
+   for(const k of[-1,1]){const p=new THREE.Group();p.name=k<0?'braccioS':'braccioD';p.position.set(k*.031,.034,0);const a=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.01,.055,10),tela);a.position.set(k*.024,-.011,0);a.rotation.z=k*1.15;p.add(a);const m=new THREE.Mesh(new THREE.SphereGeometry(.0105,10,8),sacco);m.position.set(k*.05,-.022,0);p.add(m);g.add(p);
+     const l=new THREE.Mesh(new THREE.CylinderGeometry(.0105,.0095,.055,10),tela);l.position.set(k*.016,-.072,0);l.rotation.z=k*.12;g.add(l);const f=new THREE.Mesh(new THREE.SphereGeometry(.0125,10,8),sacco);f.position.set(k*.02,-.102,.004);g.add(f)}
+   g.rotation.set(-.1,-.2,0);g.position.y=.035;T3.push(g)}
+  // anello: fascia di bronzo a onde, grande cristallo rosso sfaccettato tenuto da quattro alghe
+  {const g=new THREE.Group(),r=new THREE.Group();r.name='anello';const br=mat(null,{color:0x8a6534,metalness:.85,roughness:.35});
+   const pts=[];for(let i=0;i<48;i++){const a=i/48*6.2832;pts.push(new THREE.Vector3(Math.cos(a)*.03,Math.sin(a)*.03,Math.sin(a*8)*.0022))}
+   r.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),96,.0048,8,true),br));
+   RGEM=new THREE.MeshStandardMaterial({color:0x8e0f16,emissive:0xff1a1a,emissiveIntensity:.12,roughness:.12,metalness:.1,flatShading:true});const c=new THREE.Mesh(new THREE.OctahedronGeometry(.0185,0),RGEM);c.scale.set(.9,1.2,.75);c.position.y=.05;r.add(c);
+   for(let i=0;i<4;i++){const a=i*Math.PI/2+.78,q=new THREE.Mesh(new THREE.ConeGeometry(.0032,.026,6),br);q.position.set(Math.cos(a)*.0105,.041,Math.sin(a)*.009);q.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3);r.add(q)}
+   g.add(r);g.rotation.set(0,-.3,0);g.position.y=.02;T3.push(g)}
   T3.forEach(o=>{o.visible=false;hand.add(o)});
   sleeveMat=mat(null,{color:COATS[SET.coat].h,roughness:.85});coatMats.push(sleeveMat);
   skinMats();sleeveMat.side=THREE.DoubleSide;
@@ -1968,7 +2000,14 @@ const TOOLS=[
  {n:'Lettore EMF',d:'Cinque lucine: dove l\'entità ha toccato qualcosa si accendono. Il livello 5 è una prova.',ev:'E',ic:'<rect x="15" y="6" width="18" height="36" rx="4"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/><circle cx="24" cy="12" r="1.6" fill="currentColor"/><circle cx="29" cy="12" r="1.6"/><rect x="19" y="19" width="10" height="14" rx="1"/>'},
  {n:'Fotocamera',d:'6 scatti con il flash: a volte la foto mostra ciò che l\'occhio non vede.',ev:'',ic:'<rect x="6" y="14" width="36" height="24" rx="4"/><circle cx="24" cy="26" r="7"/><path d="M16 14l3-5h10l3 5"/><circle cx="36" cy="19" r="1.5" fill="currentColor"/>'},
  {n:'Videocamera',d:'Visione notturna: solo sul suo schermo si vedono le sfere di luce.',ev:'O',ic:'<rect x="6" y="15" width="26" height="20" rx="3"/><path d="M32 21l10-5v18l-10-5z"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>'},
- {n:'Crocifisso',d:'Posalo a terra: vicino a lui l\'entità non riesce a cominciare una caccia. Se la ferma, si annerisce e va ricomprato.',ev:'',ic:'<path d="M24 5v38M13 15h22"/><path d="M19 43h10"/>'}];
+ {n:'Crocifisso',d:'Posalo a terra: vicino a lui l\'entità non riesce a cominciare una caccia. Se la ferma, si annerisce e va ricomprato.',ev:'',ic:'<path d="M24 5v38M13 15h22"/><path d="M19 43h10"/>'},
+ // oggetti maledetti: non si comprano, ce n'è uno solo nascosto in ogni casa
+ {n:'Specchio maledetto',cur:1,d:'Mostra la stanza dell\'entità, ma non sopporta di essere guardato a lungo.',ev:'',ic:'<path d="M24 5l12 7v13l-12 7-12-7V12z"/><path d="M24 32v11M18 20l6-6M22 24l8-8"/>'},
+ {n:'Bambola vudù',cur:1,d:'Tirale un braccio: l\'entità è costretta a rispondere. Finché la bambola lo permette.',ev:'',ic:'<circle cx="24" cy="12" r="7"/><path d="M18 20h12l2 16H16zM17 23L7 29M31 23l10 6M20 36v7M28 36v7M21 11h.1M26 9l3 4M29 9l-3 4"/>'},
+ {n:'Anello maledetto',cur:1,d:'Il cristallo pulsa più in fretta quando guardi verso l\'entità. Una volta infilato non si toglie più.',ev:'',ic:'<circle cx="24" cy="30" r="12"/><path d="M17 12l7-7 7 7-7 8z" fill="currentColor" fill-opacity=".35"/>'}];
+const NT=10,isCur=i=>i>=NT;
+const isEl=i=>i===2||i===6||i===8||(i===1&&tier(1)>1);      // strumenti a pile: si accendono e si spengono
+const ELN={1:'Termometro acceso|Termometro spento',2:'Radio accesa|Radio spenta',6:'Lettore EMF acceso|Lettore EMF spento',8:'Videocamera accesa|Videocamera spenta'};
 const TORCH_IC='<path d="M20 30l-6 12h8l4-12"/><rect x="17" y="10" width="14" height="20" rx="3"/><path d="M17 16h14M24 4v3M33 6l-2 3M15 6l2 3"/>';
 const HANDMAX=3;
 const WHISPERS=['…qui…','…freddo…','…vattene…','…dietro di te…','…mia…','…non uscire…','…buio…','…ti vedo…'];
@@ -2060,7 +2099,7 @@ function audioTick(dt,room,inHome){
   if(!AC)return;const outd=room==='g',hunt=S.hunt>0,pre=S.pre>0,k=1-S.calm/100,gd=dist(S.gx,S.gy,S.px,S.py),dark=S.type.dark?.4:1,ez=(n,v,s)=>{n.value+=(v-n.value)*Math.min(1,dt*s)};
   if(S.sil>0){S.sil-=dt;if(S.sil<=0&&!hunt&&!pre&&!outd){if(gd<4)sfx.breath(posA(S.gx,S.gy),1);else if(S.calm<45&&Math.random()<.6)sfx.breath(posA(S.px-Math.cos(S.a)*.8,S.py-Math.sin(S.a)*.8),.6)}}
   ez(duckG.gain,S.sil>0||pre?.03:1,S.sil>0||pre?5:.8);ez(worldLP.frequency,S.hidden?1500:19000,8);
-  staticG.gain.value=S.tool===2&&!S.hidden?.05:0;huntG.gain.value=hunt?.06+.04*Math.sin(S.t*9):0;ez(droneG.gain,outd?.015:.05+(inHome?.04:0),2);ez(windG.gain,outd?.13:.02,2.5);
+  {let v=S.on[2]?(S.tool===2?.05:.018):0;for(const i of S.items)if(i.id===2&&i.on)v=Math.max(v,.05*Math.max(0,1-dist(i.x,i.z,S.px,S.py)/6));staticG.gain.value=v}huntG.gain.value=hunt?.06+.04*Math.sin(S.t*9):0;ez(droneG.gain,outd?.015:.05+(inHome?.04:0),2);ez(windG.gain,outd?.13:.02,2.5);
   loopTo(LPS.fr,FRIDGE[0],FRIDGE[1],S.sil>0||pre||hunt?0:.045,dt);loopTo(LPS.br,S.gx,S.gy,hunt?.9*dark:0,dt);
   // passi veri dell'entità mentre gira per casa: non sempre si fanno sentire
   const mv=dist(S.gx,S.gy,S.lgx,S.lgy);S.lgx=S.gx;S.lgy=S.gy;
@@ -2099,6 +2138,48 @@ const TAB={x0:5.9,x1:7.6,z0:11.85,z1:12.45,h:.8};        // tavolo in giardino c
 function fillTable(cfg){const L=cfg?cfg.tab.map(t=>t[0]).filter(i=>TOOLS[i]):TOOLS.map((t,i)=>i).filter(i=>owned(i)&&!S.kit.includes(i)),n=Math.max(1,Math.ceil(L.length/2));
   L.forEach((id,k)=>{const t=cfg&&cfg.tab[k],q=t?nn(t[1],0,20):takeQ(id),m=worldItem(id,id===9?q:1),row=k>=n?1:0,c=k%n,x=TAB.x0+(TAB.x1-TAB.x0)*(c+.5)/n,z=TAB.z0+(row?.44:.16);m.position.set(x,TAB.h+m.userData.off,z);
     S.items.push({id,u:t?String(t[4]):'s'+k,o:t?t[3]:NET.id,q,r:t?nn(t[2],0,6):id===9?CRU_R():0,mesh:m,x,y:TAB.h,z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:TAB.h})});if(cfg)for(const i of[3,5,7,9])if(!S.kit.includes(i))takeQ(i)}
+/* ---------- oggetti maledetti: dove sono ---------- */
+const wallRay=new THREE.Raycaster();
+function findCursed(){for(const i of[10,11,12].sort(()=>Math.random()-.5)){const p=i===10?wallSpot():topSpot(i);if(p)return{i,...p}}return null}
+// parete libera: nove raggi devono toccare lo stesso piano, senza quadri, porte o finestre in mezzo
+function wallSpot(){house.updateMatrixWorld(true);const o=new THREE.Vector3(),d=new THREE.Vector3();
+  for(let n=0;n<140;n++){const r=pick(MAPDEF.ghostRooms),c=pick(cellsOf(r)),x=toM(c[0]),z=toM(c[1]),[dx,dz]=pick(D4);if(blocked(x,z,.2))continue;let D=null,ok=true;
+    for(const u of[0,-.19,.19]){for(const y of[1.42,1.2,1.64]){wallRay.set(o.set(x-dz*u,y,z+dx*u),d.set(dx,0,dz));wallRay.far=1.5;const h=wallRay.intersectObject(house,true)[0];if(!h||h.distance<.35||(D!==null&&Math.abs(h.distance-D)>.012)||h.object.material&&h.object.material.transparent){ok=false;break}if(D===null)D=h.distance}if(!ok)break}
+    if(!ok||!solidM(x+dx*(D+.05),z+dz*(D+.05)))continue;const X=x+dx*(D-.018),Z=z+dz*(D-.018);
+    if(DOORS.some(q=>dist(q.hx,q.hz,X,Z)<q.L+.3)||LSW.some(q=>dist(q.x??-9,q.z??-9,X,Z)<.4))continue;return{x:+X.toFixed(3),y:1.42,z:+Z.toFixed(3),a:+Math.atan2(-dx,-dz).toFixed(3),w:1}}
+  return null}
+// sopra un mobile, a portata di mano
+function topSpot(){house.updateMatrixWorld(true);const L=colliders.filter(([a,b,c,d])=>c-a>.25&&d-b>.25&&roomAt((a+c)/2,(b+d)/2)!=='g');
+  for(let n=0;n<160&&L.length;n++){const[a,b,c,d]=pick(L),x=rnd(a+.1,c-.1),z=rnd(b+.1,d-.1),r=roomAt(x,z);if(!r||r==='g'||solidM(x,z))continue;const y=supAt(x,1.5,z);if(y<.38||y>1.15)continue;
+    if([[.06,0],[-.06,0],[0,.06],[0,-.06]].some(([u,v])=>Math.abs(supAt(x+u,1.5,z+v)-y)>.012))continue;let ok=false;for(let k=0;k<12&&!ok;k++){const t=k/12*6.283;for(const l of[.45,.65,.85]){const X=x+Math.cos(t)*l,Z=z+Math.sin(t)*l;if(!blocked(X,Z,.2)&&roomAt(X,Z)===r&&los(X,Z,x,z)){ok=true;break}}}
+    if(ok)return{x:+x.toFixed(3),y:+y.toFixed(3),z:+z.toFixed(3),a:+rnd(0,6.28).toFixed(2),w:0}}
+  return null}
+function placeCursed(c){S.cur=c&&isCur(c.i)&&TOOLS[c.i]?c.i:0;if(!S.cur)return;const m=worldItem(c.i,1,!!c.w),x=nn(c.x),y=nn(c.y,0,2.4),z=nn(c.z);m.rotation.y=nn(c.a,-9,9);m.position.set(x,c.w?y:y+m.userData.off,z);
+  S.items.push({id:c.i,u:'mal',o:0,q:1,r:0,mesh:m,x,y,z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:y,wall0:!!c.w});S.curL=rnd(7,11)*(S.diff===0?1.35:S.diff===2?.8:1);drawCracks(0)}
+/* ---------- oggetti maledetti: come si usano ---------- */
+function drawCracks(k){if(!crackS)return;const{x,c,t}=crackS;x.clearRect(0,0,c.width,c.height);if(k>0){let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;x.strokeStyle='rgba(225,240,240,.8)';const n=Math.ceil(k*11);for(let i=0;i<n;i++){let a=r()*6.28,px=150,py=108;x.lineWidth=1+r()*1.6;x.beginPath();x.moveTo(px,py);for(let j=0;j<6;j++){a+=(r()-.5)*.8;px+=Math.cos(a)*(12+k*16);py+=Math.sin(a)*(12+k*16);x.lineTo(px,py)}x.stroke()}}t.needsUpdate=true}
+function useCursed(){const id=S.tool;if(S.cq<=0){say('Non ha più alcun potere',1.8);return}
+  if(roomAt(S.px,S.py)==='g'){say('Qui fuori non succede niente: funziona solo dentro casa',2.5);return}
+  if(id===10){S.on[10]=!S.on[10];S.mcT=0;S.mcH='';if(S.on[10]){tone(140,95,1.2,.14,'sine');say('Nel vetro appare una stanza… abbassalo prima che si rompa',3)}else sfx.click()}
+  else if(id===11){if(S.pullT>0||S.dolT>0)return;S.pulls++;S.pullT=.55;S.pullS=-S.pullS;S.calm=Math.max(0,S.calm-4*AB('drain'));sfx.creak(0,.8);tone(310,180,.25,.08,'triangle');S.cq=Math.max(.01,S.cq-.09);
+    if(Math.random()<(S.pulls<2?0:.07+.075*(S.pulls-2))*(S.diff===0?.7:1)||S.cq<=.02){S.dolT=1.6;S.cq=0;say('La bambola si agita!',2)}
+    else if(NET.game&&!NET.host)nsend({k:'prov'},NET.hid);else provoke();}
+  else if(id===12&&!S.on[12]){S.on[12]=true;S.rgT=0;S.rgP=0;say('Il cristallo si accende… e l\'anello non si sfila più!',3.5);tone(82,164,2.2,.16,'sine')}}
+// l'entità è costretta a farsi sentire: lascia una traccia dove si trova
+function provoke(){if(S.hunt>0||S.pre>0)return;S.evT=Math.min(S.evT,.15)}
+function curse(){if(NET.game&&!NET.host){nsend({k:'cur'},NET.hid);return}startCurse()}
+function startCurse(){if(S.done)return;const nw=!(S.hunt>0||S.pre>0);S.cursed=true;S.cool=999;if(S.hunt>0)S.hunt=Math.min(45,S.hunt+12);else if(nw){S.pre=2.5;S.gpath=[]}
+  const t='Caccia maledetta! Il crocifisso non può fermarla';say(t,4);sfx.scream(posA(S.gx,S.gy));sfx.rise();if(NET.game){nsend({k:'say',m:t,d:4});nsend({k:'fx',l:[['scream',{x:S.gx,y:S.gy}],['rise']]})}}
+function lowerCur(id){let i=S.hand.indexOf(id);if(i>=0)S.hand.splice(i,1);else{i=S.bag.indexOf(id);if(i<0)return;S.bag.splice(i,1)}fixTool();S.cq=0;layItem(id,0,0,S.own[id]||NET.id,S.px+Math.cos(S.a)*.35,S.py+Math.sin(S.a)*.35)}
+function cursedTick(dt){
+  if(S.pullT>0)S.pullT-=dt;
+  if(S.on[10]){if(S.tool!==10||S.hidden)S.on[10]=false;else{S.cq-=dt/S.curL;S.calm=Math.max(0,S.calm-2.5*AB('drain')*dt);S.crT=(S.crT||0)-dt;if(S.cq<.5&&S.crT<=0){S.crT=Math.max(.35,S.cq*2.4);drawCracks((.5-S.cq)*2);burst(.05,4200,6,.3)}
+    if(S.cq<=0){S.cq=0;S.on[10]=false;drawCracks(1);for(let i=0;i<6;i++)burst(.12+i*.05,3000+i*700,5,.5,0,i*.035);S.calm=Math.max(0,S.calm-10);curse()}}}
+  if(S.dolT>0){S.dolT-=dt;if(Math.random()<dt*14)sfx.creak(0,.5);if(S.dolT<=0){sfx.knock(0,.7);lowerCur(11);curse()}}
+  if(S.on[12]){S.rgT+=dt;S.cq=Math.max(.01,1-S.rgT/6.5);const a=Math.atan2(S.gy-S.py,S.gx-S.px)-S.a,f=.5+.5*Math.cos(a);S.rgP-=dt*(1+f*f*4.5);if(S.rgP<=0){S.rgP=1;S.rgK=1;tone(70+f*40,52,.16,.22*(.4+f*.6),'sine')}S.rgK=Math.max(0,(S.rgK||0)-dt*3.2);S.calm=Math.max(0,S.calm-1.5*dt);
+    if(S.rgT>=6.5){S.on[12]=false;S.cq=0;RGEM.emissiveIntensity=.04;if(roomAt(S.px,S.py)==='g'){S.calm=Math.max(0,S.calm-40);say('Fuori casa il cristallo si spegne, ma ti porta via la calma',4)}else curse()}}
+  // a caccia gli apparecchi accesi si sentono, anche dentro un armadio
+  if(S.hunt>0){S.elT-=dt;if(S.elT<=0){S.elT=1;const n=S.hand.concat(S.bag).filter(i=>isEl(i)&&S.on[i]);if(n.length){noise(S.px,S.py,(n.includes(2)?5:3.2)*(S.hidden?.6:1));if(!S.elW||S.t-S.elW>12){S.elW=S.t;say('Hai uno strumento acceso: l\'entità può sentirlo!',2.5)}}}}}
 function newGame(cfg){
   resetHouse();
   if(S&&S.ash)S.ash.forEach(a=>scene.remove(a.mesh));
@@ -2108,9 +2189,9 @@ function newGame(cfg){
   S={px:m.start[0],py:m.start[1],a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(100,140),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(6,12),hunt:0,pre:0,cool:20*(DIFF[SET.diff]||DIFF[1]).cool,gRe:0,
      ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,mirT:3,face:0,needle:0,flick:0,
-     stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},dead:false,start:performance.now()};
+     stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},on:{},cq:0,cursed:false,curL:1,pulls:0,pullT:0,pullS:1,dolT:0,rgT:0,elT:0,up:0,mcT:0,cph:false,aph:false,rst:0,dead:false,start:performance.now()};
   if(cfg){S.diff=DIFF[cfg.diff]?cfg.diff:1;S.lvl=nn(cfg.lvl,1,100);const i=(cfg.pos&&cfg.pos[NET.id])|0;S.px+=i%2?.75:0;S.py+=i>1?.8:0}
-  fillTable(cfg);
+  fillTable(cfg);placeCursed(cfg?cfg.cur:findCursed());
   makeOrbs();drawPhoto(null);renderJournal();
   if(VCM){VCM.uniforms.gn.value=TV(8,[14,22,32]);VCM.uniforms.nz.value=TV(8,[.2,.12,.05])}
 }
@@ -2133,9 +2214,12 @@ function moveOrbs(dt){if(!orbs)return;const p=orbs.geometry.attributes.position.
   orbs.geometry.attributes.position.needsUpdate=true}
 
 /* ---------- oggetti nel mondo: lanciati, appoggiati, ripresi ---------- */
-const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2];
+const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2,-Math.PI/2,-Math.PI/2,0];
 function clearWorld(){if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
-function worldItem(id,q=1){if(id===1)thermoLook();const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(q<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(LIE[id],0,0);c.visible=true;h.add(c);
+function worldItem(id,q=1,wall=false){if(id===1)thermoLook();const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(q<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(wall?0:LIE[id],0,0);c.visible=true;h.add(c);
+  if(id===12){const r=c.getObjectByName('anello');r.position.y=.035;if(q<=0)r.children[1].material=mat(null,{color:0x1c1314,roughness:.7})}
+  if(id===10&&q<=0){c.traverse(m=>{if(m.isMesh&&m.material===CMAT)m.material=mat(null,{color:0x0a0d0e,roughness:.4})})}
+
   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});h.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);h.userData.off=-b.min.y;scene.add(h);return h}
 const supRay=new THREE.Raycaster(),_sa=new THREE.Vector3(),_sd=new THREE.Vector3();
 // superfici vere: niente aloni, ombre dipinte o oggetti che si muovono
@@ -2152,9 +2236,9 @@ function itemBlocked(it,nx,nz,r){if(!blocked(nx,nz,r))return false;if(it.y<.15)r
 function dropTool(force){
   if(S.dead)return;
   if(S.hidden)return;if(S.tool<0){say('Non hai niente in mano');return}
-  const id=S.tool;S.hand.splice(S.slot,1);fixTool();
+  const id=S.tool;if(id===12&&S.on[12]){say('L\'anello non si sfila più!',2);return}if(id===11&&S.dolT>0)return;S.hand.splice(S.slot,1);fixTool();
   const q=takeQ(id),m=worldItem(id,q);cam.updateMatrixWorld();const dir=new THREE.Vector3();cam.getWorldDirection(dir);
-  const it={id,mesh:m,x:S.px+dir.x*.35,y:S.eye-.25,z:S.py+dir.z*.35,vx:0,vy:0,vz:0,sp:0,rest:false,sup:0,u:uid(),o:S.own[id]||NET.id,q,r:id===9?CRU_R():0};
+  const it={id,mesh:m,x:S.px+dir.x*.35,y:S.eye-.25,z:S.py+dir.z*.35,vx:0,vy:0,vz:0,sp:0,rest:false,sup:0,u:uid(),o:S.own[id]||NET.id,q,r:id===9?CRU_R():0,on:isEl(id)&&!!S.on[id]};S.on[id]=false;
   if(blocked(it.x,it.z,.08)){it.x=S.px;it.z=S.py}
   let h=supHits(cam.position,dir,2)[0];
     // mirando il bordo o il fianco di un mobile basso, l'oggetto va sul piano sopra
@@ -2182,6 +2266,7 @@ function cruStopsHunt(){const it=S.items.find(o=>o.id===9&&o.rest&&o.q>0&&dist(S
 // livello 1: colonnina che insegue piano la temperatura; 2: una misura ogni 5 secondi, solo con lo strumento in mano; 3: quasi istantaneo
 function thermoTick(dt){const k=Math.max(1,tier(1));
   if(k===1)S.tempShow+=(S.temp-S.tempShow)*(1-Math.exp(-dt*.22*AB('ev')));
+  else if(!S.on[1])S.tempP=0;
   else if(k===2){if(S.tool!==1){S.tempP=0;return}S.tempP+=dt/5*AB('ev');if(S.tempP>=1){S.tempP=0;S.tempOk=true;S.tempShow=S.temp+rnd(-.2,.2);tone(1250,1250,.07,.05,'sine')}}
   else{S.tempT-=dt;if(S.tempT<=0){S.tempT=.25;S.tempShow=S.temp+rnd(-.1,.1)}}}
 function moveItems(dt){
@@ -2196,8 +2281,9 @@ function moveItems(dt){
     it.mesh.position.set(it.x,it.y+it.mesh.userData.off,it.z)}}
 function itemAtAim(){if(!S.items.length)return null;const dir=new THREE.Vector3();cam.getWorldDirection(dir);let best=null,bd=.955;
   for(const it of S.items){const v=new THREE.Vector3(it.x-cam.position.x,it.y+.04-cam.position.y,it.z-cam.position.z);const l=v.length();if(l>1.9)continue;const d=v.normalize().dot(dir)+(l<.6?.03:0);if(d>bd){bd=d;best=it}}return best}
-function pickUp(it){if(S.hand.length+S.bag.length>=kitMax()){say('Zaino pieno: posa prima un altro strumento',2.5);return}
-  scene.remove(it.mesh);S.items.splice(S.items.indexOf(it),1);putQ(it.id,it.q||0);S.own[it.id]=it.o;nsend({k:'up',u:it.u});
+function pickUp(it){const cur=isCur(it.id);if(!cur&&S.hand.concat(S.bag).filter(i=>!isCur(i)).length>=kitMax()){say('Zaino pieno: posa prima un altro strumento',2.5);return}
+  scene.remove(it.mesh);S.items.splice(S.items.indexOf(it),1);putQ(it.id,it.q||0);S.own[it.id]=it.o;S.on[it.id]=!!it.on;nsend({k:'up',u:it.u});
+  if(cur){if(S.hand.length>=HANDMAX)S.bag.push(S.hand.splice(S.slot,1)[0]);S.hand.push(it.id);S.slot=S.hand.length-1;S.tool=it.id;say(S.cq>0?TOOLS[it.id].n+'. '+TOOLS[it.id].d:TOOLS[it.id].n+': ormai è solo un oggetto rotto',6);sfx.zip();if(S.cq>0&&!it.wall0)tone(98,92,1.4,.12,'sine');return}
   if(S.hand.length<HANDMAX){S.hand.push(it.id);S.slot=S.hand.length-1;S.tool=it.id;say(TOOLS[it.id].n+' in mano',1.5)}else{S.bag.push(it.id);say(TOOLS[it.id].n+' nello zaino (hai già 3 strumenti in mano)',2.5)}sfx.zip()}
 
 /* ---------- lettore EMF ---------- */
@@ -2211,6 +2297,7 @@ function drawPhoto(kind){if(!photoS)return;const{x,c,t}=photoS;const w=c.width,h
   x.fillStyle='rgba(30,28,26,.55)';x.fillRect(0,h*.7,w,h*.3);x.fillRect(w*.08,h*.12,w*.22,h*.58);
   if(kind.ghost){x.save();x.globalAlpha=.6;x.fillStyle='#e9f3ef';x.beginPath();x.ellipse(kind.gx,h*.33,10,13,0,0,7);x.fill();x.beginPath();x.moveTo(kind.gx-14,h*.42);x.quadraticCurveTo(kind.gx,h*.38,kind.gx+14,h*.42);x.lineTo(kind.gx+22,h*.95);x.lineTo(kind.gx-22,h*.95);x.fill();
     x.globalAlpha=.9;x.fillStyle='#111';x.beginPath();x.ellipse(kind.gx-4,h*.32,2.4,3.4,0,0,7);x.ellipse(kind.gx+4,h*.32,2.4,3.4,0,0,7);x.fill();x.restore()}
+  if(kind.cur){x.save();x.translate(w/2,h*.52);x.strokeStyle='#e6e2d2';x.lineWidth=3;x.beginPath();if(kind.cur===10){for(let i=0;i<6;i++){const a=i*Math.PI/3;x.lineTo(Math.cos(a)*22,Math.sin(a)*22)}x.closePath()}else if(kind.cur===11){x.arc(0,-16,9,0,7);x.moveTo(-9,-4);x.lineTo(9,-4);x.lineTo(11,18);x.lineTo(-11,18);x.closePath()}else{x.arc(0,8,15,0,7);x.moveTo(0,-20);x.lineTo(7,-11);x.lineTo(0,-3);x.lineTo(-7,-11);x.closePath()}x.stroke();x.strokeStyle='#d8402f';x.lineWidth=1.5;x.strokeRect(-34,-34,68,64);x.restore()}
   if(kind.orbs)for(let i=0;i<3;i++){const ox=rnd(20,w-20),oy=rnd(15,h*.6),r=x.createRadialGradient(ox,oy,0,ox,oy,6);r.addColorStop(0,'rgba(255,255,255,.95)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(ox-6,oy-6,12,12)}
   for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.12})`;x.fillRect(Math.random()*w,Math.random()*h,1,1)}
   x.fillStyle='#ffd86a';x.font='11px monospace';x.textAlign='left';x.fillText('Scatti: '+S.film,6,h-6);t.needsUpdate=true}
@@ -2220,9 +2307,14 @@ function takePhoto(){if(S.film<=0){say('Il rullino è finito');return}
   const ang=Math.atan2(S.gy-S.py,S.gx-S.px)-S.a,da=Math.atan2(Math.sin(ang),Math.cos(ang)),gd=dist(S.gx,S.gy,S.px,S.py);
   const inView=Math.abs(da)<.5&&gd<6.5&&los(S.px,S.py,S.gx,S.gy);
   const ghost=inView&&(S.show>0||S.hunt>0||Math.random()<TV(7,[.3,.4,.55])),orbsIn=has('O')&&roomAt(S.px,S.py)===S.home&&Math.random()<.45;
-  drawPhoto({ghost,gx:96+da/.5*80,orbs:orbsIn});
+  // altre cose che valgono punti: l'oggetto maledetto e le impronte nella cenere
+  const see=(x,y,z,m)=>{const v=new THREE.Vector3(x-cam.position.x,y-cam.position.y,z-cam.position.z),l=v.length();if(l>m)return false;return v.normalize().dot(cam.getWorldDirection(new THREE.Vector3()))>.9&&los(S.px,S.py,x+(S.px-x)/l*.12,z+(S.py-z)/l*.12)};
+  const cu=!S.cph&&S.items.find(i=>isCur(i.id)&&see(i.x,i.y+.05,i.z,3.6)),im=!S.aph&&S.ash.some(a=>a.step&&see(a.x,0,a.y,3.2));
+  drawPhoto({ghost,gx:96+da/.5*80,orbs:orbsIn,cur:cu&&cu.id});if(im)S.aph=true;if(cu){S.cph=true;nsend({k:'cph'});tone(660,880,.18,.1,'triangle')}
+  if(cu)say('Oggetto maledetto fotografato: +'+PTS.cur+' punti',3);
+  else if(im&&!ghost)say('Impronte fotografate: +'+PTS.ash+' punti',2.5);
   if(ghost){S.photos++;S.calm=Math.max(0,S.calm-6);say('Nella foto c\'è una sagoma…',3);if(!S.hunt)emfSpot(S.gx,S.gy,pick([2,3]))}
-  else if(orbsIn)S.seen.O=1,say('Nella foto ci sono strane luci',2.5);else say('Foto scattata',1.2)}
+  else if(orbsIn){S.seen.O=1;if(!cu)say('Nella foto ci sono strane luci',2.5)}else if(!cu&&!im)say('Foto scattata',1.2)}
 
 /* ---------- zaino aperto ---------- */
 let bagFrom='pause';
@@ -2233,7 +2325,7 @@ function toolCard(t,where,i){const T=TOOLS[t];const pl=(n,u,m)=>n+' '+(n===1?u:m
 function renderBag(){
   $('bhands').innerHTML=[0,1,2].map(i=>S.hand[i]!==undefined?toolCard(S.hand[i],'h',i):'<div class="bit empty"><b>Mano libera</b><small>tocca un oggetto nello zaino</small></div>').join('');
   $('binside').innerHTML=S.bag.length?S.bag.map((t,i)=>toolCard(t,'b',i)).join(''):'<p class="bempty">Lo zaino è vuoto</p>';
-  const out=S.items.map(it=>TOOLS[it.id].n);$('bout').textContent=out.length?'Lasciati in casa: '+out.join(', ')+'. Per riprenderli guardali e premi '+(TOUCH?'Prendi':'E')+'.':'';$('bmsg').textContent=''}
+  const out=S.items.filter(it=>!isCur(it.id)||it.o).map(it=>TOOLS[it.id].n);$('bout').textContent=out.length?'Lasciati in casa: '+out.join(', ')+'. Per riprenderli guardali e premi '+(TOUCH?'Prendi':'E')+'.':'';$('bmsg').textContent=''}
 $('bagov').addEventListener('click',e=>{const b=e.target.closest('.bit[data-w]');if(!b)return;const i=+b.dataset.i;
   if(b.dataset.w==='h'){S.bag.push(S.hand.splice(i,1)[0]);fixTool();sfx.click()}
   else{if(S.hand.length>=HANDMAX){sfx.knock(0,.3);renderBag();$('bmsg').textContent='Hai già 3 strumenti in mano: rimettine uno nello zaino.';return}
@@ -2447,7 +2539,10 @@ function interact(){
 }
 function useTool(){
   if(S.dead)return;
+  if(isEl(S.tool)){const t=S.tool,on=S.on[t]=!S.on[t];sfx.click();if(on)tone(620,930,.09,.05,'sine');if(t===1){S.tempP=0;S.tempOk=false}say(ELN[t].split('|')[on?0:1],1.2);return}
   if(S.hidden)return;
+  if(S.tool===4){S.on[4]=!S.on[4];sfx.click();return}
+  if(isCur(S.tool)){useCursed();return}
   if(S.tool===3){
     if(S.ashLeft<=0){say('La cenere è finita');return}
     const x=S.px+Math.cos(S.a)*.8,y=S.py+Math.sin(S.a)*.8;if(solidM(x,y)||!los(S.px,S.py,x,y))return;
@@ -2548,7 +2643,7 @@ function update(dt){
   for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);
   if(S.flash>0)S.flash-=dt;
   S.nT-=dt;if(S.nT<=0){S.nT=rnd(1,2.5);S.nOn=Math.random()<Math.min(.92,TV(0,[.6,.7,.82])*DF().ev)}
-  tools(dt,inHome);if(S.hunt>0&&S.tool===2&&!S.hidden){S.rnT=(S.rnT||0)-dt;if(S.rnT<=0){S.rnT=1;noise(S.px,S.py,5)}}
+  tools(dt,inHome);cursedTick(dt);
   audioTick(dt,room,inHome);netTick(dt);
   hudTick();
 }
@@ -2601,7 +2696,9 @@ function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
   A.sT-=dt;if(A.sT<=0){A.sT=.1;if(!out&&ghostSees(tpx,tpy)){if(A.m!=='chase'){A.m='chase';A.rT=0;A.tg=null;A.wt=0;notice()}A.seen=S.t}}
   if(T.sense&&A.m!=='chase'){A.fT-=dt;if(A.fT<=0){A.fT=11;if(!S.hidden&&!out){const x=tpx+rnd(-3,3),y=tpy+rnd(-3,3);goTo(x,y);if(S.gpath.length){A.lx=x;A.ly=y;A.m='inv';A.tg=null;notice()}}}}
   if(T.stay&&S.hidden&&S.closet&&dist(S.gx,S.gy,S.closet.fx,S.closet.fz)<1.9&&!(A.tg&&A.tg.c===S.closet)){A.m='search';A.tg={x:S.closet.fx,y:S.closet.fz,c:S.closet};A.wt=0;goTo(A.tg.x,A.tg.y)}
-  let sp=T.spd*DF().spd*(1+Math.min(.1,(S.lvl-1)/900));if(T.dark&&LON[roomAt(S.gx,S.gy)])sp*=.7;
+  let sp=T.spd*DF().spd*(1+Math.min(.1,(S.lvl-1)/900));if(S.cursed)sp*=1.1;if(T.dark&&LON[roomAt(S.gx,S.gy)])sp*=.7;
+  // uno strumento lasciato acceso la distrae una volta, poi lei lo spegne
+  if(A.m!=='chase')for(const i of S.items){if(!i.on||!i.rest)continue;const d=dist(i.x,i.z,S.gx,S.gy);if(d<.9){i.on=false;sfx.crunch(posA(i.x,i.z),1);nsend({k:'ion',u:i.u})}else if(!i.lu&&d<(i.id===2?8:5)){i.lu=true;noise(i.x,i.z,99);break}}
   if(A.m==='chase'){
     const fresh=S.t-A.seen<(T.mem||.6);if(fresh&&!S.hidden){A.lx=tpx;A.ly=tpy}
     A.rT-=dt;if(A.rT<=0){A.rT=.3;goTo(A.lx,A.ly)}
@@ -2620,12 +2717,12 @@ function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
 function ghostUpdate(dt){
   const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g',tpx=S.closet?S.closet.fx:S.px,tpy=S.closet?S.closet.fz:S.py,gdT=dist(S.gx,S.gy,tpx,tpy);
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;if(NET.game)nsend({k:'as',u:a.u});a.mesh.material=ashMatS;sfx.crunch(posA(a.x,a.y),1)}
-  if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur*DF().dur;huntStart();say('Caccia! Scappa o nasconditi',2)}return}
+  if(S.pre>0){S.pre-=dt;S.flick=.2;if(S.pre<=0){S.hunt=T.dur*DF().dur*(S.cursed?1.3:1);huntStart();say(S.cursed?'Caccia maledetta! Scappa o nasconditi':'Caccia! Scappa o nasconditi',2);for(const i of S.items)i.lu=false}return}
   if(S.hunt>0){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
     if(huntMind(dt,tpx,tpy,gdT,out)){caught();return}
     S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=T.wander?.6:Math.max(.3,Math.min(.62,.95/T.spd));if(S.ai.wt<=0)sfx.gstep(posA(S.gx,S.gy),(T.dark?.35:1))}
-    if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);S.moves++;makeOrbs()}}else if(Math.random()<DF().mv){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;makeOrbs()}S.mvT=rnd(100,140);S.cool=rnd(25,40)*DF().cool;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
+    if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);S.moves++;makeOrbs()}}else if(Math.random()<DF().mv){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;makeOrbs()}S.cursed=false;S.mvT=rnd(100,140);S.cool=rnd(25,40)*DF().cool;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
     return;
   }
   S.cool-=dt;
@@ -2637,7 +2734,7 @@ function ghostUpdate(dt){
   if(S.evT<=0){S.evT=rnd(12,22)*(1+Math.min(.3,(S.lvl-1)/300));
     const r=Math.random(),seen=!out&&gd<10&&los(S.gx,S.gy,S.px,S.py);
     emfSpot(S.gx,S.gy,has('E')&&Math.random()<.35*AB('ev')?5:pick([2,2,3,4]));
-    const near=S.items.filter(it=>it.rest&&dist(it.x,it.z,S.gx,S.gy)<2.5);
+    const near=S.items.filter(it=>it.rest&&!isCur(it.id)&&dist(it.x,it.z,S.gx,S.gy)<2.5);
     if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);if(NET.game){it.mv=true;nsend({k:'im',u:it.u,w:[it.x,it.y,it.z,it.vx,it.vy,it.vz,it.sp].map(v=>+v.toFixed(3))})}emfSpot(it.x,it.z,has('E')&&Math.random()<.5*AB('ev')?5:3);sfx.creak(posA(it.x,it.z),2)}
     else if(T.dark&&!out&&S.torch&&gd<7&&Math.random()<.3){S.torch=false;sfx.click();say('La torcia si è spenta da sola…',2.5)}
     else if(seen&&r<.25*(T.showMul||1)){S.show=1.8;S.calm=Math.max(0,S.calm-(T.showCost||9)*AB('drain'));S.flick=1;sfx.whisper(posA(S.gx,S.gy))}
@@ -2648,25 +2745,28 @@ function ghostUpdate(dt){
 }
 function tools(dt,inHome){
   // il lettore EMF misura dove si trova: in mano o appoggiato in casa
-  let ex=null,ey=null;if(S.tool===6&&!S.hidden){ex=S.px+Math.cos(S.a)*.4;ey=S.py+Math.sin(S.a)*.4}else{const it=S.items.find(i=>i.id===6);if(it){ex=it.x;ey=it.z}}
+  let ex=null,ey=null;if(S.tool===6&&!S.hidden&&S.on[6]){ex=S.px+Math.cos(S.a)*.4;ey=S.py+Math.sin(S.a)*.4}else{const it=S.items.find(i=>i.id===6&&i.on);if(it){ex=it.x;ey=it.z}}
   const lv=ex===null?0:S.hunt>0?(Math.random()<.1?1+(Math.random()*5|0):S.emfLv):emfLevel(ex,ey);S.emfLv=lv;
   EMFL.forEach((m,i)=>m.emissiveIntensity=i<lv?2.6:.04);
   if(lv>=2&&ex!==null){S.emfT-=dt;if(S.emfT<=0){S.emfT=1.2/lv;tone(900+lv*180,900+lv*180,.05,.03*lv,'square',0,posA(ex,ey))}}
   if(lv===5&&!S.hunt&&dist(ex,ey,S.px,S.py)<5)S.seen.E=1;
   if(S.hidden)return;
-  if(S.tool===1&&has('G')&&S.tempShow<=-.05)S.seen.G=1;
+  if(S.tool===1&&(tier(1)<2||S.on[1]&&(tier(1)>2||S.tempOk))&&has('G')&&S.tempShow<=-.05)S.seen.G=1;
   if(!S.seen.C)for(const a of S.ash)if(a.step&&dist(a.x,a.y,S.px,S.py)<4&&los(S.px,S.py,a.x,a.y))S.seen.C=1;
-  if(S.tool===8&&orbs&&!S.seen.O){const p=orbs.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){const dx=p[i]-S.px,dz=p[i+2]-S.py,d=Math.hypot(dx,dz);if(d<6&&(dx*Math.cos(S.a)+dz*Math.sin(S.a))/d>.88&&los(S.px,S.py,p[i],p[i+2])){S.seen.O=1;break}}}
+  if(S.tool===8&&S.on[8]&&orbs&&!S.seen.O){const p=orbs.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){const dx=p[i]-S.px,dz=p[i+2]-S.py,d=Math.hypot(dx,dz);if(d<6&&(dx*Math.cos(S.a)+dz*Math.sin(S.a))/d>.88&&los(S.px,S.py,p[i],p[i+2])){S.seen.O=1;break}}}
   const gd=dist(S.gx,S.gy,S.px,S.py);
   if(S.tool===0){
     if(has('B')&&gd<TV(0,[3.2,3.8,4.5])&&S.nOn&&!S.hunt){S.seen.B=1;S.needle+=dt*rnd(8,20);if(Math.random()<dt*8)sfx.buzz()}
     else{const want=-Math.PI/2-S.a;const d=((want-S.needle)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;S.needle+=d*Math.min(1,dt*3)+Math.sin(S.t*3)*.002}
   }
-  if(S.tool===2&&has('R')&&inHome&&!S.hunt){
+  // la radio capta i sussurri nella stanza dell'entità, in mano o lasciata accesa lì
+  const rg=S.on[2]&&S.tool===2?null:S.items.find(i=>i.id===2&&i.on&&dist(i.x,i.z,S.px,S.py)<5),rOn=S.on[2]&&S.tool===2?inHome:!!rg&&roomAt(rg.x,rg.z)===S.home;
+  if(rOn&&has('R')&&!S.hunt){
     S.radioT-=dt;if(S.radioT<=0){S.radioT=rnd(4,8);
       if(Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*AB('ev')){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;S.seen.R=1;sfx.whisper();S.calm=Math.max(0,S.calm-3)}}
   }
-  if(S.tool===4&&has('S')&&inHome&&!S.hunt){
+  if(S.tool!==4)S.on[4]=false;
+  if(S.tool===4&&S.on[4]&&has('S')&&inHome&&!S.hunt){
     S.mirT-=dt;if(S.mirT<=0){S.mirT=rnd(4,7);if(Math.random()<TV(4,[.25,.32,.4])*AB('ev')){S.face=1.4;S.seen.S=1;S.calm=Math.max(0,S.calm-4);tone(220,110,.8,.12,'triangle')}}
   }
 }
@@ -2674,10 +2774,18 @@ function tools(dt,inHome){
 /* ================= disegno del gioco ================= */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let scrT=0;
+// nel vetro dello specchio maledetto: la stanza dell'entità, vista da un angolo che ondeggia
+function mirrorView(){if(!CMAT)return;const on=S.tool===10&&S.on[10]&&!S.hidden;CMAT.color.setHex(on?0xb9d6cf:0x0a0f10);if(!on)return;S.mcT++;if(S.mcT%4!==1)return;
+  if(S.mcH!==S.home){S.mcH=S.home;const C=cellsOf(S.home).map(c=>[toM(c[0]),toM(c[1])]);// punto con la vista più aperta sulla stanza, lontano da mobili e muri
+  let mx=0,mz=0;for(const c of C){mx+=c[0]/C.length;mz+=c[1]/C.length}let bd=-1;S.mcP=[C[0][0],C[0][1],0];const o=new THREE.Vector3(),v=new THREE.Vector3(),F=C.filter(c=>!blocked(c[0],c[1],.3)),L=F.length?F:C;
+  for(let n=0;n<10;n++){const c=pick(L),a=Math.atan2(mz-c[1],mx-c[0]);let q=0,m=9;for(const k of[-.75,-.35,0,.35,.75]){wallRay.set(o.set(c[0],1.55,c[1]),v.set(Math.cos(a+k),-.06,Math.sin(a+k)));wallRay.far=6;const h=wallRay.intersectObject(house,true)[0],d=h?h.distance:6;q+=d;m=Math.min(m,d)}q+=m*4;if(q>bd){bd=q;S.mcP=[c[0],c[1],a]}}}
+  const[x,z,a]=S.mcP,w=a+Math.sin(S.t*.7)*.45;MCC.position.set(x,1.6,z);MCC.lookAt(x+Math.cos(w),1.42+Math.sin(S.t*.5)*.08,z+Math.sin(w));
+  const h=HEMI.intensity,v=hand.visible,g=ghost.visible,dv=dust.visible,au=R.shadowMap.autoUpdate;HEMI.intensity=1.15;hand.visible=dust.visible=false;ghost.visible=Math.random()<.12;if(ghost.visible)ghost.position.set(S.gx,.02,S.gy);R.shadowMap.autoUpdate=false;
+  R.setRenderTarget(MCRT);R.render(scene,MCC);R.setRenderTarget(null);HEMI.intensity=h;hand.visible=v;ghost.visible=g;dust.visible=dv;R.shadowMap.autoUpdate=au}
 function drawScreens(){
   scrT++;if(scrT%6)return;
-  if(S.tool===1){thermoLook();const k=tier(1);if(k<2)drawHg(S.tempShow);else{const{x,c,t}=thermo,slow=k===2;x.fillStyle=slow?'#c9b67a':'#9fbfa1';x.fillRect(0,0,c.width,c.height);x.fillStyle='#14201a';x.font='bold '+(slow?34:40)+'px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(slow&&!S.tempOk?'--.-°':S.tempShow.toFixed(1)+'°',64,slow?25:34);if(slow){x.fillRect(10,48,108,9);x.fillStyle='#c9b67a';x.fillRect(12,50,104*(1-S.tempP),5);x.fillStyle='#14201a'}t.needsUpdate=true}}
-  if(S.tool===2){const{x,c,t}=radioS;x.fillStyle='#d9c99a';x.fillRect(0,0,c.width,c.height);x.fillStyle='#3a2e1e';for(let i=4;i<128;i+=8)x.fillRect(i,28,1,8);x.fillStyle='#b02a22';x.fillRect(20+(Math.sin(S.t*2.3)+1)*44,4,3,32);t.needsUpdate=true}
+  if(S.tool===1){thermoLook();const k=tier(1);if(k<2)drawHg(S.tempShow);else if(!S.on[1]){const{x,c,t}=thermo;x.fillStyle='#2b332c';x.fillRect(0,0,c.width,c.height);t.needsUpdate=true}else{const{x,c,t}=thermo,slow=k===2;x.fillStyle=slow?'#c9b67a':'#9fbfa1';x.fillRect(0,0,c.width,c.height);x.fillStyle='#14201a';x.font='bold '+(slow?34:40)+'px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(slow&&!S.tempOk?'--.-°':S.tempShow.toFixed(1)+'°',64,slow?25:34);if(slow){x.fillRect(10,48,108,9);x.fillStyle='#c9b67a';x.fillRect(12,50,104*(1-S.tempP),5);x.fillStyle='#14201a'}t.needsUpdate=true}}
+  if(S.tool===2){const{x,c,t}=radioS;x.fillStyle=S.on[2]?'#d9c99a':'#3a3426';x.fillRect(0,0,c.width,c.height);x.fillStyle='#3a2e1e';for(let i=4;i<128;i+=8)x.fillRect(i,28,1,8);x.fillStyle='#b02a22';x.fillRect(20+(S.on[2]?Math.sin(S.t*2.3)+1:.6)*44,4,3,32);t.needsUpdate=true}
   if(S.tool===4){const{x,c,t}=mirS;const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#3a4a4c');g.addColorStop(1,'#0b1010');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
     x.fillStyle='rgba(200,220,220,.08)';x.fillRect(20,0,14,c.height);
     if(S.face>0){x.globalAlpha=Math.min(1,S.face*2);x.fillStyle='#dfe9e6';x.beginPath();x.ellipse(66,76,28,38,0,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.ellipse(55,66,7,10,0,0,7);x.ellipse(78,66,7,10,0,0,7);x.ellipse(66,96,5,10,0,0,7);x.fill();x.globalAlpha=1}
@@ -2703,11 +2811,17 @@ function render(){
     const p=robeG.attributes.position.array;for(let i=0;i<p.length;i+=3){const y=robeBase[i+1];if(y<.5){const w=(1-y/.5)*.05;const ang=Math.atan2(robeBase[i+2],robeBase[i]);p[i]=robeBase[i]+Math.cos(ang)*Math.sin(S.t*4+ang*3)*w;p[i+2]=robeBase[i+2]+Math.sin(ang)*Math.sin(S.t*4+ang*3)*w}}robeG.attributes.position.needsUpdate=true}
   T3.forEach((o,i)=>o.visible=i===S.tool&&!S.hidden);if(fpArm3D)for(const h of fpArm3D.userData.m)h.visible=h.userData.i===S.tool;else if(fpArm)fpArm.visible=S.tool>=0;
   flashL.intensity=S.flash>0?9*S.flash/.18:0;if(T3[7])T3[7].userData.flash.material.emissiveIntensity=S.flash>0?4:0;
-  if(S.tool===8&&!S.hidden&&(scrT&1)){cam.updateMatrixWorld();VCC.position.setFromMatrixPosition(cam.matrixWorld);VCC.quaternion.setFromRotationMatrix(cam.matrixWorld);
+  if(VCM)VCM.uniforms.on.value=S.on[8]?1:0;
+  if(S.tool===8&&S.on[8]&&!S.hidden&&(scrT&1)){cam.updateMatrixWorld();VCC.position.setFromMatrixPosition(cam.matrixWorld);VCC.quaternion.setFromRotationMatrix(cam.matrixWorld);
     hand.visible=false;dust.visible=false;const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const sp=spot.intensity;spot.intensity=sp+1.2;
     R.setRenderTarget(VCRT);R.render(scene,VCC);R.setRenderTarget(null);R.shadowMap.autoUpdate=au;spot.intensity=sp;dust.visible=true;VCM.uniforms.tm.value=S.t}
   hand.visible=!S.hidden&&(!S.dead||!!S.dying&&!S.wr&&S.dying.t<DY.sh+.25);
-  hand.position.set(.24+Math.cos(S.bob*.5)*.012,-.22-Math.abs(Math.sin(S.bob*.5))*.012,-.45);
+  // specchi alzati davanti al viso, bambola che si agita, anello che pulsa
+  const up=(S.tool===4||S.tool===10)&&S.on[S.tool]?1:0;S.up+=(up-S.up)*.18;hand.position.set(.24-.15*S.up+Math.cos(S.bob*.5)*.012,-.22+.12*S.up-Math.abs(Math.sin(S.bob*.5))*.012,-.45+.1*S.up);
+  if(S.tool===11){const k=S.dolT>0?1:0,p=Math.max(0,S.pullT)/.55,L=T3[11].getObjectByName('braccioS'),D=T3[11].getObjectByName('braccioD'),e=Math.sin(p*Math.PI);L.scale.x=1+(S.pullS<0?e*.55:0);D.scale.x=1+(S.pullS>0?e*.55:0);L.rotation.z=k*Math.sin(S.t*41)*.9;D.rotation.z=k*Math.sin(S.t*37+1)*.9;if(k){hand.position.x+=Math.sin(S.t*61)*.012;hand.position.y+=Math.sin(S.t*53)*.01}}
+  {const w=S.on[12],r=T3[12]&&T3[12].getObjectByName('anello');if(r)r.position.y=S.on[12]||S.tool===12&&S.cq<=0?-.012:.03;if(RGEM)RGEM.emissiveIntensity=w?.5+S.rgT/6.5*1.2+(S.rgK||0)*3:S.cq>0||S.tool!==12?.12:.02;
+    if(!(S.flash>0)){flashL.color.setHex(w?0xff2418:0xf4f6ff);flashL.intensity=w?.25+S.rgT/6.5*.5+(S.rgK||0)*.9:0}}
+  mirrorView();
   if(T3[0].visible)T3[0].userData.needle.rotation.y=-S.needle;
   drawScreens();
   $('slats').className='fx'+(S.hidden?' on':'');if(S.closet)S.closet.leaves.forEach(l=>l.g.visible=!S.hidden);
@@ -2734,14 +2848,15 @@ function hudTick(){
   const aimIt=!S.hidden&&itemAtAim();S.aimSw=!S.hidden&&!aimIt?switchAtAim():null;S.aimDoor=!S.hidden&&!aimIt&&!S.aimSw?doorAtAim():null;
   if(TOUCH){const C=S.closet||(front()==='A'?closetAtAim():null);const L=S.closet?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):aimIt?'Prendi':S.aimSw?(LON[S.aimSw.room]?'Spegni':'Accendi'):S.aimDoor?(S.aimDoor.t>.5?'Chiudi':'Apri'):C?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):front()==='D'?'Esci':'Prendi<br>Porta';if($('tActL').innerHTML!==L)$('tActL').innerHTML=L}
   if(S.closet)p=S.closet.t>.5?kE+' — chiudi le ante e nasconditi · '+(TOUCH?'muovi il joystick':'cammina')+' per uscire':kE+' — apri le ante dell\'armadio';
-  else if(aimIt)p=(TOUCH?'Prendi':'E')+' — riprendi '+TOOLS[aimIt.id].n;
+  else if(aimIt)p=(TOUCH?'Prendi':'E')+' — '+(isCur(aimIt.id)&&!aimIt.o?'prendi ':'riprendi ')+TOOLS[aimIt.id].n;
   else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E o clic')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?'':' (oppure clic)');
   else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
+  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(isEl(t)&&!S.on[t])p=u+' — accendi: '+TOOLS[t].n.toLowerCase();else if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
   $('prompt').textContent=S.dead?'':p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
-  const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
+  const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}${isEl(t)?`<i class="led ${S.on[t]?'on':''}"></i>`:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
   if($('bar').innerHTML!==html)$('bar').innerHTML=html;
 }
 
@@ -2776,14 +2891,21 @@ function finish(dead){
   else{$('endt').textContent=right?'Caso risolto':gT?'Ipotesi sbagliata':'Indagine incompleta';
     $('endd').textContent=right?`Era davvero ${S.type.name}: si nascondeva qui, ${where}. ${MAPS[CUR].name} può tornare a dormire.`:!gT?`Hai lasciato la casa senza un'ipotesi: c'era ${S.type.name} (${where}).`:`Hai indicato ${gT.name}, ma in casa c'era ${S.type.name} (${where}).`}
   if(S.moves)$('endd').textContent+=S.moves===1?' Durante la partita ha cambiato stanza una volta.':` Durante la partita ha cambiato stanza ${S.moves} volte.`;
-  const score=dead?(tw?60:0):(right?100:gT?20:0)+evOk*10+Math.round(S.calm/4)+Math.min(2,S.photos)*15;
+  let evNo=0;for(const e in S.marks)if((S.marks[e]===1&&!has(e))||(S.marks[e]===2&&has(e)))evNo++;
+  const perf=right&&!dead&&[...S.type.ev].every(e=>S.marks[e]===1)&&!evNo,rows=[];const add=(t,v)=>{if(v)rows.push([t,v])};
+  if(dead){if(tw)add('Caso risolto dalla squadra',PTS.team)}else{add(right?'Entità riconosciuta':'Ipotesi consegnata',right?PTS.right:gT?PTS.guess:0);add('Calma conservata',Math.round(S.calm/4))}
+  add('Prove segnate o sbarrate bene ('+evOk+')',evOk*PTS.ev);add('Prove sbagliate ('+evNo+')',-Math.min(evNo*PTS.bad,evOk*PTS.ev));if(perf)add('Indagine perfetta',PTS.perf);
+  add('Foto dell\'entità ('+Math.min(3,S.photos)+')',Math.min(3,S.photos)*PTS.gh);if(S.cph)add('Foto dell\'oggetto maledetto',PTS.cur);if(S.aph)add('Foto delle impronte',PTS.ash);
+  const score=Math.max(0,rows.reduce((a,r)=>a+r[1],0));S.rows=rows;
   if(!S.done){S.done=true;showRewards(dead,right,score,evOk);const lost=consumeUsed();if(lost.length)$('endrw').insertAdjacentHTML('beforeend',`<p class="lost">Usati in questa partita: ${lost.join(', ')}. Se ti servono ancora, ricomprali nel negozio.</p>`)}
-  $('ends').innerHTML=[[score,'punti'],[mins<1?Math.max(1,Math.round(mins*60))+' s':Math.floor(mins)+' min '+String(Math.round(mins%1*60)).padStart(2,'0')+' s','durata'],[evOk+'/'+Object.keys(EV).length,'prove segnate bene'],[S.photos,'foto dell\'entità'],[Math.round(S.calm)+'%','calma finale']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('ends').innerHTML=[[score,'punti'],[mins<1?Math.max(1,Math.round(mins*60))+' s':Math.floor(mins)+' min '+String(Math.round(mins%1*60)).padStart(2,'0')+' s','durata'],[evOk+'/'+Object.keys(EV).length,'prove segnate o sbarrate bene'],[S.photos,'foto dell\'entità'],[Math.round(S.calm)+'%','calma finale']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   if(net){if(dead)$('endd').textContent+=NET.allDead?' Il fantasma vi ha presi tutti.':tw?' Ma la squadra ha risolto il caso: una parte del premio è anche tua.':'';netEndGame()}
   $('again').textContent=NET.on?'Torna alla stanza':'Nuova indagine';$('endmenu').textContent=NET.on?'Esci dalla stanza':'Torna al menu';
   $('hud').hidden=true;$('end').hidden=false;$('huntfx').style.opacity=0;
 }
 const MAPMUL={venerio:1.3};
+// punti: riconoscere l'entità vale più di tutto; segnare a caso costa
+const PTS={right:100,guess:15,team:60,ev:10,bad:6,perf:25,gh:15,cur:35,ash:10};
 function consumeUsed(){if(!S||S.consumed)return[];S.consumed=true;const lost=[];
   for(const i of CONS)if(S.used[i]&&stock(i)>0){PROG.stock[i]--;lost.push(TOOLS[i].n.toLowerCase())}
   if(lost.length){saveProg();ownedKit();save()}return lost}
@@ -2799,8 +2921,9 @@ function showRewards(dead,right,score,evOk){
     COATLV.forEach((l,i)=>{if(l===L&&i>0)ups.push('Nuovo colore della giacca: '+COATS[i].n)});
     TITLES.forEach(([l,t])=>{if(l===L&&l>1)ups.push('Nuovo titolo: '+t)})}
   const pct=after.next?Math.round(after.into/after.next*100):100;
-  $('endrw').innerHTML=`<div class="rw"><div><b>+${xp}</b><span>esperienza · mappa ×${nf(mm)}, ${DF().n.toLowerCase()} ×${nf(dm)}</span></div><div><b>+${money}</b><span>monete · ora ${PROG.money}</span></div>
+  $('endrw').innerHTML=`<div class="rw"><div><b>+${xp}</b><span>esperienza · ${DF().n.toLowerCase()} ×${nf(dm)}</span></div><div><b>+${money}</b><span>monete · ora ${PROG.money}</span></div>
     <div class="lvbox"><b>Livello ${after.L}</b> <span>${titleOf(after.L)}</span><div class="xpb"><i style="width:${pct}%"></i></div><small>${after.next?after.into+' / '+after.next+' esperienza':'Livello massimo!'}</small></div></div>
+    ${S.rows&&S.rows.length?'<ul class="pts">'+S.rows.map(([t,v])=>'<li><span>'+esc(t)+'</span><b>'+(v>0?'+':'−')+Math.abs(v)+'</b></li>').join('')+'</ul>':''}
     ${after.L>before.L?'<p class="lvup">Sei '+(curPG().m?'salito':'salita')+' al livello '+after.L+'!</p>':''}${ups.length?'<ul class="unl">'+ups.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>':''}`;
   if(after.L>before.L)tone(523,523,.18,.15,'triangle',.3),tone(659,659,.18,.15,'triangle',.5),tone(784,784,.35,.15,'triangle',.7);
 }
@@ -2886,7 +3009,7 @@ function renderMenuUI(){
   ownedKit();const used=SET.kit.length,KM=kitMax(),nx=BAGLV.find(([l])=>l>LV());
   $('slots').innerHTML=`Posti nello zaino: <b>${used}/${KM}</b>${nx?' · '+nx[1]+' posti dal livello '+nx[0]:''} · in partita ne tieni 3 in mano · la torcia è sempre con te`;
   $('kitlist').innerHTML=`<div class="it fixed"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${TORCH_IC}</svg><div><b>Torcia del nonno</b><span>Sempre in mano. Tasto F per accenderla e spegnerla.</span></div></div>`+
-    TOOLS.map((t,i)=>{const on=SET.kit.includes(i),tr=tier(i);if(!tr)return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n}</b><span>${LV()>=SHOP[i].lv?'Si compra nel negozio':'Nel negozio dal livello '+SHOP[i].lv}</span></div></div>`;
+    TOOLS.slice(0,NT).map((t,i)=>{const on=SET.kit.includes(i),tr=tier(i);if(!tr)return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n}</b><span>${LV()>=SHOP[i].lv?'Si compra nel negozio':'Nel negozio dal livello '+SHOP[i].lv}</span></div></div>`;
       if(isCons(i)&&!stock(i))return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>Finito: ricompralo nel negozio</span></div></div>`;
       return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}${isCons(i)?' · ne hai '+stock(i):''}</span></div></button>`}).join('');
   $('kitwarn').textContent=used>=KM?'Lo zaino è pieno.':'';
@@ -2905,7 +3028,7 @@ const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 function renderProg(){const I=lvInfo(),pct=I.next?Math.round(I.into/I.next*100):100;
   $('plv').innerHTML=`<div class="lvb">${I.L}</div><div class="lvt"><b>Livello ${I.L} · ${titleOf(I.L)}</b><div class="xpb"><i style="width:${pct}%"></i></div><small>${I.next?I.into+' / '+I.next+' esperienza':'Livello massimo'}</small></div><div class="money">${COIN}<b>${PROG.money}</b></div>`;
   $('shophead').innerHTML=`Hai <b>${PROG.money}</b> monete. Le guadagni risolvendo i casi: più punti fai, più monete ricevi. Ogni strumento ha 3 livelli. Cenere, tisana e crocifisso si consumano: se li usi in una partita vanno ricomprati.`;
-  $('shoplist').innerHTML=TOOLS.map((t,i)=>{const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
+  $('shoplist').innerHTML=TOOLS.slice(0,NT).map((t,i)=>{const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
     if(!tr){need=sh.lv;price=sh.p;label='Compra'}else if(tr<3){[need,price]=sh.up[tr-1];label='Migliora'}
     if(tr>=3)act='<span class="maxd">Livello massimo</span>';
     else if(LV()<need)act=`<span class="need">Dal livello ${need}</span>`;
@@ -2997,6 +3120,10 @@ const NMSG={
   fx(p,d){if(!NET.game||!isHostMsg(p)||!Array.isArray(d.l))return;for(const[n,...a]of d.l.slice(0,12))if(NFX.has(n))sfx[n](...a.map(v=>v&&typeof v==='object'?posA(nn(v.x),nn(v.y)):v))},
   say(p,d){if(NET.game&&isHostMsg(p))say(String(d.m).slice(0,140),nn(d.d,1,6))},
   cd(p,d){if(NET.game&&isHostMsg(p))S.calm=Math.max(0,S.calm-nn(d.v,0,40))},
+  cur(p){if(NET.game&&NET.host&&!p.dead)startCurse()},
+  prov(p){if(NET.game&&NET.host&&!p.dead)provoke()},
+  ion(p,d){if(!NET.game||!isHostMsg(p))return;const o=S.items.find(o=>o.u===d.u);if(o)o.on=false},
+  cph(p){if(NET.game&&!S.cph){S.cph=true;say(p.n+' ha fotografato l\'oggetto maledetto',2.5)}},
   toff(p){if(NET.game&&isHostMsg(p))S.torch=false},
   nz(p,d){if(NET.game&&NET.host)noise(nn(d.x),nn(d.y),nn(d.r,0,9))},
   door(p,d){const D=DOORS[d.i];if(!D||!NET.game||D.locked)return;D.goal=NET.dg[d.i]=d.g?1:0;D.slam=d.s?1:0;sfx.creak(posA(D.hx,D.hz),.6)},
@@ -3005,7 +3132,7 @@ const NMSG={
   emf(p,d){if(NET.game)S.emf.push({x:nn(d.x),y:nn(d.y),l:nn(d.l,1,5)|0,t:20*DF().emf})},
   ash(p,d){if(NET.game&&S.ash.length<60)putAsh(nn(d.x),nn(d.y),String(d.u))},
   as(p,d){if(!NET.game||!isHostMsg(p))return;const a=S.ash.find(a=>a.u===d.u);if(a&&!a.step){a.step=1;a.mesh.material=ashMatS}},
-  it(p,d){if(!NET.game||!TOOLS[d.i]||S.items.length>60||S.items.some(o=>o.u===d.u))return;const w=(d.w||[]).map(v=>nn(v,-30,30)),m=worldItem(d.i,nn(d.q,0,20)),o={id:d.i,u:String(d.u),q:nn(d.q,0,20),r:nn(d.r,0,6),o:d.o,mesh:m,x:w[0],y:w[1],z:w[2],vx:w[3],vy:w[4],vz:w[5],sp:w[6],rest:!!d.z,sup:w[7]||0};
+  it(p,d){if(!NET.game||!TOOLS[d.i]||S.items.length>60||S.items.some(o=>o.u===d.u))return;const w=(d.w||[]).map(v=>nn(v,-30,30)),m=worldItem(d.i,nn(d.q,0,20)),o={id:d.i,u:String(d.u),q:nn(d.q,0,20),r:nn(d.r,0,6),o:d.o,on:!!d.n,mesh:m,x:w[0],y:w[1],z:w[2],vx:w[3],vy:w[4],vz:w[5],sp:w[6],rest:!!d.z,sup:w[7]||0};
     m.rotation.y=nn(d.y,-1e4,1e4);m.position.set(o.x,o.y+m.userData.off,o.z);S.items.push(o)},
   im(p,d){if(!NET.game)return;const o=S.items.find(o=>o.u===d.u);if(!o)return;[o.x,o.y,o.z,o.vx,o.vy,o.vz,o.sp]=(d.w||[]).map(v=>nn(v,-30,30));o.sup=0;o.rest=false},
   ir(p,d){if(!NET.game)return;const o=S.items.find(o=>o.u===d.u);if(!o)return;o.x=nn(d.x);o.y=o.sup=nn(d.y,0,3);o.z=nn(d.z);o.rest=true;o.mv=false;o.mesh.children[0].rotation.z=0;o.mesh.position.set(o.x,o.y+o.mesh.userData.off,o.z)},
@@ -3022,15 +3149,15 @@ const NFX=new Set(['knock','creak','shut','lock','whisper','breath','crunch','cl
 function netLight(k,v){LON[k]=NET.lg[k]=v;LF[k]=v?1:0;applyRoom(k)}
 let NUID=0;const uid=()=>NET.id+'-'+(++NUID);
 /* ---- strumenti: la quantità segue l'oggetto quando passa di mano ---- */
-const QV={3:'ashLeft',5:'tea',7:'film',9:'cruCh'};
+const QV={3:'ashLeft',5:'tea',7:'film',9:'cruCh',10:'cq',11:'cq',12:'cq'};
 function takeQ(i){const k=QV[i];if(!k)return 0;const q=S[k];S[k]=0;return q}
 function putQ(i,q){const k=QV[i];if(k)S[k]+=q}
 function markUsed(i,o=S.own[i]){if(NET.on&&o&&o!==NET.id)nsend({k:'use',i},o);else S.used[i]=true}
-function netItem(it){if(!NET.game)return;it.mv=true;nsend({k:'it',i:it.id,u:it.u,q:it.q,r:it.r,o:it.o,z:it.rest?1:0,y:it.mesh.rotation.y,w:[it.x,it.y,it.z,it.vx,it.vy,it.vz,it.sp,it.sup].map(v=>+v.toFixed(3))})}
+function netItem(it){if(!NET.game)return;it.mv=true;nsend({k:'it',i:it.id,u:it.u,q:it.q,r:it.r,o:it.o,n:it.on?1:0,z:it.rest?1:0,y:it.mesh.rotation.y,w:[it.x,it.y,it.z,it.vx,it.vy,it.vz,it.sp,it.sup].map(v=>+v.toFixed(3))})}
 function putAsh(x,y,u){const m=new THREE.Mesh(ashGeo,ashMat);m.position.set(x,.012+S.ash.length*.001,y);m.rotation.y=Math.random()*6;m.receiveShadow=true;scene.add(m);S.ash.push({x,y,step:0,mesh:m,u})}
 function burnCru(it){const burnt=mat(null,{color:0x141110,roughness:1});it.mesh.traverse(m=>{if(m.isMesh)m.material=burnt})}
 function layItem(i,q,r,o,x,z){const m=worldItem(i,q),a=Math.random()*6.28;let X=x+Math.cos(a)*.35,Z=z+Math.sin(a)*.35;if(blocked(X,Z,.08)){X=x;Z=z}const it={id:i,u:uid(),q,r,o,mesh:m,x:X,y:0,z:Z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:0};m.rotation.y=a;m.position.set(X,m.userData.off,Z);S.items.push(it);netItem(it)}
-function dropInv(p){for(const i of p.inv)layItem(i,{3:2,5:1,7:2,9:1}[i]||0,3,p.id,p.px,p.py)}
+function dropInv(p){for(const i of p.inv)layItem(i,{3:2,5:1,7:2,9:1,10:1,11:1,12:1}[i]||0,3,p.id,p.px,p.py)}
 /* ---- inizio e fine ---- */
 function myLeft(){return TOOLS.map((t,i)=>i).filter(i=>owned(i)&&!SET.kit.includes(i)).map(i=>[i,i===3?TV(3,[3,5,8]):i===5?TV(5,[1,2,3]):i===7?TV(7,[4,6,9]):i===9?CRU_N():0,i===9?CRU_R():0])}
 function netMe(){if(!NET.on||NET.game)return;const d={k:'me',own:TOOLS.map((t,i)=>i).filter(owned),left:myLeft(),lv:LV()};if(NET.host)d.df=SET.diff;const s=JSON.stringify(d)+NET.pl.size;if(s===NET.me)return;NET.me=s;nsend(d)}
@@ -3038,7 +3165,7 @@ function netStart(){
   const own=new Set(TOOLS.map((t,i)=>i).filter(owned)),tab=[],put=(l,o)=>{for(const[i,q,r]of l)if(!tab.some(t=>t[0]===i))tab.push([i,nn(q,0,20),nn(r,0,6),o,'t'+tab.length])};put(myLeft(),NET.id);
   for(const p of NET.pl.values()){p.own.forEach(i=>own.add(i));put(p.left,p.id)}
   const pool=TYPES.filter(T=>[...T.ev].every(e=>own.has(TOOLS.findIndex(t=>t.ev===e)))),home=pick(MAPS[CUR].ghostRooms),sp=pick(cellsOf(home)),lv=[LV(),...[...NET.pl.values()].map(p=>p.lv)];
-  const c={type:pick(pool.length?pool:TYPES).id,home,sp,diff:SET.diff,lvl:Math.round(lv.reduce((a,b)=>a+b,0)/lv.length),tab,pos:Object.fromEntries([NET.id,...NET.pl.keys()].map((id,i)=>[id,i]))};
+  const c={cur:findCursed(),type:pick(pool.length?pool:TYPES).id,home,sp,diff:SET.diff,lvl:Math.round(lv.reduce((a,b)=>a+b,0)/lv.length),tab,pos:Object.fromEntries([NET.id,...NET.pl.keys()].map((id,i)=>[id,i]))};
   nraw({t:'lock',v:true});nsend({k:'start',c});startGame(c)}
 function netBegin(){NET.game=true;NET.vic=null;NET.vT=0;NET.pT=NET.gT=NET.dT=0;NET.se={};NET.dg={};NET.cg={};NET.lg={...LON};NET.gx=S.gx;NET.gy=S.gy;NET.my=null;NET.endT=0;NET.allDead=false;NET.out=[];NET.tick=false;
   for(const p of NET.pl.values()){p.dead=false;p.w=null;p.live=false;p.hidden=false;p.closet=null;p.calm=100;p.torch=false;p.px=p.tx=S.px;p.py=p.ty=S.py;p.v=0;avOn(p)}netLights(true)}
@@ -3220,7 +3347,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={NET,caught,netDead,CLOSf:()=>CLOS,toggleCloset,toggleDoor,useTool,renderMenuUI,openJournal,closeJournal,interact,itemAtAim,pickUp,solvable,newGame,EV,cam,GRIPS,T3,get CH3D(){return CH3D},hand,rebake(i){const r=CH3D[curPG().k];const f=bakeFPArm(r.M,n=>{let b=null;r.M.traverse(o=>{if(o.isBone&&o.name.replace(/^mixamorig:?/,'')===n)b=o});return b},curPG().k,i);if(!f)return'no';if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp=f;f.userData.m=f.userData.m.filter(Boolean);attachFP3D();return'ok'},get MD(){return M},AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={NET,findCursed,placeCursed,wallSpot,topSpot,startCurse,caught,netDead,CLOSf:()=>CLOS,toggleCloset,toggleDoor,useTool,renderMenuUI,openJournal,closeJournal,interact,itemAtAim,pickUp,solvable,newGame,EV,cam,GRIPS,T3,get CH3D(){return CH3D},hand,rebake(i){const r=CH3D[curPG().k];const f=bakeFPArm(r.M,n=>{let b=null;r.M.traverse(o=>{if(o.isBone&&o.name.replace(/^mixamorig:?/,'')===n)b=o});return b},curPG().k,i);if(!f)return'no';if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp=f;f.userData.m=f.userData.m.filter(Boolean);attachFP3D();return'ok'},get MD(){return M},AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }
