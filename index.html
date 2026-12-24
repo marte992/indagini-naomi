@@ -154,6 +154,7 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 #calm{position:absolute;left:16px;top:14px;width:min(240px,40vw)}
 .bar{height:8px;background:rgba(30,36,35,.8);border-radius:4px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--acc);width:100%;transition:width .3s}
+#mic{position:absolute;left:14px;top:78px;display:flex;align-items:flex-end;gap:3px;color:#8d9a97}#mic[hidden]{display:none}#mic i{width:4px;height:5px;border-radius:2px;background:#3a4644}#mic i:nth-of-type(2){height:9px}#mic i:nth-of-type(3){height:14px}#mic.l1 i:nth-of-type(1),#mic.l2 i:nth-of-type(-n+2){background:var(--acc)}#mic.l3 i{background:#d9534a}[data-micnote]:empty{display:none}.mon{border-color:var(--acc)}.ent em{font-style:normal;color:var(--acc)}
 #stam{position:absolute;left:16px;top:62px;width:min(120px,25vw);opacity:.7}
 #stam .bar{height:4px}#stam i{background:#c9c4b4}
 #room{position:absolute;right:16px;top:14px;text-align:right;color:var(--dim)}
@@ -256,7 +257,7 @@ body.touch #bar svg{width:18px;height:18px;flex:none}
 body.touch #cross{width:6px;height:6px;margin:-3px}
 body.touch #prompt{top:auto;bottom:calc(36px + env(safe-area-inset-bottom));white-space:normal;width:max-content;max-width:min(300px,42vw);text-align:center;font-size:13px;padding:5px 11px}
 body.touch #calm{left:calc(14px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:min(104px,24vw);font-size:11px}body.touch #calm .bar{height:5px;margin-top:3px}
-body.touch #stam{left:calc(14px + env(safe-area-inset-left));top:calc(34px + env(safe-area-inset-top));width:min(70px,16vw)}body.touch #stam .bar{height:3px}
+body.touch #mic{left:calc(12px + env(safe-area-inset-left));top:calc(44px + env(safe-area-inset-top))}body.touch #stam{left:calc(14px + env(safe-area-inset-left));top:calc(34px + env(safe-area-inset-top));width:min(70px,16vw)}body.touch #stam .bar{height:3px}
 body.touch #room{right:auto;top:auto;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:11px;opacity:.75}body.touch #room b{display:inline;font-size:12px;font-weight:600}body.touch #room span:not(:empty)::before{content:' · '}
 body.touch #msg{top:calc(64px + env(safe-area-inset-top));font-size:15px;width:min(42vw,360px)}
 body.touch #whisper{top:30%}
@@ -352,6 +353,7 @@ body.touch #whisper{top:30%}
     <div id="cross"></div>
     <div id="calm">Calma <span id="calmv">100%</span><div class="bar"><i id="calmb"></i></div></div>
     <div id="stam"><div class="bar"><i id="stamb"></i></div></div>
+    <div id="mic" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Microfono acceso"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><i></i><i></i><i></i></div>
     <div id="room"><b id="roomn"></b><span id="roomt"></span></div>
     <div id="msg"></div>
     <div id="whisper"></div>
@@ -400,6 +402,9 @@ body.touch #whisper{top:30%}
           <ul class="bio" id="diffbio"></ul>
           <h2>Dove si indaga</h2>
           <div class="maps" id="maplist"></div>
+          <h2>Parla con l'entità</h2>
+          <p class="tip">Accendi il microfono: chi abita la casa sentirà la tua voce.</p>
+          <div class="row"><button data-mic>Accendi il microfono</button></div><p class="tip" data-micnote role="status"></p>
         </section>
         <section class="panel" id="p-alb">
           <h2>Album dei fantasmi</h2>
@@ -437,13 +442,22 @@ body.touch #whisper{top:30%}
             <label for="o-vm">Volume generale <input id="o-vm" type="range" min="0" max="100"></label>
             <label for="o-vs">Effetti <input id="o-vs" type="range" min="0" max="100"></label>
             <label for="o-va">Atmosfera <input id="o-va" type="range" min="0" max="100"></label>
+            <label for="o-vu">Musica del menu <input id="o-vu" type="range" min="0" max="100"></label>
+          </div>
+          <div class="set">
+            <h3>Microfono</h3>
+            <p class="tip">Con il microfono acceso l'entità ti sente: può risponderti, agitarsi o trovarti durante una caccia. Ognuna reagisce a modo suo. La tua voce non viene mai registrata e arriva solo ai compagni di stanza.</p>
+            <div class="row"><button data-mic>Accendi il microfono</button></div><p class="tip" data-micnote role="status"></p>
+            <div class="bar" aria-hidden="true"><i id="micm" style="width:0"></i></div>
+            <label for="o-ms">Sensibilità <input id="o-ms" type="range" min="1" max="10"></label>
+            <label for="o-vv">Volume dei compagni <input id="o-vv" type="range" min="0" max="100"></label>
           </div>
           <div class="set">
             <h3>Controlli</h3>
             <label for="o-se">Sensibilità del mouse <input id="o-se" type="range" min="1" max="10"></label>
             <div class="keys">
               <div><b>W A S D</b> muoviti</div><div><b>Shift</b> corri</div><div><b>Clic</b> usa, accendi o spegni</div>
-              <div><b>F</b> torcia</div><div><b>C</b> accucciati</div><div><b>G</b> appoggia l'oggetto</div><div><b>E</b> riprendi un oggetto</div><div><b>B</b> apri lo zaino</div><div><b>1–3</b> strumenti in mano</div><div><b>E</b> armadio / porta</div><div><b>J</b> diario</div><div><b>P</b> pausa</div>
+              <div><b>F</b> torcia</div><div><b>C</b> accucciati</div><div><b>Q</b> lascia l'oggetto</div><div><b>E</b> riprendi un oggetto</div><div><b>B</b> apri lo zaino</div><div><b>1–3</b> strumenti in mano</div><div><b>E</b> porte, luci, armadi</div><div><b>J</b> diario</div><div><b>V</b> microfono</div><div><b>P</b> pausa</div>
             </div>
           </div>
           <div class="set">
@@ -485,7 +499,7 @@ body.touch #whisper{top:30%}
     <div class="card">
       <h2>Pausa</h2>
       <p class="lead" id="pausel">La casa aspetta. Anche l'entità.</p>
-      <div class="row"><button class="main" id="resume">Riprendi</button><button id="pbag">Zaino</button><button class="fsb" data-fs><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button><button id="tomenu">Torna al menu</button></div>
+      <div class="row"><button class="main" id="resume">Riprendi</button><button id="pbag">Zaino</button><button data-mic>Accendi il microfono</button><button class="fsb" data-fs><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button><button id="tomenu">Torna al menu</button></div>
     </div>
   </div>
 
@@ -534,7 +548,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-const TIPS=['Prima di ogni caccia la casa ti avvisa: luci che tremano, colpi a ritmo, gelo o porte che sbattono. Hai pochi secondi per nasconderti o uscire.','Radio, lettore EMF, videocamera e termometro elettronico vanno accesi. Durante una caccia spegnili: l\'entità li sente anche se sei nascosto.','In ogni casa c\'è un solo oggetto maledetto. Aiuta molto, ma prima o poi scatena una caccia che il crocifisso non ferma.','Una radio lasciata accesa sul pavimento può distrarre l\'entità mentre ti nascondi.','Una foto all\'oggetto maledetto vale 35 punti, anche dopo che si è rotto.','Nel diario segna solo le prove di cui sei convinto: quelle sbagliate tolgono punti.','Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
+const TIPS=['Con il microfono acceso puoi fare domande all\'entità: poi stai zitto e ascolta. Alcune rispondono, altre si arrabbiano.','Durante una caccia non parlare: anche dentro l\'armadio la voce ti tradisce. Un sussurro si sente solo da vicino.','Più la calma è bassa, più le cacce arrivano spesso. Tisana e giardino ti danno respiro.','Prima di ogni caccia la casa ti avvisa: luci che tremano, colpi a ritmo, gelo o porte che sbattono. Hai pochi secondi per nasconderti o uscire.','Radio, lettore EMF, videocamera e termometro elettronico vanno accesi. Durante una caccia spegnili: l\'entità li sente anche se sei nascosto.','In ogni casa c\'è un solo oggetto maledetto. Aiuta molto, ma prima o poi scatena una caccia che il crocifisso non ferma.','Una radio lasciata accesa sul pavimento può distrarre l\'entità mentre ti nascondi.','Una foto all\'oggetto maledetto vale 35 punti, anche dopo che si è rotto.','Nel diario segna solo le prove di cui sei convinto: quelle sbagliate tolgono punti.','Durante una caccia correre e aprire porte fa rumore: l\'entità viene a controllare. Accovacciandoti quasi non ti sente.','Se l\'entità ti perde di vista, cerca dove ti ha visto l\'ultima volta. Chiuditi una porta alle spalle e cambia stanza.','Ogni entità caccia a modo suo: ascoltala e guardala, è un indizio anche quello.','Metti le cuffie: passi, respiri e porte arrivano dal punto giusto della casa, più ovattati dietro i muri.','Durante una caccia ascolta il cuore: più batte veloce, più l\'entità è vicina.','Il termometro ti porta alla stanza giusta: dove scende sotto i 6 gradi, lì vive l\'entità.','La cenere va lasciata a terra nella stanza dell\'entità. Poi bisogna avere pazienza.','Con la torcia spenta la calma scende più in fretta.','Durante una caccia la porta d\'ingresso si chiude a chiave: corri o nasconditi in un armadio. In giardino sei al sicuro e la calma risale piano.','Bastano quattro strumenti per le prove: il quinto posto nello zaino può essere per la tisana.','Se l\'entità ti vede entrare nell\'armadio, ti troverà.'];
 $('ltip').textContent=pick(TIPS);
 let TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);
 if(TOUCH){$('touchwarn').hidden=false;document.body.classList.add('touch')}
@@ -546,7 +560,7 @@ function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';for(const w of 
 let CS=2;const WH=2.7;let EYE=1.42;
 
 /* ================= impostazioni e scelte salvate ================= */
-let DEF={q:'alta',br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,se:5,coat:0,map:0,diff:1,pg:0,kit:[0,1,2,6]};
+let DEF={q:'alta',br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,vu:60,vv:90,mic:false,ms:5,se:5,coat:0,map:0,diff:1,pg:0,kit:[0,1,2,6]};
 let SET=Object.assign({},DEF);
 if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
@@ -2272,14 +2286,14 @@ function buildTools(){
 const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce'};
 // Regola: due prove non bastano mai. Ogni coppia di prove è condivisa da almeno due entità, ogni terna è unica.
 const TYPES=[
- {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato.',thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
- {id:'dam',name:'La Dama Cerea',ev:'CSO',note:'Si mostra volentieri, e ogni apparizione costa molta calma. A caccia ti vede da lontano, ma non apre mai gli armadi.',thr:45,spd:1.9,dur:20,showMul:2,showCost:16,eye:14,eyeD:4.5,clo:0},
- {id:'poz',name:'Lo Spirito del Pozzo',ev:'BGR',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',thr:45,spd:1.4,dur:24,spread:1,sense:1},
- {id:'omb',name:"L'Ombra Lunga",ev:'BRE',note:'Caccia presto: già quando la calma scende sotto il 65%. A caccia segue la torcia: spegnila e quasi non ti vede.',thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
- {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi.',thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
- {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza.',thr:45,spd:1.8,dur:20,stay:1,eye:8},
- {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta.',thr:50,spd:1.8,dur:18,dark:1,eye:8},
- {id:'pen',name:'Il Pendolo',ev:'COE',note:'Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine.',thr:45,spd:1.7,dur:20,wander:1,eye:8}];
+ {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato.',dr:1,thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
+ {id:'dam',name:'La Dama Cerea',ev:'CSO',note:'Vicino a lei la calma cala in fretta, e ogni apparizione ne costa molta. A caccia ti vede da lontano, ma non apre mai gli armadi.',dr:1.35,thr:45,spd:1.9,dur:20,showMul:2,showCost:16,eye:14,eyeD:4.5,clo:0},
+ {id:'poz',name:'Lo Spirito del Pozzo',ev:'BGR',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',dr:0.85,thr:45,spd:1.4,dur:24,spread:1,sense:1},
+ {id:'omb',name:"L'Ombra Lunga",ev:'BRE',note:'Caccia più spesso delle altre, anche quando sei ancora calmo. A caccia segue la torcia: spegnila e quasi non ti vede.',dr:1.15,thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
+ {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi.',dr:1.3,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
+ {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza.',dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
+ {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta.',dr:1.1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
+ {id:'pen',name:'Il Pendolo',ev:'COE',note:'Consuma poca calma. Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine.',dr:0.75,thr:45,spd:1.7,dur:20,wander:1,eye:8}];
 const TOOLS=[
  {n:'Bussola',d:'Gira all\'impazzata vicino all\'entità.',ev:'B',ic:'<circle cx="24" cy="24" r="17"/><path d="M24 11l4 13-4 13-4-13z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Termometro',d:'Trova la stanza più fredda. Sotto zero è una prova.',ev:'G',get ic(){return tier(1)<2?'<path d="M20 28V10a4 4 0 0 1 8 0v18a8 8 0 1 1-8 0z"/><path d="M24 18v14M32 12h4M32 18h4M32 24h4"/><circle cx="24" cy="35" r="3" fill="currentColor"/>':'<rect x="14" y="6" width="20" height="36" rx="4"/><rect x="18" y="11" width="12" height="9" rx="1"/><circle cx="24" cy="32" r="3"/>'}},
@@ -2297,18 +2311,17 @@ const TOOLS=[
  {n:'Anello maledetto',cur:1,d:'Il cristallo pulsa più in fretta quando guardi verso l\'entità. Una volta infilato non si toglie più.',ev:'',ic:'<circle cx="24" cy="30" r="12"/><path d="M17 12l7-7 7 7-7 8z" fill="currentColor" fill-opacity=".35"/>'}];
 const NT=10,isCur=i=>i>=NT;
 const isEl=i=>i===2||i===6||i===8||(i===1&&tier(1)>1);      // strumenti a pile: si accendono e si spengono
-const ELN={1:'Termometro acceso|Termometro spento',2:'Radio accesa|Radio spenta',6:'Lettore EMF acceso|Lettore EMF spento',8:'Videocamera accesa|Videocamera spenta'};
 const TORCH_IC='<path d="M20 30l-6 12h8l4-12"/><rect x="17" y="10" width="14" height="20" rx="3"/><path d="M17 16h14M24 4v3M33 6l-2 3M15 6l2 3"/>';
 const HANDMAX=3;
 const WHISPERS=['…qui…','…freddo…','…vattene…','…dietro di te…','…mia…','…non uscire…','…buio…','…ti vedo…'];
 
 /* ================= audio ================= */
-let AC=null,master,sfxBus,ambBus,NB,staticG,droneG,huntG,duckG,worldLP,revIn,windG,LPS={};
+let AC=null,musBus,voxBus,master,sfxBus,ambBus,NB,staticG,droneG,huntG,duckG,worldLP,revIn,windG,LPS={};
 function initAudio(){
   if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   const G=(v,to)=>{const g=AC.createGain();g.gain.value=v;if(to)g.connect(to);return g},Fl=(t,f,q,to)=>{const b=AC.createBiquadFilter();b.type=t;b.frequency.value=f;if(q)b.Q.value=q;if(to)b.connect(to);return b};
   const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.connect(AC.destination);
-  master=G(1,comp);sfxBus=G(1,master);ambBus=G(1,master);applyAudio();duckG=G(1,ambBus);
+  master=G(1,comp);sfxBus=G(1,master);ambBus=G(1,master);musBus=G(1,master);voxBus=G(1,comp);applyAudio();duckG=G(1,ambBus);
   NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // tutto ciò che suona "nella casa" passa di qui: da dentro l'armadio arriva ovattato
   worldLP=Fl('lowpass',19000,.5,sfxBus);
@@ -2324,7 +2337,7 @@ function initAudio(){
   LPS={fr:loop(),br:loop()};const fh=G(.5,LPS.fr.f);osc('triangle',50,fh);osc('sine',100.4,fh);
   const bg=G(.5,LPS.br.f),bf=Fl('bandpass',620,2.2,bg);noise(bf);const bl=G(.5,bg.gain);osc('sine',.62,bl);osc('sawtooth',47,G(.12,bg));
 }
-function applyAudio(){if(!AC)return;master.gain.value=SET.vm/100*.9;sfxBus.gain.value=SET.vs/100;ambBus.gain.value=SET.va/100}
+function applyAudio(){if(!AC)return;master.gain.value=SET.vm/100*.9;sfxBus.gain.value=SET.vs/100;ambBus.gain.value=SET.va/100;musBus.gain.value=SET.vu/100;voxBus.gain.value=SET.vv/100*1.6}
 function mkPan(){const p=AC.createPanner();p.panningModel=TOUCH?'equalpower':'HRTF';p.rolloffFactor=0;p.end=p;if(AC.createStereoPanner){p.sp=AC.createStereoPanner();p.connect(p.sp);p.end=p.sp}return p}
 function setPan(p,x,y){const a=Math.atan2(y-S.py,x-S.px)-S.a,r=Math.sin(a),f=Math.cos(a);if(p.sp)p.sp.pan.value=r*.55;if(p.positionX){p.positionX.value=r;p.positionY.value=0;p.positionZ.value=-f}else p.setPosition(r,0,-f)}
 // quanti muri e porte chiuse ci sono tra chi gioca e il suono
@@ -2471,7 +2484,7 @@ function useCursed(){const id=S.tool;if(S.cq<=0){say('Non ha più alcun potere',
 function provoke(){if(S.hunt>0||S.pre>0)return;S.evT=Math.min(S.evT,.15)}
 function curse(){if(NET.game&&!NET.host){nsend({k:'cur'},NET.hid);return}startCurse()}
 function startCurse(){if(S.done)return;const nw=!(S.hunt>0||S.pre>0);S.cursed=true;S.cool=999;if(S.hunt>0)S.hunt=Math.min(45,S.hunt+12);else if(nw){S.pre=preLen();S.gpath=[]}
-  const t='Caccia maledetta! Il crocifisso non può fermarla';say(t,4);if(!nw)sfx.scream(posA(S.gx,S.gy));sfx.rise();if(NET.game){nsend({k:'say',m:t,d:4});nsend({k:'fx',l:nw?[['rise']]:[['scream',{x:S.gx,y:S.gy}],['rise']]})}}
+  if(!nw)sfx.scream(posA(S.gx,S.gy));sfx.rise();if(NET.game){nsend({k:'fx',l:nw?[['rise']]:[['scream',{x:S.gx,y:S.gy}],['rise']]})}}
 function lowerCur(id){let i=S.hand.indexOf(id);if(i>=0)S.hand.splice(i,1);else{i=S.bag.indexOf(id);if(i<0)return;S.bag.splice(i,1)}fixTool();S.cq=0;layItem(id,0,0,S.own[id]||NET.id,S.px+Math.cos(S.a)*.35,S.py+Math.sin(S.a)*.35)}
 function cursedTick(dt){
   if(S.pullT>0)S.pullT-=dt;
@@ -2488,7 +2501,7 @@ function newGame(cfg){
   const m=MAPS[CUR];const type=cfg&&TYPES.find(t=>t.id===cfg.type)||pick(solvable()),home=cfg&&m.ghostRooms.includes(cfg.home)?cfg.home:pick(m.ghostRooms);const sp=cfg&&Array.isArray(cfg.sp)?cfg.sp:pick(cellsOf(home));
   clearWorld();
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
-  S={px:m.start[0],py:m.start[1],a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(100,140),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
+  S={va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(100,140),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(6,12),hunt:0,pre:0,cool:20*(DIFF[SET.diff]||DIFF[1]).cool,gRe:0,
      ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,look:0,ap:null,apT:rnd(45,80),bl:true,blT:0,moT:1,vt:0,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,mirT:3,face:0,needle:0,flick:0,
      stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},on:{},cq:0,cursed:false,curL:1,pulls:0,pullT:0,pullS:1,dolT:0,rgT:0,elT:0,up:0,mcT:0,cph:false,aph:false,rst:0,dead:false,start:performance.now()};
@@ -2646,7 +2659,8 @@ addEventListener('keydown',e=>{
   if(phase!=='play')return;
   const d=/^Digit([1-9])$/.exec(e.code);
   if(d)pickSlot(+d[1]-1);
-  if(e.code==='KeyG')dropTool();
+  if(e.code==='KeyQ')dropTool();
+  if(e.code==='KeyV'&&!e.repeat)micToggle();
   if(e.code==='KeyB')openBag('play');
   if(e.code==='KeyF'&&!S.dead){S.torch=!S.torch;sfx.click()}
   if(e.code==='KeyC'||e.code==='ControlLeft'){S.crouch=!S.crouch}
@@ -2666,7 +2680,6 @@ let lockT=0;document.addEventListener('pointerlockchange',()=>{lockT=performance
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&phase==='play'&&!freeLook)pauseGame()});
 cv.addEventListener('mousedown',()=>{
   if(phase!=='play'||TOUCH)return;
-  if((freeLook||document.pointerLockElement===cv)&&(S.closet?useCloset():!S.hidden&&(useSwitch()||grabDoor()||useCloset())))return;
   if(freeLook){useTool();return}
   mouseDown=true;if(document.pointerLockElement!==cv)lockMouse();else useTool();
 });
@@ -2735,6 +2748,7 @@ function buildGarden(m,mid){const G=gardenMats(m),f=m.front,hz=m.houseZ,XW=MW*CS
   // tavolo degli strumenti
   if(!G.table)G.table=mat(null,{color:0x2b1d12,roughness:.85});
   boxM(TAB.x0-.06,TAB.z0-.04,TAB.x1+.06,TAB.z1+.04,TAB.h-.045,TAB.h,G.table,true,0);
+  colliders.push([TAB.x0-.06,TAB.z0-.04,TAB.x1+.06,TAB.z1+.04]);
   for(const x of[TAB.x0,TAB.x1-.06])for(const z of[TAB.z0,TAB.z1-.06])boxM(x,z,x+.06,z+.06,0,TAB.h-.045,G.table,false,0);
   // sentiero di pietre dalla porta al cancello
   {const sx=dc,sz=f.dz1+.75,ex=gc,ez=z1-.6,n=Math.max(2,Math.round(Math.hypot(ex-sx,ez-sz)/.62));
@@ -2828,7 +2842,7 @@ function omenTick(dt){
   if(!(S.pre>0)){if(S.om){omenFreeAll();for(const l of RL)l.color.copy(l.userData.c0);if(S.om.d&&!S.om.d.locked)S.om.d.goal=1;S.om=null}return}
   const at=roomAt(S.px,S.py),r=at in LON&&at!=='g'?at:null;
   if(!S.om){S.om={k:OMEN[S.type.id],t:0,b:0,n:0,r:null,d:null};for(const l of RL)if(!l.userData.c0)l.userData.c0=l.color.clone();
-    if(at!=='g'&&S.diff<2&&!(S.msgT>0&&/^Caccia maledetta/.test(S.msg)))say(S.diff?'Sta per succedere qualcosa…':'Sta per cominciare una caccia: nasconditi o esci!',S.diff?2.5:4);if(S.om.k==='gelo')sfx.breath(null,1)}
+    if(S.om.k==='gelo')sfx.breath(null,1)}
   const o=S.om,u=Math.min(1,o.t/OMD[S.diff]);o.t+=dt;o.b-=dt;
   if(o.r!==r){omenFree(o.r);o.r=r}
   let v=null;
@@ -2864,7 +2878,7 @@ function interact(){
 }
 function useTool(){
   if(S.dead)return;
-  if(isEl(S.tool)){const t=S.tool,on=S.on[t]=!S.on[t];sfx.click();if(on)tone(620,930,.09,.05,'sine');if(t===1){S.tempP=0;S.tempOk=false}say(ELN[t].split('|')[on?0:1],1.2);return}
+  if(isEl(S.tool)){const t=S.tool,on=S.on[t]=!S.on[t];sfx.click();if(on)tone(620,930,.09,.05,'sine');if(t===1){S.tempP=0;S.tempOk=false}return}
   if(S.hidden)return;
   if(S.tool===4){S.on[4]=!S.on[4];sfx.click();return}
   if(isCur(S.tool)){useCursed();return}
@@ -2960,7 +2974,7 @@ function update(dt){
   if(!(K.ShiftLeft||K.ShiftRight||(TJ.id!==null&&TJ.m>.95))||!mv)S.stam=Math.min(1,S.stam+dt*.15);
   const room=roomAt(S.px,S.py);const inHome=room===S.home;
   let drain=.16;if(inHome)drain+=.35;if(!S.torch&&!LON[room])drain+=.2;if(S.hunt>0)drain+=.5;if(S.hidden)drain+=.15;
-  const out=room==='g';if(out)S.calm=Math.min(100,S.calm+.2*dt);else S.calm=Math.max(0,S.calm-drain*AB('drain')*dt);
+  const out=room==='g';if(out)S.calm=Math.min(100,S.calm+.2*dt);else S.calm=Math.max(0,S.calm-drain*(S.type.dr||1)*AB('drain')*dt);
   if(S.calm<30||S.hunt>0||S.pre>0){S.hbT-=dt;if(S.hbT<=0){S.hbT=S.hunt>0?Math.max(.36,Math.min(.95,.32+dist(S.gx,S.gy,S.px,S.py)*.075)):.9;sfx.heart(S.hunt>0?1:.8)}}
   const cold=has('G')?DF().cold:6;let target=out?7:inHome?cold:room==='h'||room==='i'?15:13;if(S.type.spread&&!inHome)target=9;
   S.temp+=(target-S.temp)*dt*.35*AB('ev');thermoTick(dt);
@@ -3005,7 +3019,7 @@ function ghostSees(x,y){if(S.hidden||roomAt(S.px,S.py)==='g')return false;const 
   return los(S.gx,S.gy,x,y)&&!shutBetween(S.gx,S.gy,x,y)}
 function goTo(x,y){S.gpath=pathM(S.gx,S.gy,x,y)}
 function planSearch(first){const A=S.ai,T=S.type,ox=first?A.lx:S.gx,oy=first?A.ly:S.gy,q=[],clo=T.clo==null?.2:T.clo;
-  for(const c of CLOS.map(c=>[dist(c.fx,c.fz,ox,oy),c]).sort((a,b)=>a[0]-b[0])){const k=c[1];if(k===S.closet&&S.hidden&&S.seenHide){q.unshift({x:k.fx,y:k.fz,c:k});continue}
+  for(const c of CLOS.map(c=>[dist(c.fx,c.fz,ox,oy),c]).sort((a,b)=>a[0]-b[0])){const k=c[1];if(k===A.vc||k===S.closet&&S.hidden&&S.seenHide){A.vc=null;q.unshift({x:k.fx,y:k.fz,c:k});continue}
     if(c[0]<4.5&&k.t<.5&&Math.random()<clo*(first?1:.5))q.push({x:k.fx,y:k.fz,c:k})}
   const cell1=r=>{const c=pick(cellsOf(r));return{x:toM(c[0]),y:toM(c[1])}},rooms=MAPDEF.ghostRooms;
   if(T.wander){for(let i=0;i<2;i++)q.push(cell1(rooms[A.ord++%rooms.length]))}
@@ -3016,6 +3030,8 @@ function nextSearch(){const A=S.ai;A.wt=0;A.tg=A.q.shift()||null;if(A.tg)goTo(A.
 function huntStart(){S.gpath=[];const x=S.px+rnd(-2.5,2.5),y=S.py+rnd(-2.5,2.5);S.ai={m:'inv',lx:S.px,ly:S.py,seen:-9,sT:0,rT:0,wt:0,nt:-9,q:[],tg:null,ord:Math.random()*6|0,h:Math.atan2(S.py-S.gy,S.px-S.gx),fT:7};S.seenHide=false;
   // a volte parte verso chi gioca, a volte comincia dalle stanze vicine a sé
   if(Math.random()<.35)goTo(x,y);if(!S.gpath.length){S.ai.lx=S.gx;S.ai.ly=S.gy;planSearch(false)}}
+// probabilità di caccia al secondo: quasi zero a calma piena, sale sempre più in fretta man mano che cala; la voce la fa crescere
+function huntRate(){const m=S.type.thr+DF().thr+45,u=Math.max(0,(m-teamCalm())/m);return .055*u*u*DF().hunt*(1+S.va/90)}
 // ritorna true se l'entità ha preso chi gioca
 function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
   A.sT-=dt;if(A.sT<=0){A.sT=.1;if(!out&&ghostSees(tpx,tpy)){if(A.m!=='chase'){A.m='chase';A.rT=0;A.tg=null;A.wt=0;notice()}A.seen=S.t}}
@@ -3042,19 +3058,20 @@ function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
 function ghostUpdate(dt){
   const T=S.type,gd=dist(S.gx,S.gy,S.px,S.py),out=roomAt(S.px,S.py)==='g',tpx=S.closet?S.closet.fx:S.px,tpy=S.closet?S.closet.fz:S.py,gdT=dist(S.gx,S.gy,tpx,tpy);
   for(const a of S.ash)if(!a.step&&dist(a.x,a.y,S.gx,S.gy)<.6&&has('C')){a.step=1;if(NET.game)nsend({k:'as',u:a.u});a.mesh.material=ashMatS;sfx.crunch(posA(a.x,a.y),1)}
-  if(S.pre>0){S.pre-=dt;if(S.pre<=0){sfx.scream(posA(S.gx,S.gy));S.hunt=T.dur*DF().dur*(S.cursed?1.3:1);huntStart();say(S.cursed?'Caccia maledetta! Scappa o nasconditi':'Caccia! Scappa o nasconditi',2);for(const i of S.items)i.lu=false}return}
+  voiceMind(dt);
+  if(S.pre>0){S.pre-=dt;if(S.pre<=0){sfx.scream(posA(S.gx,S.gy));S.hunt=T.dur*DF().dur*(S.cursed?1.3:1);huntStart();for(const i of S.items)i.lu=false}return}
   if(S.hunt>0){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
     if(huntMind(dt,tpx,tpy,gdT,out)){caught();return}
     S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=T.wander?.6:Math.max(.3,Math.min(.62,.95/T.spd));if(S.ai.wt<=0)sfx.gstep(posA(S.gx,S.gy),(T.dark?.35:1))}
-    if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);S.moves++;makeOrbs()}}else if(Math.random()<DF().mv){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;makeOrbs()}S.cursed=false;S.mvT=rnd(100,140);S.cool=rnd(25,40)*DF().cool;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
+    if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);S.moves++;makeOrbs()}}else if(Math.random()<DF().mv){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;makeOrbs()}S.cursed=false;S.mvT=rnd(100,140);S.cool=(rnd(14,24)+teamCalm()*.45)*DF().cool;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
     return;
   }
   S.cool-=dt;
   if(!T.stay){S.mvT-=dt;if(S.mvT<=0){S.mvT=rnd(100,140);maybeMove()}}
   if(S.gwait>0)S.gwait-=dt;
   else if(followPath(.6,dt)){S.gwait=rnd(1,4);const[tx,ty]=ghostTarget();S.gpath=pathM(S.gx,S.gy,tx,ty)}
-  const act=1+(100-teamCalm())/60+(!S.torch&&T.id==='lam'?1:0);
+  const act=1+(100-teamCalm())/60+(!S.torch&&T.id==='lam'?1:0)+S.va/45-(S.vSay>0&&S.t-S.vSay>60?.25:0);
   S.evT-=dt*act;
   if(S.evT<=0){S.evT=rnd(12,22)*(1+Math.min(.3,(S.lvl-1)/300));
     const r=Math.random(),seen=!out&&gd<10&&los(S.gx,S.gy,S.px,S.py);
@@ -3066,7 +3083,7 @@ function ghostUpdate(dt){
     else if(r<.7){if(T.wander)sfx.tock(posA(S.gx,S.gy));else sfx.knock(posA(S.gx,S.gy),1)}
     else{sfx.creak(posA(S.gx,S.gy),2);if(gd<8&&!out)S.flick=.6}
   }
-  if(S.cool<=0&&teamCalm()<T.thr+DF().thr&&!out&&Math.random()<dt*.05*DF().hunt&&!cruStopsHunt()){S.pre=preLen();S.cool=999;sfx.rise();S.gpath=[]}
+  const fury=S.vF;S.vF=0;if(S.cool<=0&&!out&&(Math.random()<dt*huntRate()||fury&&S.va>45&&S.calm<92&&Math.random()<.07*fury)&&!cruStopsHunt()){S.pre=preLen();S.cool=999;sfx.rise();S.gpath=[]}
 }
 function tools(dt,inHome){
   // il lettore EMF misura dove si trova: in mano o appoggiato in casa
@@ -3088,7 +3105,7 @@ function tools(dt,inHome){
   const rg=S.on[2]&&S.tool===2?null:S.items.find(i=>i.id===2&&i.on&&dist(i.x,i.z,S.px,S.py)<5),rOn=S.on[2]&&S.tool===2?inHome:!!rg&&roomAt(rg.x,rg.z)===S.home;
   if(rOn&&has('R')&&!S.hunt){
     S.radioT-=dt;if(S.radioT<=0){S.radioT=rnd(4,8);
-      if(Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*AB('ev')){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;S.seen.R=1;sfx.whisper();S.calm=Math.max(0,S.calm-3)}}
+      if(S.vUp>S.t||Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*AB('ev')){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;S.vUp=0;S.seen.R=1;sfx.whisper();S.calm=Math.max(0,S.calm-3)}}
   }
   if(S.tool!==4)S.on[4]=false;
   if(S.tool===4&&S.on[4]&&has('S')&&inHome&&!S.hunt){
@@ -3189,11 +3206,11 @@ function hudTick(){
   if(S.closet)p=S.closet.t>.5?kE+' — chiudi le ante e nasconditi · '+(TOUCH?'muovi il joystick':'cammina')+' per uscire':kE+' — apri le ante dell\'armadio';
   else if(aimL)p=(TOUCH?'Leggi':'E')+' — '+(aimL.n===3?'guarda da vicino: ':'leggi: ')+STORY[aimL.g].p[aimL.n][0];
   else if(aimIt)p=(TOUCH?'Prendi':'E')+' — '+(isCur(aimIt.id)&&!aimIt.o?'prendi ':'riprendi ')+TOOLS[aimIt.id].n;
-  else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E o clic')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
+  else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
-  else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?'':' (oppure clic)');
+  else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta';
   else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
-  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(isEl(t)&&!S.on[t])p=u+' — accendi: '+TOOLS[t].n.toLowerCase();else if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
+  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
   $('prompt').textContent=S.dead?'':p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
   const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}${isEl(t)?`<i class="led ${S.on[t]?'on':''}"></i>`:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
@@ -3208,7 +3225,7 @@ function renderJournal(warn){
   $('jmsg').className=warn?'warn':'';$('jmsg').textContent=warn||`Prove trovate: ${nf} di ${NEED}. `+(gT?`Ipotesi: ${gT.name}. `+(!consistent(gT)?'Attenzione: non corrisponde alle prove segnate.':nf<NEED?'Non è ancora certa: puoi cambiarla o uscire dal cancello.':'Torna in giardino e apri il cancello.'):!left.length?'Nessuna entità corrisponde: ricontrolla le prove.':nf>=NEED?'Ora scegli l\'entità.':nf?`Entità ancora possibili: ${left.length}.`:'');
   $('evlist').innerHTML=objJournal()+Object.keys(EV).map(e=>`<div class="evr"><button class="ev ${['','y','n'][S.marks[e]]}" data-e="${e}" aria-pressed="${S.marks[e]===1}"><span>${EV[e]}</span><span>${['da verificare','trovata','esclusa'][S.marks[e]]}</span></button><button class="evx ${S.marks[e]===2?'on':''}" data-x="${e}" aria-pressed="${S.marks[e]===2}" aria-label="Sbarra ${EV[e]}">✕</button></div>`).join('')+
    `<p class="tip">Bussola: gira all'impazzata vicino all'entità.<br>Termometro: sotto zero nella sua stanza.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio e specchio: usali nella sua stanza.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: solo sul suo schermo si vedono le sfere di luce.<br>Le prove non si mostrano sempre: abbi pazienza.</p>`;
-  $('entlist').innerHTML=TYPES.map(T=>`<button class="ent ${consistent(T)?'':'off'} ${S.guess===T.id?'pick':''}" data-t="${T.id}"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div><p>${T.note}</p></button>`).join('');
+  $('entlist').innerHTML=TYPES.map(T=>`<button class="ent ${consistent(T)?'':'off'} ${S.guess===T.id?'pick':''}" data-t="${T.id}"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div><p>${T.note}${MIC.on?' <em>Se parli: '+VOX[T.id].t+'</em>':''}</p></button>`).join('');
 }
 $('evlist').addEventListener('click',e=>{const x=e.target.closest('[data-x]'),b=x||e.target.closest('[data-e]');if(!b)return;const k=x?x.dataset.x:b.dataset.e,m=S.marks[k];if(x)S.marks[k]=m===2?0:2;else S.marks[k]=m?0:1;sfx.click();renderJournal();if(NET.game)nsend({k:'j',m:S.marks,g:S.guess})});
 $('entlist').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const T=TYPES.find(t=>t.id===b.dataset.t);sfx.click();S.guess=S.guess===T.id?null:T.id;renderJournal();if(NET.game)nsend({k:'j',m:S.marks,g:S.guess})});
@@ -3278,8 +3295,8 @@ $('alblist').addEventListener('click',e=>{const b=e.target.closest('[data-l]');i
 // need: strumenti che servono; end: si decide all'uscita
 const OBJ={foto:{t:'Fotografa l\'entità',c:35,need:[7]},caccia:{t:'Sopravvivi a una caccia',c:30},armadio:{t:'Resta nascosto in un armadio durante una caccia',c:35},buio:{t:'Resta al buio in casa per 45 secondi in tutto',c:25},
   croce:{t:'Ferma una caccia con il crocifisso',c:40,need:[9]},emf:{t:'Rileva un segnale di almeno livello 2 con l\'EMF',c:20,need:[6]},maledetto:{t:'Fotografa l\'oggetto maledetto',c:35,need:[7],cur:1},lettera:{t:'Trova un ricordo nascosto',c:30,let:1},
-  calma:{t:'Esci con la calma sopra il 50%',c:25,end:1},prove:{t:'Segna tutte e 3 le prove giuste, senza errori',c:35,end:1},veloce:{t:'Risolvi il caso in meno di 12 minuti',c:30,end:1}};
-function pickObj(has,cur,let_){const L=Object.keys(OBJ).filter(k=>{const o=OBJ[k];return(!o.need||o.need.every(has))&&(!o.cur||cur)&&(!o.let||let_)}),o=[];while(o.length<3&&L.length){const k=L.splice(Math.random()*L.length|0,1)[0];if(OBJ[k].end&&o.filter(q=>OBJ[q].end).length>1)continue;o.push(k)}return o}
+  voce:{t:'Fatti rispondere dall\'entità parlando al microfono',c:30,mic:1},calma:{t:'Esci con la calma sopra il 50%',c:25,end:1},prove:{t:'Segna tutte e 3 le prove giuste, senza errori',c:35,end:1},veloce:{t:'Risolvi il caso in meno di 12 minuti',c:30,end:1}};
+function pickObj(has,cur,let_){const L=Object.keys(OBJ).filter(k=>{const o=OBJ[k];return(!o.need||o.need.every(has))&&(!o.cur||cur)&&(!o.let||let_)&&(!o.mic||MIC.on)}),o=[];while(o.length<3&&L.length){const k=L.splice(Math.random()*L.length|0,1)[0];if(OBJ[k].end&&o.filter(q=>OBJ[q].end).length>1)continue;o.push(k)}return o}
 function setObj(L){S.obj=(Array.isArray(L)?L:[]).filter(k=>Object.prototype.hasOwnProperty.call(OBJ,k)).slice(0,3);S.obOk={};S.obD=0;S.obH=S.obHid=false;S.obT=false}
 function objDone(k,remote){if(!S.obj||!S.obj.includes(k)||S.obOk[k])return;S.obOk[k]=1;tone(660,880,.16,.1,'triangle');tone(880,1175,.2,.09,'triangle',.14);say('Obiettivo completato: '+OBJ[k].t.toLowerCase(),4);if(NET.game&&!remote)nsend({k:'ob',i:k})}
 function objTick(dt){if(!S.obj||S.dead||S.dying)return;
@@ -3352,7 +3369,7 @@ function toMenu(){
   touchOff();cv.style.cursor='';phase='menu';$('menu').hidden=false;renderMenuUI();
 }
 $('tomenu').onclick=toMenu;
-document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume();if(document.hidden&&phase==='play')pauseGame()});
+document.addEventListener('visibilitychange',()=>{if(AC)document.hidden&&!NET.on?AC.suspend():AC.resume();if(document.hidden&&phase==='play')pauseGame()});
 
 /* ================= schermo intero ================= */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -3390,7 +3407,7 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TOUCH){TOUCH=tru
 cv.addEventListener('pointerup',touchEnd);cv.addEventListener('pointercancel',touchEnd);
 function tbtn(id,down,up){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.classList.add('dn');initAudio();if(AC&&AC.state==='suspended')AC.resume();down()});
   const off=e=>{b.classList.remove('dn');up&&up()};b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
-tbtn('tUse',()=>{if(phase!=='play')return;if(S.closet?useCloset():(useSwitch()||grabDoor()||useCloset()))return;useTool()},()=>{doorHeld=null});
+tbtn('tUse',()=>{if(phase!=='play')return;if(S.closet&&!isEl(S.tool)?useCloset():S.tool<0&&(useSwitch()||grabDoor()||useCloset()))return;useTool()},()=>{doorHeld=null});
 tbtn('tAct',()=>{if(phase==='play')interact()});
 tbtn('tPlace',()=>{if(phase==='play')dropTool()});
 tbtn('tTorch',()=>{if(phase==='play'&&!S.dead){S.torch=!S.torch;sfx.click()}});
@@ -3432,7 +3449,7 @@ function renderMenuUI(){
   {const n=solvable().length;$('kitwarn').textContent+=(used>=KM?' ':'')+`Gli strumenti che lasci fuori ti aspettano sul tavolo in giardino.${n<TYPES.length?` Con quelli che possiedi puoi incontrare ${n} entità su ${TYPES.length}: comprane altri per incontrarle tutte.`:''}`}
   $('summary').innerHTML=`<b>${curPG().n}</b> · ${esc(MAPS[SET.map].name)} · ${DIFF[SET.diff].n} · ${used} ${used===1?'strumento':'strumenti'}`;
   renderProg();renderAlbum();netMe();renderNet();
-  const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-se').value=o.se;
+  const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-vu').value=o.vu;$('o-vv').value=o.vv;$('o-ms').value=o.ms;$('o-se').value=o.se;
 }
 
 $('pglist').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const i=+b.dataset.pg;sfx.click();if(NET.on){if([...NET.pl.values()].some(p=>p.ch===PGS[i])){NET.note=PGS[i].n+' è già di un altro giocatore.';NET.warn=true;netTab();renderNet();return}nraw({t:'ch',ch:PGS[i].k});return}setPG(i);renderMenuUI()});
@@ -3474,8 +3491,8 @@ let resetArm=0;$('sv-reset').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=
 $('kitlist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k,k=SET.kit;
   if(k.includes(i))SET.kit=k.filter(x=>x!==i);else if(k.length<kitMax())SET.kit=[...k,i];else{sfx.knock(0,.4);return}
   save();sfx.zip();renderMenuUI()});
-for(const[id,key,num]of[['o-q','q',0],['o-br','br',1],['o-fov','fov',1],['o-vm','vm',1],['o-vs','vs',1],['o-va','va',1],['o-se','se',1]])
-  $(id).addEventListener('input',e=>{SET[key]=num?+e.target.value:e.target.value;save();if(key[0]==='v')applyAudio();else if(key!=='se')applyGraphics()});
+for(const[id,key,num]of[['o-q','q',0],['o-br','br',1],['o-fov','fov',1],['o-vm','vm',1],['o-vs','vs',1],['o-va','va',1],['o-vu','vu',1],['o-vv','vv',1],['o-ms','ms',1],['o-se','se',1]])
+  $(id).addEventListener('input',e=>{SET[key]=num?+e.target.value:e.target.value;save();if(key[0]==='v')applyAudio();else if(key!=='se'&&key!=='ms')applyGraphics()});
 for(const[id,key]of[['o-gr','gr'],['o-bob','bob']])$(id).addEventListener('change',e=>{SET[key]=e.target.checked;save();applyGraphics()});
 
 /* ================= insieme: stanza con codice, fino a 4 giocatori =================
@@ -3503,16 +3520,16 @@ function netCancel(){NET.busy=false;const w=NET.ws;NET.ws=null;if(w)w.close();NE
 function netLost(){const was=NET.on,g=NET.game;netReset();if(!was)return;
   if(g&&S&&!S.done){if(S.dead){finish(true);netMsg('Collegamento perso.',1);return}if(S.hunt>0&&!S.ai)huntStart();say('Collegamento perso: continui l\'indagine da '+(curPG().m?'solo':'sola'),5)}
   netMsg('Collegamento con la stanza perso.',1)}
-function netReset(){for(const p of NET.pl.values())avOff(p);NET.pl.clear();NET.on=NET.host=NET.game=false;NET.sw=NET.vic=null;NET.code='';NET.id=0;renderMenuUI()}
+function netReset(){for(const p of NET.pl.values()){vcClose(p);avOff(p)}NET.pl.clear();NET.on=NET.host=NET.game=false;NET.sw=NET.vic=null;NET.code='';NET.id=0;renderMenuUI()}
 function netLeave(){const w=NET.ws;NET.ws=null;if(w){try{w.send('{"t":"bye"}')}catch(_){}w.close()}NET.busy=false;NET.note='';netReset()}
 function netIn(m){
   if(m.t==='err'){NET.busy=false;const w=NET.ws;NET.ws=null;if(w)w.close();netMsg(NERR[m.e]||'Non è stato possibile entrare.',1);return}
   if(m.t==='room'){NET.on=true;NET.busy=false;NET.id=m.id;NET.code=m.code;NET.host=m.host===m.id;NET.hid=m.host;NET.note='';NET.pl.clear();
     for(const p of m.p){if(p.id===m.id)setPG(PGi(p.ch));else NET.pl.set(p.id,mkPl(p.id,p.ch))}
-    PGS.forEach(needPG);NET.me='';renderMenuUI();netTab();return}
+    nsend({k:'mic',v:MIC.on?1:0});PGS.forEach(needPG);NET.me='';renderMenuUI();netTab();return}
   if(!NET.on)return;
-  if(m.t==='in'){NET.pl.set(m.id,mkPl(m.id,m.ch));NET.me='';sfx.zip();netMsg(PG(m.ch).n+' è nella stanza.');renderMenuUI();return}
-  if(m.t==='out'){const p=NET.pl.get(m.id);NET.pl.delete(m.id);NET.hid=m.host;const was=NET.host;NET.host=m.host===NET.id;
+  if(m.t==='in'){NET.pl.set(m.id,mkPl(m.id,m.ch));nsend({k:'mic',v:MIC.on?1:0},m.id);NET.me='';sfx.zip();netMsg(PG(m.ch).n+' è nella stanza.');renderMenuUI();return}
+  if(m.t==='out'){const p=NET.pl.get(m.id);NET.pl.delete(m.id);if(p)vcClose(p);NET.hid=m.host;const was=NET.host;NET.host=m.host===NET.id;
     if(p){if(NET.game){say(p.n+' ha lasciato la partita',4);if(NET.host&&!p.dead)dropInv(p)}avOff(p)}
     if(NET.vic===p)NET.vic=null;if(NET.host&&!was){if(NET.game){if(S.hunt>0&&!S.ai)huntStart()}else nraw({t:'lock',v:false})}
     if(NET.game)netCheckEnd();if(p)NET.note=p.n+' è '+(p.m?'uscito':'uscita')+'.';renderMenuUI();return}
@@ -3543,6 +3560,12 @@ const NMSG={
   ion(p,d){if(!NET.game||!isHostMsg(p))return;const o=S.items.find(o=>o.u===d.u);if(o)o.on=false},
   cph(p){if(NET.game&&!S.cph){S.cph=true;say(p.n+' ha fotografato l\'oggetto maledetto',2.5)}},
   toff(p){if(NET.game&&isHostMsg(p))S.torch=false},
+  mic(p,d){p.mic=!!d.v},
+  sd(p,d){vcDesc(p,d)},
+  ic(p,d){const v=p.vc;if(!v||typeof d.c!=='string'||d.c.length>2000)return;let c;try{c=JSON.parse(d.c)}catch(_){return}if(v.pc&&v.pc.remoteDescription)v.pc.addIceCandidate(c).catch(()=>{});else if(v.cq.length<40)v.cq.push(c)},
+  au(p,d){vcPlay(p,d)},
+  vo(p,d){if(NET.game&&NET.host&&!p.dead)heard(Math.max(1,Math.min(3,d.l|0)),nn(d.x),nn(d.y),CLOS[d.c]||null,!!d.e)},
+  vr(p){if(NET.game&&isHostMsg(p))vrMark()},
   nz(p,d){if(NET.game&&NET.host)noise(nn(d.x),nn(d.y),nn(d.r,0,9))},
   door(p,d){const D=DOORS[d.i];if(!D||!NET.game||D.locked)return;D.goal=NET.dg[d.i]=d.g?1:0;D.slam=d.s?1:0;sfx.creak(posA(D.hx,D.hz),.6)},
   clo(p,d){const c=CLOS[d.i];if(!c||!NET.game)return;c.goal=NET.cg[d.i]=d.g?1:0;sfx.creak(posA(c.fx,c.fz),.7)},
@@ -3699,24 +3722,132 @@ function corpseTick(p,dt){const A=p.av,g=A.g,D=A.die;A.tag.visible=false;if(A.he
   if(u>=1&&!D.hit){D.hit=true;if(p!==NET.my)sfx.knock(posA(D.x,D.y),.9)}}
 function corpseOf(p,x,y,a){if(p.av)p.av.die={t:0,x,y,a}}
 /* ---- con la finestra nascosta il gioco va avanti lo stesso, sennò si fermerebbe per tutti ---- */
-let NW=null;try{NW=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));NW.onmessage=()=>{if(document.hidden&&NET.game&&S&&phase!=='end'){for(let i=0;i<2&&NET.game;i++)update(.05)}}}catch(_){}
+let NW=null;try{NW=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));NW.onmessage=()=>{if(document.hidden&&NET.game&&S&&phase!=='end'){for(let i=0;i<2&&NET.game;i++)update(.05);micTick(.1);vcTick(.1)}else if(document.hidden&&NET.on)vcTick(.1)}}catch(_){}
 /* ---- pannello nel menu ---- */
 function netTab(){const b=document.querySelector('#tabs [data-t=net]');if(b&&phase==='menu')b.click()}
 function renderNet(){const el=$('netbox');if(!el)return;const note=NET.note?`<p class="nnote ${NET.warn?'warn':''}" role="status">${esc(NET.note)}</p>`:'';
   if(NET.on){const L=[{id:NET.id,ch:curPG(),me:1},...NET.pl.values()].sort((a,b)=>a.id-b.id);
-    el.innerHTML=`<p class="tip">Codice della stanza</p><div class="ncode"><b>${esc(NET.code)}</b></div><p class="tip">Dillo a chi vuoi far entrare: apre il gioco, va su «Insieme» e scrive questo codice. Per parlarvi mentre giocate fate una chiamata.</p>
+    el.innerHTML=`<p class="tip">Codice della stanza</p><div class="ncode"><b>${esc(NET.code)}</b></div><p class="tip">Dillo a chi vuoi far entrare: apre il gioco, va su «Insieme» e scrive questo codice. In partita le voci si sentono come nella realtà: più siete lontani, più si affievoliscono. Con le cuffie si sente meglio.</p><div class="row"><button data-mic></button></div><p class="tip" data-micnote role="status"></p>
       <div class="cards nl">${L.map(p=>`<div class="pc ${p.me?'sel':''}"><b>${p.ch.n}</b><span>${p.me?'tu':p.lv?'livello '+p.lv:''}${p.id===NET.hid?(p.me?' · ospiti la stanza':' · ospita la stanza'):''}</span></div>`).join('')}${L.length<4?`<div class="pc nempty"><b>${4-L.length===1?'Un posto libero':(4-L.length)+' posti liberi'}</b><span>in attesa…</span></div>`:''}</div>
       <p class="tip">${NET.host?'Scegli casa e difficoltà nella scheda «Partita», poi premi Inizia: parte per tutti.':MAPS[NET.mp||0].name+', difficoltà: '+DIFF[NET.df==null?1:NET.df].n+'. La partita parte quando chi ospita preme Inizia.'} Puoi cambiare personaggio nella scheda «Personaggio».</p>${note}<div class="row"><button id="nleave">Esci dalla stanza</button></div>`}
   else el.innerHTML=NET.busy?`${note}<div class="row"><button id="ncancel">Annulla</button></div>`:
     `<p class="tip">Fino a 4 giocatori nella stessa casa, ognuno dal suo telefono o computer. Le prove e il diario sono di tutta la squadra.</p>${note}
       <div class="row"><button id="nnew" class="ngo">Crea una stanza</button></div><p class="tip">Oppure scrivi il codice di 4 cifre di chi ha creato la stanza:</p>
       <form id="njoin" class="njoin"><input id="ncodein" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0000" aria-label="Codice della stanza" value="${esc(NET.pre||'')}"><button>Entra</button></form>`;
-  $('play').disabled=NET.on&&!NET.host;$('play').textContent=NET.on?(NET.host?'Inizia insieme':'Aspetta chi ospita'):'Inizia partita'}
+  micLabel();$('play').disabled=NET.on&&!NET.host;$('play').textContent=NET.on?(NET.host?'Inizia insieme':'Aspetta chi ospita'):'Inizia partita'}
 $('netbox').addEventListener('click',e=>{const id=e.target.id;initAudio();
   if(id==='nnew')netConnect({t:'new',ch:curPG().k});else if(id==='nleave')netLeave();else if(id==='ncancel')netCancel();});
 $('netbox').addEventListener('input',e=>{if(e.target.id==='ncodein')NET.pre=e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,4)});
 $('netbox').addEventListener('submit',e=>{e.preventDefault();initAudio();const c=(NET.pre||'').trim();if(c.length!==4){netMsg('Il codice ha 4 cifre.',1);return}netConnect({t:'join',code:c,ch:curPG().k})});
 $('netbox').addEventListener('keydown',e=>e.stopPropagation());
+
+/* ================= microfono: la voce di chi gioca =================
+   Il suono del microfono si misura qui, sul dispositivo: niente registrazioni e niente riconoscimento delle parole.
+   Contano quanto forte si parla (1 sussurro, 2 voce, 3 urlo), per quanto tempo e a che distanza sta l'entità. */
+const MIC={on:false,busy:false,note:'',stream:null,src:null,an:null,buf:null,s:-90,f:-62,norm:-32,lv:0,sp:0,sil:9,ev:0,mx:0};
+async function micOn(){if(MIC.on||MIC.busy)return;initAudio();const no=t=>{MIC.busy=false;MIC.note=t;SET.mic=false;save();micLabel()};
+  if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){no('Questo browser non permette di usare il microfono.');return}
+  MIC.busy=true;MIC.note='Il browser ti chiede il permesso: scegli «Consenti».';micLabel();let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}})}
+  catch(e){no(e&&e.name==='NotFoundError'?'Non trovo nessun microfono collegato.':e&&e.name==='NotAllowedError'?'Permesso negato: consenti il microfono dalle impostazioni del browser e riprova.':'Il microfono non parte: forse lo sta usando un\'altra applicazione.');return}
+  AC.resume&&AC.resume();const src=AC.createMediaStreamSource(st),hp=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),an=AC.createAnalyser();hp.type='highpass';hp.frequency.value=130;lp.type='lowpass';lp.frequency.value=3800;an.fftSize=1024;src.connect(hp).connect(lp).connect(an);
+  Object.assign(MIC,{on:true,busy:false,note:'',stream:st,src,an,buf:new Float32Array(1024),s:-90,f:-55,lv:0,sp:0,sil:9});
+  const tr=st.getAudioTracks()[0];if(tr)tr.onended=()=>micOff(true);SET.mic=true;save();vcMine();micLabel()}
+function micOff(keep){if(!MIC.on)return;MIC.on=false;MIC.lv=0;MIC.stream.getTracks().forEach(t=>{t.onended=null;t.stop()});try{MIC.src.disconnect()}catch(_){}MIC.stream=MIC.src=MIC.an=null;MIC.note='';if(!keep){SET.mic=false;save()}vcMine();micLabel()}
+const micToggle=()=>MIC.on?micOff():micOn();
+function micLabel(){document.querySelectorAll('[data-mic]').forEach(b=>{b.textContent=MIC.busy?'Aspetto il permesso…':MIC.on?'Spegni il microfono':'Accendi il microfono';b.classList.toggle('mon',MIC.on)});document.querySelectorAll('[data-micnote]').forEach(p=>p.textContent=MIC.note);$('mic').hidden=!MIC.on}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-mic]'))micToggle()});
+function micTick(dt){if(!MIC.on||!MIC.an)return;MIC.an.getFloatTimeDomainData(MIC.buf);let q=0;for(const v of MIC.buf)q+=v*v;const db=Math.max(-90,10*Math.log10(q/MIC.buf.length+1e-9));
+  MIC.s+=(db-MIC.s)*Math.min(1,dt*(db>MIC.s?22:7));const s=MIC.s,on=s>MIC.f+17-SET.ms&&s>-64+(5-SET.ms);
+  // il rumore di fondo della stanza si impara da solo
+  if(s<MIC.f)MIC.f+=(s-MIC.f)*Math.min(1,dt*3);else MIC.f+=dt*(on?(MIC.sp>9?2:0):2.5);MIC.f=Math.max(-80,Math.min(-28,MIC.f));
+  if(on){MIC.norm+=(Math.max(-46,Math.min(-18,s))-MIC.norm)*Math.min(1,dt*.1);MIC.lv=s>MIC.norm+9||s>-9?3:s<MIC.norm-9?1:2;MIC.mx=Math.max(MIC.sp>0?MIC.mx:0,MIC.lv);MIC.sp+=dt;MIC.sil=0;MIC.ev-=dt;if(MIC.ev<=0&&MIC.sp>.12){MIC.ev=.4;speak(MIC.lv,false)}}
+  else{MIC.sil+=dt;if(MIC.sil>.18)MIC.lv=0;if(MIC.sil>.8&&MIC.sp>0){if(MIC.sp>.3)speak(MIC.mx,true);MIC.sp=0;MIC.ev=0}}
+  if((MIC.hud=(MIC.hud||0)+1)%4===0){const c='l'+MIC.lv;if($('mic').className!==c)$('mic').className=c;if(phase==='menu')$('micm').style.width=Math.max(0,Math.min(100,(s+75)*1.6))+'%'}}
+// come reagisce ogni entità: v quanto lontano ti sente, g quanto si agita, p quanto spesso risponde, w effetto dei sussurri, h effetto delle urla
+const VOX={lam:{v:1.4,g:1.2,p:.75,t:'risponde quasi sempre, meglio ancora se hai una radio accesa.'},dam:{v:1,g:1,p:.4,h:2,t:'non sopporta chi urla.'},poz:{v:2.4,g:.8,p:.45,t:'ti sente anche dall\'altra parte della casa.'},
+  omb:{v:1.2,g:1.8,p:.12,t:'non risponde quasi mai, ma parlare la attira moltissimo.'},sal:{v:1,g:1,p:.65,w:-1.5,h:2.5,t:'i sussurri lo calmano, le urla lo fanno infuriare.'},cus:{v:1,g:1.3,p:0,t:'ascolta tutto e non risponde mai.'},
+  luc:{v:1,g:1,p:.55,t:'risponde spegnendo le luci.'},pen:{v:0,g:0,p:0,t:'è sordo alla voce: non risponde e non ti sente nemmeno a caccia.'}};
+const vox=()=>VOX[S.type.id]||VOX.lam,VR=[0,2.6,7.5,15];
+function speak(l,end){if(!S||S.done||S.dead||S.dying||phase==='menu'||phase==='end'||phase==='loading'||!NET.game&&phase!=='play')return;const C=S.closet,x=C?C.fx:S.px,y=C?C.fz:S.py;if(roomAt(x,y)==='g')return;
+  if(NET.game&&!NET.host)nsend({k:'vo',l,x:+x.toFixed(2),y:+y.toFixed(2),c:C?CLOS.indexOf(C):-1,e:end?1:0},NET.hid);else heard(l,x,y,C,end)}
+// lo calcola solo chi ospita
+function heard(l,x,y,C,end){S.vSay=S.t;const V=vox(),r=VR[l]*V.v;if(!r)return;const d=dist(S.gx,S.gy,x,y);if(d*(1+.3*occl(x,y,S.gx,S.gy))>r)return;
+  if(S.hunt>0){const A=S.ai;if(end||!A||A.m==='chase')return;noise(x,y,99);if(C&&S.type.clo!==0)A.vc=C;return}
+  if(end){if(S.vrT<=0&&!(S.pre>0)&&Math.random()<V.p*(.65+S.va/220)){S.vrT=rnd(8,14);S.vRep=rnd(.5,1.6);S.vX=x;S.vY=y}return}
+  const q=l===1?(V.w||.6):l===2?2:6*(V.h||1);S.va=Math.max(0,Math.min(100,S.va+q*V.g*(1-.5*d/r)));if(l===3)S.vF=V.h||1}
+// attenzione dell'entità: sale se parli, cala nel silenzio
+function voiceMind(dt){S.va=Math.max(0,S.va-dt*1.5);S.vrT-=dt;if(S.pre>0||S.hunt>0){S.vRep=0;return}if(S.vRep>0&&(S.vRep-=dt)<=0)voiceReply()}
+function voiceReply(){const T=S.type,k=T.id,p=posA(S.gx,S.gy),g=roomAt(S.gx,S.gy);S.vRep=0;vrMark();if(NET.game)nsend({k:'vr'});
+  emfSpot(S.gx,S.gy,has('E')&&Math.random()<.3?5:pick([2,3]));
+  if(k==='luc'&&LON[g]){LON[g]=false;LF[g]=0;applyRoom(g);sfx.click(p)}
+  else if(k==='lam')sfx.whisper(p);else if(k==='dam'){sfx.breath(p,1);S.flick=.8}else if(k==='sal'){sfx.knock(p,.6);sfx.creak(p,1)}else if(k==='omb')sfx.breath(p,1.2);else sfx.knock(p,1);
+  // e si avvicina a chi ha parlato
+  if(!T.stay&&Math.random()<.6){const q=pathM(S.gx,S.gy,S.vX,S.vY);if(q.length){S.gpath=q;S.gwait=0}}}
+function vrMark(){S.vUp=S.t+7;S.radioT=Math.min(S.radioT,rnd(.1,.6));objDone('voce',1)}
+
+/* ================= voce tra i giocatori =================
+   Collegamento diretto tra i dispositivi; se la rete non lo permette, la voce passa dal server delle stanze a qualità ridotta. */
+const RTCC={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+const myTrack=()=>MIC.on&&MIC.stream?MIC.stream.getAudioTracks()[0]||null:null;
+function vcMine(){for(const p of NET.pl.values())if(p.vc&&p.vc.tr)p.vc.tr.sender.replaceTrack(myTrack()).catch(()=>{});if(NET.on)nsend({k:'mic',v:MIC.on?1:0});vcRelay()}
+function vcOpen(p){initAudio();if(!AC)return null;const G=AC.createGain(),L=AC.createBiquadFilter(),P=mkPan(),C=AC.createDynamicsCompressor();G.gain.value=0;L.type='lowpass';L.frequency.value=12000;C.threshold.value=-30;C.ratio.value=4;const I=AC.createGain();I.gain.value=1.8;I.connect(C).connect(L).connect(G).connect(P);P.end.connect(voxBus);
+  const v=p.vc={I,G,L,P,pc:null,tr:null,ok:false,t0:performance.now(),cq:[],at:0,oT:0,o:0};if(NET.id<p.id&&window.RTCPeerConnection)vcPeer(p,true);return v}
+function vcPeer(p,offer){const v=p.vc,pc=v.pc=new RTCPeerConnection(RTCC);
+  pc.onicecandidate=e=>{if(e.candidate&&p.vc===v)nsend({k:'ic',c:JSON.stringify(e.candidate)},p.id)};
+  pc.onconnectionstatechange=()=>{if(p.vc!==v)return;v.ok=pc.connectionState==='connected';if(!v.ok&&pc.connectionState==='failed')v.t0=-1e9;vcRelay()};
+  pc.ontrack=e=>{const st=new MediaStream([e.track]);v.el=new Audio();v.el.muted=true;v.el.srcObject=st;v.el.play&&v.el.play().catch(()=>{});v.src=AC.createMediaStreamSource(st);v.src.connect(v.I)};
+  if(offer){v.tr=pc.addTransceiver('audio',{direction:'sendrecv'});v.tr.sender.replaceTrack(myTrack()).catch(()=>{});pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>nsend({k:'sd',t:'offer',s:pc.localDescription.sdp},p.id)).catch(()=>{})}
+  return pc}
+function vcClose(p){const v=p.vc;if(!v)return;p.vc=null;if(v.pc){v.pc.onicecandidate=v.pc.onconnectionstatechange=v.pc.ontrack=null;v.pc.close()}if(v.el)v.el.srcObject=null;try{v.src&&v.src.disconnect();v.P.end.disconnect()}catch(_){}vcRelay()}
+async function vcDesc(p,d){if(!window.RTCPeerConnection)return;const s={type:d.t==='offer'?'offer':'answer',sdp:String(d.s).slice(0,12000)};
+  try{if(s.type==='offer'){if(NET.id<p.id)return;if(p.vc&&p.vc.pc)vcClose(p);const v=p.vc||vcOpen(p);if(!v)return;const pc=vcPeer(p,false);await pc.setRemoteDescription(s);v.tr=pc.getTransceivers()[0];v.tr.direction='sendrecv';await v.tr.sender.replaceTrack(myTrack());await pc.setLocalDescription(await pc.createAnswer());nsend({k:'sd',t:'answer',s:pc.localDescription.sdp},p.id);vcCand(v)}
+    else{const v=p.vc;if(v&&v.pc&&v.pc.signalingState==='have-local-offer'){await v.pc.setRemoteDescription(s);vcCand(v)}}}catch(_){}}
+function vcCand(v){for(const c of v.cq.splice(0))v.pc.addIceCandidate(c).catch(()=>{})}
+// volume, muri e direzione. I vivi non sentono i morti; i morti sentono tutti
+let vcT=0;
+function vcTick(dt){if(!NET.on)return;vcT-=dt;const chk=vcT<=0;if(chk)vcT=.5;
+  for(const p of NET.pl.values()){if(chk){const want=MIC.on||p.mic;if(want&&!p.vc)vcOpen(p);else if(!want&&p.vc)vcClose(p)}const v=p.vc;if(!v)continue;
+    let g=1,f=12000;const game=NET.game&&S&&phase!=='end'&&phase!=='menu';
+    if(game){if(p.dead&&!S.dead)g=0;else if(!(p.dead&&S.dead)){const d=dist(p.px,p.py,S.px,S.py);v.oT-=dt;if(v.oT<=0){v.oT=.2;v.o=occl(p.px,p.py)}g=voxG(d,v.o);f=Math.max(500,12000*Math.pow(.45,v.o)/(1+d*.08));if(d>.4)setPan(v.P,p.px,p.py)}}
+    v.g=g;v.G.gain.value+=(g-v.G.gain.value)*Math.min(1,dt*7);v.L.frequency.value+=(f-v.L.frequency.value)*Math.min(1,dt*7)}
+  if(chk)vcRelay()}
+const voxG=(d,o)=>Math.pow(.72,o)/(1+Math.pow(d/3,1.7))*Math.max(0,Math.min(1,(17-d)/6));
+/* ---- strada di riserva: 8 kHz, solo mentre si parla ---- */
+let VRL=null;
+const vcNeed=()=>[...NET.pl.values()].filter(p=>p.vc&&!p.vc.ok&&performance.now()-p.vc.t0>7000);
+function vcRelay(){const on=NET.on&&MIC.on&&vcNeed().length>0;if(on&&!VRL&&AC.createScriptProcessor){const n=AC.createScriptProcessor(4096,1,1),z=AC.createGain();z.gain.value=0;MIC.src.connect(n);n.connect(z).connect(AC.destination);VRL={n,z,src:MIC.src};n.onaudioprocess=vcChunk}
+  else if(!on&&VRL){VRL.n.onaudioprocess=null;try{VRL.src.disconnect(VRL.n)}catch(_){}VRL.n.disconnect();VRL=null}}
+function vcChunk(e){if(!MIC.on||MIC.sil>.45)return;const a=e.inputBuffer.getChannelData(0),k=AC.sampleRate/8000,n=Math.floor(a.length/k);let s='';
+  for(let i=0;i<n;i++){let q=0,c=0;for(let j=Math.floor(i*k);j<Math.floor((i+1)*k);j++){q+=a[j];c++}q=Math.max(-1,Math.min(1,q/(c||1)));const m=Math.log(1+255*Math.abs(q))/Math.log(256);s+=String.fromCharCode(Math.round((q<0?-m:m)*127)+128)}
+  const L=vcNeed(),d={k:'au',d:btoa(s)};if(L.length===NET.pl.size)nsend(d);else for(const p of L)nsend(d,p.id)}
+function vcPlay(p,d){const v=p.vc;if(!v||v.ok||!AC||typeof d.d!=='string'||d.d.length>4000)return;let s;try{s=atob(d.d)}catch(_){return}if(s.length<80)return;const b=AC.createBuffer(1,s.length,8000),o=b.getChannelData(0);
+  for(let i=0;i<s.length;i++){const m=(s.charCodeAt(i)-128)/127;o[i]=Math.sign(m)*(Math.pow(256,Math.abs(m))-1)/255}
+  const t=AC.currentTime;if(v.at<t+.02)v.at=t+.13;if(v.at-t>.7)return;const n=AC.createBufferSource();n.buffer=b;n.connect(v.I);n.start(v.at);v.at+=b.duration;v.rx=(v.rx||0)+1}
+
+/* ================= musica del menu =================
+   Brano originale, suonato nota per nota dal browser: un carillon in re minore sopra un tappeto di archi. */
+const MUS={g:null,bar:0,t:0},mHz=n=>440*Math.pow(2,(n-69)/12);
+const MCH=[[38,57,62,65],[34,58,62,65],[31,55,58,62],[33,57,61,64],[38,57,62,65],[41,57,60,65],[39,55,58,63],[33,55,61,64],[34,58,62,65],[31,55,58,62],[38,57,62,65],[40,55,58,64],[31,55,58,62],[38,57,62,65],[39,55,58,63],[33,55,61,64]];
+// ogni battuta: [inizio in quarti, durata, nota]
+const MML=[[[0,1,81],[1,.5,77],[1.5,.5,76],[2,1,74]],[[0,2,77]],[[0,1,79],[1,.5,82],[1.5,.5,81],[2,1,79]],[[0,3,81]],[[0,1,86],[1,.5,81],[1.5,.5,82],[2,1,81]],[[0,1.5,84],[1.5,.5,81],[2,1,77]],[[0,1,79],[1,1,75],[2,1,70]],[[0,3,73]],
+  [[0,.5,74],[.5,.5,77],[1,1,82],[2,1,81]],[[0,2,79],[2,1,74]],[[0,1,77],[1,1,76],[2,1,74]],[[0,1.5,76],[1.5,.5,79],[2,1,82]],[[0,1,81],[1,1,79],[2,1,74]],[[0,2,77]],[[0,1,75],[1,.5,79],[1.5,.5,77],[2,1,75]],[[0,1,73],[1,1,76],[2,1,69]]];
+function musInit(){const g=MUS.g=AC.createGain();g.gain.value=0;g.connect(musBus);const r=AC.createConvolver(),len=AC.sampleRate*(TOUCH?1.8:3)|0,b=AC.createBuffer(2,len,AC.sampleRate);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let q=0;for(let i=0;i<len;i++){const k=i/len;q+=((Math.random()*2-1)-q)*(.5-.35*k);d[i]=q*Math.pow(1-k,2.6)}}r.buffer=b;MUS.rv=AC.createGain();MUS.rv.gain.value=.5;MUS.rv.connect(r);r.connect(g);
+  MUS.pad=AC.createBiquadFilter();MUS.pad.type='lowpass';MUS.pad.frequency.value=520;MUS.pad.connect(g);MUS.pad.connect(MUS.rv)}
+function musBell(f,t,v){for(const[m,a,d]of[[1,1,2.6],[2.01,.32,1.5],[4.18,.13,.6]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(MUS.g);g.connect(MUS.rv);o.start(t);o.stop(t+d+.05)}}
+function musPad(f,t,d,v,ty){const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;o.detune.value=rnd(-7,7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(v*.8,t+d*.8);g.gain.linearRampToValueAtTime(0,t+d*1.25);o.connect(g).connect(MUS.pad);o.start(t);o.stop(t+d*1.25+.05)}
+function musTick(dt){if(!AC||AC.state!=='running')return;const on=phase==='menu'&&!document.hidden;if(!MUS.g){if(!on)return;musInit()}
+  const g=MUS.g.gain;g.value+=((on?1:0)-g.value)*Math.min(1,dt*(on?.7:2.2));if(!on){if(g.value<.01){MUS.t=0;MUS.bar=0}return}
+  const B=60/66,now=AC.currentTime;if(MUS.t<now-.2)MUS.t=now+.25;
+  while(MUS.t<now+.6){const i=MUS.bar%16,pass=(MUS.bar/16|0)%3,c=MCH[i],t=MUS.t,L=3*B;
+    musPad(mHz(c[0]),t,L,.17,'triangle');musPad(mHz(c[0]+12),t,L,.05,'sawtooth');for(const n of c.slice(1))musPad(mHz(n),t,L,.045,'sawtooth');
+    for(const[s,,n]of MML[i]){if(pass===1&&Math.random()<.3)continue;musBell(mHz(n-(pass===2?12:0))*(Math.random()<.06?.985:1),t+s*B+rnd(0,.02),pass===2?.075:.095)}
+    if(pass!==1&&i%2)musBell(mHz(c[1+(i>>1)%3]+12),t+2.5*B,.03);
+    MUS.bar++;MUS.t+=L*(i===7||i===15?1.06:1)}}
+
+// la musica può partire solo dopo un primo tocco o tasto
+for(const e of['pointerdown','keydown'])addEventListener(e,()=>{initAudio();if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume()},{passive:true});
 
 /* ================= avvio partita ================= */
 // una costruzione alla volta: chi arriva dopo aspetta quella in corso
@@ -3724,7 +3855,7 @@ let EMQ=Promise.resolve();
 function ensureMap(i){return EMQ=EMQ.catch(()=>{}).then(()=>makeMap(i))}
 async function makeMap(i){if(CUR===i)return;showLoading('Preparo la mappa…');lprog(.3,'Costruisco '+MAPS[i].name+'…');await nextFrame();buildHouse(i);applyGraphics();lprog(.8,'Accendo le luci…');await nextFrame();R.compile(scene,cam);lprog(1);await nextFrame();hideLoading()}
 async function startGame(cfg){
-  initAudio();AC&&AC.resume&&AC.resume();
+  initAudio();AC&&AC.resume&&AC.resume();if(SET.mic)micOn();
   await ensureMap(cfg&&MAPS[cfg.map]?cfg.map|0:cfg?0:SET.map);
   if(cfg){if(phase==='end')toMenu();if(!NET.on)return}
   newGame(cfg);if(cfg)netBegin();warmup();
@@ -3748,7 +3879,7 @@ function dynRes(now){if(phase!=='play'){DR.n=0;DR.t0=now;DR.low=DR.high=0;return
   if(now-DR.last>6000){if(DR.low>=2&&DR.s>fl){ns=Math.max(fl,DR.s-.1);DR.cap=ns}else if(DR.high>=3&&DR.s<1){ns=Math.min(1,DR.s+.1)}}
   if(ns!==DR.s){DR.last=now;DR.low=DR.high=0}
   if(ns!==DR.s){DR.s=ns;R.setPixelRatio(Math.min(devicePixelRatio,(QUAL[SET.q]||QUAL.alta).pr*(TOUCH?.8:1))*DR.s);resize()}}
-function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;micTick(dt);musTick(dt);vcTick(dt);
   if(phase==='menu')renderMenu(dt);
   else if(S&&phase!=='loading'){if(phase==='play'||NET.game&&phase!=='end')update(dt);if(phase==='play'||NET.game&&phase!=='end')objTick(dt);viewTick();render()}
   if(SET.gr&&!reduce&&(gT++%3===0))grain();
@@ -3770,7 +3901,7 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={LOOKS,GL3,needLook,appTick,ghost,NET,findCursed,placeCursed,wallSpot,topSpot,startCurse,caught,netDead,CLOSf:()=>CLOS,toggleCloset,toggleDoor,useTool,renderMenuUI,openJournal,closeJournal,interact,itemAtAim,pickUp,solvable,newGame,EV,cam,GRIPS,T3,get CH3D(){return CH3D},hand,rebake(i){const r=CH3D[curPG().k];const f=bakeFPArm(r.M,n=>{let b=null;r.M.traverse(o=>{if(o.isBone&&o.name.replace(/^mixamorig:?/,'')===n)b=o});return b},curPG().k,i);if(!f)return'no';if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp=f;f.userData.m=f.userData.m.filter(Boolean);attachFP3D();return'ok'},get MD(){return M},AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
+  if(location.search.includes('debug'))window.__naomi={MIC,VOX,MUS,heard,speak,voiceReply,huntRate,vcRelay,voxG,musTick,get AC(){return AC},get TAB(){return TAB},blocked,pressTool:useTool,TYPES,LOOKS,GL3,needLook,appTick,ghost,NET,findCursed,placeCursed,wallSpot,topSpot,startCurse,caught,netDead,CLOSf:()=>CLOS,toggleCloset,toggleDoor,useTool,renderMenuUI,openJournal,closeJournal,interact,itemAtAim,pickUp,solvable,newGame,EV,cam,GRIPS,T3,get CH3D(){return CH3D},hand,rebake(i){const r=CH3D[curPG().k];const f=bakeFPArm(r.M,n=>{let b=null;r.M.traverse(o=>{if(o.isBone&&o.name.replace(/^mixamorig:?/,'')===n)b=o});return b},curPG().k,i);if(!f)return'no';if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp=f;f.userData.m=f.userData.m.filter(Boolean);attachFP3D();return'ok'},get MD(){return M},AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});
 }

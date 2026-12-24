@@ -51,3 +51,8 @@ Il piano gratuito si addormenta dopo un po' senza giocatori: la prima stanza pu�
 Se il gioco cambia indirizzo, aggiungi la variabile `ORIGINS` con il nuovo indirizzo.
 
 Prova sul PC: in `server/` esegui `npm install`, `npm start` e, in un'altra finestra, `npm test`.
+
+## Microfono e voce
+
+Il microfono è facoltativo. Il gioco misura solo quanto forte e per quanto si parla, senza registrare e senza riconoscere le parole.
+Tra i giocatori la voce viaggia con un collegamento diretto (WebRTC, con i server STUN di Google e Cloudflare per trovarsi). Se la rete non lo permette, passa dal server delle stanze a qualità ridotta.
