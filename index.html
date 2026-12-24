@@ -192,13 +192,14 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 .ev span:last-child{font-size:13px;color:var(--dim)}
 .ev.y{border-color:var(--acc)}.ev.y span:last-child{color:var(--acc)}
 #jmsg{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--acc);background:rgba(134,214,203,.07);font-size:15px}#jmsg.warn{border-color:#e0a96d;color:#e0a96d}
-.ev.n{opacity:.55;text-decoration:line-through}
+.ev.n{opacity:.6}.ev.n span:first-child{text-decoration:line-through;text-decoration-thickness:2px}
+.evr{display:flex;gap:6px;margin-bottom:6px}.evr .ev{flex:1;min-width:0;margin:0}.evx{flex:none;width:44px;padding:0;color:var(--dim)}.evx.on{border-color:#e08a6d;color:#e08a6d;background:#2c1713}
 .ents{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px}
 .ent{text-align:left;padding:10px 12px;display:block;width:100%}
 .ent b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:20px;display:block}
 .ent p{margin:2px 0 0;font:400 14px/1.4 Karla,sans-serif;color:var(--dim)}
 .ent .tags{font-size:13px;color:var(--ink);margin-top:4px}
-.ent.off{opacity:.3}
+.ent.off{opacity:.45}.ent.off.pick{opacity:.8}
 .ent.pick{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset;background:#13302c}
 #end{background:rgba(5,7,7,.94)}
 #end h1{font-size:clamp(34px,6vw,56px)}
@@ -411,7 +412,7 @@ body.touch #whisper{top:30%}
   <div id="journal" class="ov" hidden>
     <div class="card">
       <h2>Diario di Naomi</h2>
-      <p class="tip">Servono 3 prove per riconoscere un'entità: con 2 ne restano sempre almeno due possibili. Clicca una prova per segnarla trovata (solo dopo averla vista) o esclusa. Con 3 prove scegli l'entità, poi torna in giardino e apri il cancello.</p>
+      <p class="tip">Tocca una prova per segnarla trovata (dopo averla vista), oppure ✕ per sbarrarla; tocca di nuovo per togliere il segno. Puoi scegliere l'entità quando vuoi, ma solo 3 prove ti danno la certezza. Poi torna in giardino e apri il cancello.</p>
       <p id="jmsg" role="status"></p>
       <div class="jg">
         <div id="evlist"></div>
@@ -2079,7 +2080,18 @@ const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2];
 function clearWorld(){if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
 function worldItem(id,q=1){const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(q<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(LIE[id],0,0);c.visible=true;h.add(c);
   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});h.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);h.userData.off=-b.min.y;scene.add(h);return h}
-const supRay=new THREE.Raycaster();
+const supRay=new THREE.Raycaster(),_sa=new THREE.Vector3(),_sd=new THREE.Vector3();
+// superfici vere: niente aloni, ombre dipinte o oggetti che si muovono
+const supHits=(o,d,far)=>{supRay.set(o,d);supRay.far=far;return supRay.intersectObject(house,true).filter(h=>h.face&&!h.object.userData.dyn&&h.object.material.depthWrite!==false&&h.object.visible)};
+const faceY=h=>_sd.copy(h.face.normal).transformDirection(h.object.matrixWorld).y;
+// altezza del primo piano d'appoggio sotto il punto (0 = pavimento)
+function supAt(x,y,z){const h=supHits(_sa.set(x,y,z),new THREE.Vector3(0,-1,0),y+.02).find(h=>faceY(h)>.7);return h?Math.max(0,h.point.y):0}
+// un mobile basso ferma l'oggetto solo se l'oggetto arriva di lato: da sopra ci si appoggia
+function itemBlocked(it,nx,nz,r){if(!blocked(nx,nz,r))return false;if(it.y<.15)return true;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(solidM(nx+i*r,nz+j*r))return true;
+  for(const d of DOORS)if(doorHits(d,doorAng(d),nx,nz,r))return true;
+  const dx=nx-it.x,dz=nz-it.z,l=Math.hypot(dx,dz);if(l>1e-5&&supHits(_sa.set(it.x,it.y+.03,it.z),new THREE.Vector3(dx/l,0,dz/l),l+r).length)return true;
+  return supAt(nx,it.y+.05,nz)<.15}
 function dropTool(force){
   if(S.dead)return;
   if(S.hidden)return;if(S.tool<0){say('Non hai niente in mano');return}
@@ -2087,8 +2099,13 @@ function dropTool(force){
   const q=takeQ(id),m=worldItem(id,q);cam.updateMatrixWorld();const dir=new THREE.Vector3();cam.getWorldDirection(dir);
   const it={id,mesh:m,x:S.px+dir.x*.35,y:S.eye-.25,z:S.py+dir.z*.35,vx:0,vy:0,vz:0,sp:0,rest:false,sup:0,u:uid(),o:S.own[id]||NET.id,q,r:id===9?CRU_R():0};
   if(blocked(it.x,it.z,.08)){it.x=S.px;it.z=S.py}
-  if(force){it.vx=dir.x*5.2;it.vy=dir.y*5.2+1.4;it.vz=dir.z*5.2;it.sp=rnd(6,12)*(Math.random()<.5?-1:1);sfx.zip()}
-  else{supRay.set(cam.position,dir);supRay.far=1.7;const h=supRay.intersectObject(house,true).find(x=>x.face&&Math.abs(x.face.normal.clone().transformDirection(x.object.matrixWorld).y)>.7);
+  let h=supHits(cam.position,dir,2)[0];
+    // mirando il bordo o il fianco di un mobile basso, l'oggetto va sul piano sopra
+    if(h&&Math.abs(faceY(h))<=.7){const l=Math.hypot(dir.x,dir.z)||1,X=h.point.x+dir.x/l*.12,Z=h.point.z+dir.z/l*.12,Y=supAt(X,Math.min(1.6,h.point.y+.6),Z);h=Y>.15&&Y>h.point.y-.06?{point:{x:X,y:Y,z:Z}}:null}
+    else if(h&&faceY(h)<0)h=null;
+  // mirando un mobile vicino l'oggetto ci va sopra, anche se lo si lancia
+  if(force&&!(h&&h.point.y>.15&&h.point.y<1.6)){it.vx=dir.x*5.2;it.vy=dir.y*5.2+1.4;it.vz=dir.z*5.2;it.sp=rnd(6,12)*(Math.random()<.5?-1:1);sfx.zip()}
+  else{
     if(h&&h.point.y<1.6){it.x=h.point.x;it.z=h.point.z;it.y=h.point.y;it.sup=h.point.y;it.rest=true}else{it.vy=-.5;it.vx=dir.x*.6;it.vz=dir.z*.6}
     sfx.click()}
   m.rotation.y=-S.a;m.position.set(it.x,it.y+m.userData.off,it.z);S.items.push(it);netItem(it);
@@ -2108,10 +2125,10 @@ function cruStopsHunt(){const it=S.items.find(o=>o.id===9&&o.rest&&o.q>0&&dist(S
 function moveItems(dt){
   for(const it of S.items){if(it.rest)continue;const r=.07;
     it.vy-=9.8*dt;let nx=it.x+it.vx*dt,nz=it.z+it.vz*dt;
-    if(blocked(nx,it.z,r)){it.vx*=-.35;nx=it.x;if(Math.abs(it.vx)>.6)sfx.knock(posA(it.x,it.z),.25)}
-    if(blocked(it.x,nz,r)){it.vz*=-.35;nz=it.z;if(Math.abs(it.vz)>.6)sfx.knock(posA(it.x,it.z),.25)}
-    it.x=nx;it.z=nz;it.y+=it.vy*dt;
-    if(it.y<=it.sup){it.y=it.sup;if(it.vy<-1.2)burst(.08,700,2,.25,posA(it.x,it.z));it.vy*=-.28;it.vx*=.6;it.vz*=.6;it.sp*=.5;
+    if(itemBlocked(it,nx,it.z,r)){it.vx*=-.35;nx=it.x;if(Math.abs(it.vx)>.6)sfx.knock(posA(it.x,it.z),.25)}
+    if(itemBlocked(it,it.x,nz,r)){it.vz*=-.35;nz=it.z;if(Math.abs(it.vz)>.6)sfx.knock(posA(it.x,it.z),.25)}
+    it.x=nx;it.z=nz;if(it.vy<=0)it.sup=supAt(nx,it.y+.05,nz);it.y+=it.vy*dt;
+    if(it.y<=it.sup){it.y=it.sup;if(it.vy<-1.2)burst(.08,700,2,.25,posA(it.x,it.z));{const top=it.sup>.15;it.vy*=top?-.12:-.28;it.vx*=top?.15:.6;it.vz*=top?.15:.6;it.sp*=top?.15:.5}
       if(Math.abs(it.vy)<.5&&Math.hypot(it.vx,it.vz)<.08){it.vy=0;it.rest=true}}
     it.mesh.rotation.y+=it.sp*dt;const c=it.mesh.children[0];c.rotation.z=it.rest?0:c.rotation.z+it.sp*.6*dt;
     it.mesh.position.set(it.x,it.y+it.mesh.userData.off,it.z)}}
@@ -2361,7 +2378,7 @@ function interact(){
   if(c==='A'){useCloset()}
   else if(c==='D'){
     if(S.hunt>0||S.pre>0){say('Il cancello non si apre durante la caccia');sfx.knock(0,1);return}
-    if(!S.guess&&S.t-S.outT>6){S.outT=S.t;say('Non hai scelto un\'entità: servono 3 prove nel diario. Riprova ora per uscire lo stesso',5);return}
+    if(!S.guess&&S.t-S.outT>6){S.outT=S.t;say('Non hai scelto un\'entità nel diario. Riprova ora per uscire lo stesso',5);return}
     if(NET.game){netLeaveGate();return}
     finish(false);
   }
@@ -2653,7 +2670,7 @@ function hudTick(){
   else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E o clic')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta'+(TOUCH?'':' (oppure clic)');
-  else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza un\'ipotesi (servono 3 prove)'}
+  else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
   $('prompt').textContent=p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
   const html=(S.hand.length?S.hand.map((t,i)=>`<div class="${i===S.slot?'on':''}"><small>${i+1}</small>${ic(TOOLS[t].ic)}${TOUCH&&innerWidth<900?'':TOOLS[t].n}${t===3?' '+S.ashLeft:t===5?' '+S.tea:t===7?' '+S.film:''}</div>`).join(''):'<div>Mani libere</div>')+`<div data-bag="1"><small>${TOUCH?'':'B'}</small>${ic('<path d="M14 18a10 10 0 0 1 20 0v24H14z"/><path d="M19 18v-4a5 5 0 0 1 10 0v4M14 28h20"/>')}Zaino ${S.bag.length}</div>`;
@@ -2664,14 +2681,14 @@ function hudTick(){
 function consistent(T){for(const e in S.marks){if(S.marks[e]===1&&!T.ev.includes(e))return false;if(S.marks[e]===2&&T.ev.includes(e))return false}return true}
 const NEED=3,found=()=>Object.keys(S.marks).filter(e=>S.marks[e]===1).length;
 function renderJournal(warn){
-  const nf=found(),left=TYPES.filter(consistent);if(S.guess&&(nf<NEED||!left.some(T=>T.id===S.guess)))S.guess=null;
-  $('jmsg').className=warn?'warn':'';$('jmsg').textContent=warn||`Prove trovate: ${nf} di ${NEED}. `+(!left.length?'Nessuna entità corrisponde: ricontrolla le prove.':S.guess?'Ipotesi scelta: torna in giardino e apri il cancello.':nf>=NEED?'Ora scegli l\'entità.':nf?`Entità ancora possibili: ${left.length}.`:'');
-  $('evlist').innerHTML=Object.keys(EV).map(e=>`<button class="ev ${['','y','n'][S.marks[e]]}" data-e="${e}"><span>${EV[e]}</span><span>${['da verificare','trovata','esclusa'][S.marks[e]]}</span></button>`).join('')+
+  const nf=found(),left=TYPES.filter(consistent);const gT=TYPES.find(T=>T.id===S.guess);
+  $('jmsg').className=warn?'warn':'';$('jmsg').textContent=warn||`Prove trovate: ${nf} di ${NEED}. `+(gT?`Ipotesi: ${gT.name}. `+(!consistent(gT)?'Attenzione: non corrisponde alle prove segnate.':nf<NEED?'Non è ancora certa: puoi cambiarla o uscire dal cancello.':'Torna in giardino e apri il cancello.'):!left.length?'Nessuna entità corrisponde: ricontrolla le prove.':nf>=NEED?'Ora scegli l\'entità.':nf?`Entità ancora possibili: ${left.length}.`:'');
+  $('evlist').innerHTML=Object.keys(EV).map(e=>`<div class="evr"><button class="ev ${['','y','n'][S.marks[e]]}" data-e="${e}" aria-pressed="${S.marks[e]===1}"><span>${EV[e]}</span><span>${['da verificare','trovata','esclusa'][S.marks[e]]}</span></button><button class="evx ${S.marks[e]===2?'on':''}" data-x="${e}" aria-pressed="${S.marks[e]===2}" aria-label="Sbarra ${EV[e]}">✕</button></div>`).join('')+
    `<p class="tip">Bussola: gira all'impazzata vicino all'entità.<br>Termometro: sotto zero nella sua stanza.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio e specchio: usali nella sua stanza.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: solo sul suo schermo si vedono le sfere di luce.<br>Le prove non si mostrano sempre: abbi pazienza.</p>`;
   $('entlist').innerHTML=TYPES.map(T=>`<button class="ent ${consistent(T)?'':'off'} ${S.guess===T.id?'pick':''}" data-t="${T.id}"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div><p>${T.note}</p></button>`).join('');
 }
-$('evlist').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const k=b.dataset.e,m=S.marks[k];let w='';if(m===0&&!S.seen[k]){S.marks[k]=2;w=`${EV[k]}: non l'hai ancora vista, quindi puoi solo escluderla. Clicca di nuovo per rimetterla da verificare.`}else S.marks[k]=(m+1)%3;sfx.click();renderJournal(w);if(NET.game)nsend({k:'j',m:S.marks,g:S.guess})});
-$('entlist').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const n=found(),T=TYPES.find(t=>t.id===b.dataset.t);sfx.click();if(n<NEED){renderJournal(`Servono ${NEED} prove trovate per scegliere un'entità: ne hai ${n}.`);return}if(!consistent(T)){renderJournal(T.name+' non corrisponde alle prove che hai trovato.');return}S.guess=S.guess===T.id?null:T.id;renderJournal();if(NET.game)nsend({k:'j',m:S.marks,g:S.guess})});
+$('evlist').addEventListener('click',e=>{const x=e.target.closest('[data-x]'),b=x||e.target.closest('[data-e]');if(!b)return;const k=x?x.dataset.x:b.dataset.e,m=S.marks[k];let w='';if(x)S.marks[k]=m===2?0:2;else if(m)S.marks[k]=0;else if(S.seen[k])S.marks[k]=1;else w=`${EV[k]}: non l'hai ancora vista, quindi non puoi segnarla trovata. Con ✕ puoi sbarrarla.`;sfx.click();renderJournal(w);if(NET.game&&!w)nsend({k:'j',m:S.marks,g:S.guess})});
+$('entlist').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const T=TYPES.find(t=>t.id===b.dataset.t);sfx.click();S.guess=S.guess===T.id?null:T.id;renderJournal();if(NET.game)nsend({k:'j',m:S.marks,g:S.guess})});
 function openJournal(){phase='journal';touchOff();renderJournal();$('journal').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
 function closeJournal(){phase='play';$('journal').hidden=true;lockMouse();touchOn()}
 $('jclose').onclick=closeJournal;
@@ -2862,7 +2879,7 @@ const PG=k=>PGS.find(p=>p.k===k)||PGS[0],PGi=k=>Math.max(0,PGS.findIndex(p=>p.k=
 const nn=(v,a=-99,b=199)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0};
 function nsend(d,to){if(NET.on&&NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(to?{t:'m',to,d}:{t:'m',d}))}
 function nraw(o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))}
-const NERR={code:'Nessuna stanza con questo codice. Controlla le lettere.',max:'La stanza è piena: si gioca al massimo in 4.',lock:'In questa stanza la partita è già iniziata. Aspetta che finisca e riprova.',full:'Ci sono troppe stanze aperte. Riprova tra poco.'};
+const NERR={code:'Nessuna stanza con questo codice. Controlla le cifre.',slow:'Troppi codici sbagliati. Aspetta un minuto e riprova.',max:'La stanza è piena: si gioca al massimo in 4.',lock:'In questa stanza la partita è già iniziata. Aspetta che finisca e riprova.',full:'Ci sono troppe stanze aperte. Riprova tra poco.'};
 function netMsg(t,warn){NET.note=t;NET.warn=!!warn;renderNet()}
 // il server gratuito si addormenta: se non risponde si riprova per un minuto e mezzo
 function netConnect(first){
@@ -3034,19 +3051,18 @@ let NW=null;try{NW=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>pos
 function netTab(){const b=document.querySelector('#tabs [data-t=net]');if(b&&phase==='menu')b.click()}
 function renderNet(){const el=$('netbox');if(!el)return;const note=NET.note?`<p class="nnote ${NET.warn?'warn':''}" role="status">${esc(NET.note)}</p>`:'';
   if(NET.on){const L=[{id:NET.id,ch:curPG(),me:1},...NET.pl.values()].sort((a,b)=>a.id-b.id);
-    el.innerHTML=`<p class="tip">Codice della stanza</p><div class="ncode"><b>${esc(NET.code)}</b><button id="ncopy">Copia il link</button></div><p class="tip">Manda il codice o il link a chi vuoi far entrare. Per parlarvi mentre giocate fate una chiamata.</p>
+    el.innerHTML=`<p class="tip">Codice della stanza</p><div class="ncode"><b>${esc(NET.code)}</b></div><p class="tip">Dillo a chi vuoi far entrare: apre il gioco, va su «Insieme» e scrive questo codice. Per parlarvi mentre giocate fate una chiamata.</p>
       <div class="cards nl">${L.map(p=>`<div class="pc ${p.me?'sel':''}"><b>${p.ch.n}</b><span>${p.me?'tu':p.lv?'livello '+p.lv:''}${p.id===NET.hid?(p.me?' · ospiti la stanza':' · ospita la stanza'):''}</span></div>`).join('')}${L.length<4?`<div class="pc nempty"><b>${4-L.length===1?'Un posto libero':(4-L.length)+' posti liberi'}</b><span>in attesa…</span></div>`:''}</div>
       <p class="tip">${NET.host?'Scegli la difficoltà nella scheda «Partita», poi premi Inizia: parte per tutti.':'Difficoltà: '+DIFF[NET.df==null?1:NET.df].n+'. La partita parte quando chi ospita preme Inizia.'} Puoi cambiare personaggio nella scheda «Personaggio».</p>${note}<div class="row"><button id="nleave">Esci dalla stanza</button></div>`}
   else el.innerHTML=NET.busy?`${note}<div class="row"><button id="ncancel">Annulla</button></div>`:
     `<p class="tip">Fino a 4 giocatori nella stessa casa, ognuno dal suo telefono o computer. Le prove e il diario sono di tutta la squadra.</p>${note}
-      <div class="row"><button id="nnew" class="ngo">Crea una stanza</button></div><p class="tip">Oppure entra in una stanza che esiste già:</p>
-      <form id="njoin" class="njoin"><input id="ncodein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODICE" aria-label="Codice della stanza" value="${esc(NET.pre||'')}"><button>Entra</button></form>`;
+      <div class="row"><button id="nnew" class="ngo">Crea una stanza</button></div><p class="tip">Oppure scrivi il codice di 4 cifre di chi ha creato la stanza:</p>
+      <form id="njoin" class="njoin"><input id="ncodein" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0000" aria-label="Codice della stanza" value="${esc(NET.pre||'')}"><button>Entra</button></form>`;
   $('play').disabled=NET.on&&!NET.host;$('play').textContent=NET.on?(NET.host?'Inizia insieme':'Aspetta chi ospita'):'Inizia partita'}
 $('netbox').addEventListener('click',e=>{const id=e.target.id;initAudio();
-  if(id==='nnew')netConnect({t:'new',ch:curPG().k});else if(id==='nleave')netLeave();else if(id==='ncancel')netCancel();
-  else if(id==='ncopy'){const u=location.origin+location.pathname+'?stanza='+NET.code,ok=()=>{NET.note='Link copiato.';NET.warn=false;renderNet()},no=()=>{NET.note='Copia tu questo link: '+u;NET.warn=false;renderNet()};try{navigator.clipboard.writeText(u).then(ok,no)}catch(_){no()}}});
-$('netbox').addEventListener('input',e=>{if(e.target.id==='ncodein')NET.pre=e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
-$('netbox').addEventListener('submit',e=>{e.preventDefault();initAudio();const c=(NET.pre||'').trim();if(c.length!==5){netMsg('Il codice ha 5 caratteri.',1);return}netConnect({t:'join',code:c,ch:curPG().k})});
+  if(id==='nnew')netConnect({t:'new',ch:curPG().k});else if(id==='nleave')netLeave();else if(id==='ncancel')netCancel();});
+$('netbox').addEventListener('input',e=>{if(e.target.id==='ncodein')NET.pre=e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,4)});
+$('netbox').addEventListener('submit',e=>{e.preventDefault();initAudio();const c=(NET.pre||'').trim();if(c.length!==4){netMsg('Il codice ha 4 cifre.',1);return}netConnect({t:'join',code:c,ch:curPG().k})});
 $('netbox').addEventListener('keydown',e=>e.stopPropagation());
 
 /* ================= avvio partita ================= */
@@ -3097,7 +3113,6 @@ function loop(now){dynRes(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  {const c=(new URLSearchParams(location.search).get('stanza')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(c.length===5){NET.pre=c;NET.note='Sei '+(curPG().m?'stato invitato':'stata invitata')+' nella stanza '+c+': premi Entra.';netTab();renderNet()}}
   if(location.search.includes('debug'))window.__naomi={NET,CLOSf:()=>CLOS,toggleCloset,toggleDoor,useTool,renderMenuUI,openJournal,closeJournal,interact,itemAtAim,pickUp,solvable,newGame,EV,cam,GRIPS,T3,get CH3D(){return CH3D},hand,rebake(i){const r=CH3D[curPG().k];const f=bakeFPArm(r.M,n=>{let b=null;r.M.traverse(o=>{if(o.isBone&&o.name.replace(/^mixamorig:?/,'')===n)b=o});return b},curPG().k,i);if(!f)return'no';if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp=f;f.userData.m=f.userData.m.filter(Boolean);attachFP3D();return'ok'},get MD(){return M},AB,setPG,tools,huntStart,noise,ghostSees,TYPES,sfx,posA,occl,get AU(){return{AC,master,duckG,worldLP,LPS,windG,huntG}},get S(){return S},get PROG(){return PROG},cruStopsHunt,consumeUsed,dropTool,get CLOS(){return CLOS},closetAtAim,update,K,ghostDoor,pathM,followPath,finish,get LON(){return LON},get LSW(){return LSW},get LFIX(){return LFIX},toggleLight,RL,solidM,roomAt,R,DR,get scene(){return scene},DOORS:()=>DOORS,grabDoor,get held(){return doorHeld},release(){doorHeld=null},get PROG(){return PROG},finish,lvInfo,renderMenuUI,get colliders(){return colliders},pathM,get RC(){return RC},get CS(){return CS}};
   setTimeout(hideLoading,250);
 })().catch(err=>{$('lstep').textContent='Qualcosa è andato storto durante il caricamento. Ricarica la pagina.';console.error(err)});

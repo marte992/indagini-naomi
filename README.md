@@ -36,7 +36,7 @@ Ogni volta che le modifiche arrivano su GitHub, Render ripubblica il sito da sol
 
 ## Giocare insieme: il server delle stanze
 
-La cartella `server/` contiene un piccolo server che collega fino a 4 giocatori con un codice di 5 caratteri.
+La cartella `server/` contiene un piccolo server che collega fino a 4 giocatori con un codice di 4 cifre.
 Passa solo i messaggi della partita: non chiede nomi e non salva nulla.
 
 Su Render: **New** → **Web Service** → stesso repository, poi:
