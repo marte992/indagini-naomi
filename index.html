@@ -2663,16 +2663,16 @@ function buildTools(){
 const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce',D:'Sagoma tra le stelle',U:'Impronte alla luce UV'};
 // Regola: due prove non bastano mai. Ogni coppia di prove è condivisa da almeno due entità, ogni terna è unica.
 const TYPES=[
- {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato. Impaziente: spesso si fa scoprire presto.',pc:0.75,dr:1,thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
+ {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato. Impaziente: spesso si fa scoprire presto. Accende volentieri la televisione.',pc:0.75,dr:1,thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
  {id:'dam',name:'La Dama Cerea',ev:'CSO',note:'Vicino a lei la calma cala in fretta, e ogni apparizione ne costa molta. A caccia ti vede da lontano, ma non apre mai gli armadi.',pc:1,dr:2,thr:45,spd:1.9,dur:20,showMul:2,showCost:12,eye:14,eyeD:4.5,clo:0},
  {id:'poz',name:'Lo Spirito del Pozzo',ev:'BGR',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',pc:1.15,dr:0.85,thr:45,spd:1.4,dur:24,spread:1,sense:1},
  {id:'omb',name:"L'Ombra Lunga",ev:'BRE',note:'Caccia più spesso delle altre, anche quando sei ancora calmo. A caccia segue la torcia: spegnila e quasi non ti vede.',pc:0.85,dr:1.15,thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
- {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi. Dispettoso: lascia tracce quasi subito.',pc:0.7,dr:1.8,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
- {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza. Schivo: le sue prove si fanno desiderare.',pc:1.35,dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
- {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta.',pc:1,dr:1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
+ {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi. Dispettoso: lascia tracce quasi subito e sbatte le porte.',pc:0.7,dr:1.8,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
+ {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza. Schivo: le sue prove si fanno desiderare e quasi non fa rumori.',pc:1.35,dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
+ {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta. Se trova la televisione accesa, la spegne.',pc:1,dr:1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
  {id:'pen',name:'Il Pendolo',ev:'COE',note:'Consuma poca calma. Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine. Paziente: non ha mai fretta di mostrarsi.',pc:1.2,dr:0.75,thr:45,spd:1.7,dur:20,wander:1,eye:8},
  {id:'sca',name:'La Scalza',ev:'DUG',note:'Gira a piedi nudi: le sue impronte sono quasi sempre di piedi. A caccia parte piano e i suoi passi quasi non si sentono, ma più la caccia dura più accelera.',pc:1,dr:1,thr:45,spd:1.45,dur:22,hands:.1,acc:.04,soft:1,eye:9},
- {id:'bur',name:'Il Burattinaio',ev:'DUO',note:'Tocca tutto: le sue impronte sono quasi sempre di mani, soprattutto sulle porte. A caccia fruga spesso negli armadi, ma dura poco.',pc:.9,dr:1.15,thr:50,spd:1.85,dur:15,hands:.95,clo:.5,eye:8},
+ {id:'bur',name:'Il Burattinaio',ev:'DUO',note:'Tocca tutto: le sue impronte sono quasi sempre di mani, soprattutto sulle porte, che apre, chiude e sbatte di continuo. Gioca anche con la televisione. A caccia fruga spesso negli armadi, ma dura poco.',pc:.9,dr:1.15,thr:50,spd:1.85,dur:15,hands:.95,clo:.5,eye:8},
  {id:'far',name:'Il Guardiano del Faro',ev:'DGO',note:'Attraversa le stelle più spesso degli altri. A caccia ti vede da lontanissimo, ma è quasi sordo: se non ti vede, puoi muoverti.',pc:1.1,dr:.9,thr:45,spd:1.75,dur:20,silm:1.5,eye:17,eyeD:3.4,ear:.45},
  {id:'mar',name:'La Marea Nera',ev:'UGO',note:'Il suo freddo si allarga alle altre stanze. Cacce lunghe e lente, ma al buio accelera: accendi le luci.',pc:1.05,dr:1.1,thr:45,spd:1.45,dur:28,spread:1,drk:1.35,eye:8}];
 const TOOLS=[
@@ -2717,7 +2717,7 @@ function initAudio(){
   huntG=G(0,ambBus);osc('square',41,Fl('lowpass',120,0,huntG));
   // sorgenti continue con una posizione: frigorifero e respiro dell'entità in caccia
   const loop=()=>{const g=G(0),f=Fl('lowpass',8000,.4,g),pn=mkPan();g.connect(pn);pn.end.connect(worldLP);return{g,f,pn,v:0,k:0}};
-  loadSmp();LPS={fr:loop(),br:loop()};const fh=G(.5,LPS.fr.f);osc('triangle',50,fh);osc('sine',100.4,fh);
+  loadSmp();LPS={fr:loop(),br:loop(),tv:loop()};noise(Fl('highpass',900,.3,G(.35,LPS.tv.f)));const fh=G(.5,LPS.fr.f);osc('triangle',50,fh);osc('sine',100.4,fh);
   const bg=G(.5,LPS.br.f),bf=Fl('bandpass',620,2.2,bg);noise(bf);LPS.bg=bg;const bl=G(.5,bg.gain);osc('sine',.62,bl);osc('sawtooth',47,G(.12,bg));
 }
 function applyAudio(){if(!AC)return;master.gain.value=SET.vm/100*.9;sfxBus.gain.value=SET.vs/100;ambBus.gain.value=SET.va/100;musBus.gain.value=SET.vu/100;voxBus.gain.value=SET.vv/100*1.6}
@@ -2822,18 +2822,19 @@ function loopTo(L,x,y,vol,dt){L.k-=dt;if(L.k<=0){L.k=.12;if(vol>0){const[,d,o]=s
 // regia dei suoni: la casa che si assesta, i passi veri dell'entità, il respiro vicino, i silenzi
 function audioTick(dt,room,inHome){appTick(dt);if(S.hunt>0&&!S.dead&&(S.moT-=dt)<=0){S.moT=rnd(1.5,3);if(sndAt(S.gx,S.gy,S.px,S.py)[1]<7)sfx.moan(posA(S.gx,S.gy))}
   if(!AC)return;const outd=room==='g',hunt=S.hunt>0,pre=S.pre>0,k=1-S.calm/100,gd=dist(S.gx,S.gy,S.px,S.py),dark=S.type.dark?.4:1,ez=(n,v,s)=>{n.value+=(v-n.value)*Math.min(1,dt*s)};
-  if(S.sil>0){S.sil-=dt;if(S.sil<=0&&!hunt&&!pre&&!outd){if(gd<4)sfx.breath(posA(S.gx,S.gy),1);else if(S.calm<45&&Math.random()<.6)sfx.breath(posA(S.px-Math.cos(S.a)*.8,S.py-Math.sin(S.a)*.8),.6)}}
+  if(S.sil>0){S.sil-=dt;if(S.sil<=0&&!hunt&&!pre&&!outd){if(gd<4){if(Math.random()<.45&&gsnd())sfx.breath(posA(S.gx,S.gy),.8)}else if(S.calm<35&&Math.random()<.25&&gsnd())sfx.breath(posA(S.px-Math.cos(S.a)*.8,S.py-Math.sin(S.a)*.8),.6)}}
   ez(duckG.gain,S.sil>0||pre?.03:1,S.sil>0||pre?5:.8);ez(worldLP.frequency,S.hidden?1500:19000,8);
   {let v=S.on[2]?(S.tool===2?.05:.018):0;for(const i of S.items)if(i.id===2&&i.on)v=Math.max(v,.05*Math.max(0,1-dist(i.x,i.z,S.px,S.py)/6));staticG.gain.value=v}huntG.gain.value=hunt?.06+.04*Math.sin(S.t*9):0;ez(droneG.gain,outd?.015:.05+(inHome?.04:0),2);ez(windG.gain,outd?.13:.02,2.5);
+  if(TVM)loopTo(LPS.tv,TVM.x,TVM.z,S.tv?.1:0,dt);
   loopTo(LPS.fr,FRIDGE[0],FRIDGE[1],S.sil>0||pre||hunt?0:.045,dt);loopTo(LPS.br,S.gx,S.gy,hunt?.9*dark:0,dt);
   if(hunt&&SMP.n.fiato&&!SMP.old){LPS.bg.disconnect();LPS.bq=1;if((S.fiT=(S.fiT||0)-dt)<=0)S.fiT=(smp('fiato',.85,null,{r:VB[lookK()]*1.25,to:LPS.br.f})||2)*.92}else if(LPS.bq){LPS.bg.connect(LPS.br.f);LPS.bq=0}
   // passi veri dell'entità mentre gira per casa: non sempre si fanno sentire
   const mv=dist(S.gx,S.gy,S.lgx,S.lgy);S.lgx=S.gx;S.lgy=S.gy;
-  if(!hunt&&!pre&&mv>0&&mv<.5){if(!S.gmv){S.gmv=true;S.gaud=Math.random()<.35+.35*k;S.gwT=.3}S.gwT-=dt;if(S.gwT<=0){S.gwT=rnd(.8,.95);if(S.gaud&&!outd)sfx.gstep(posA(S.gx,S.gy),.38*dark)}}
+  if(!hunt&&!pre&&mv>0&&mv<.5){if(!S.gmv){S.gmv=true;S.gaud=Math.random()<(.1+.17*k)*gb().n;S.gwT=.3}S.gwT-=dt;if(S.gwT<=0){S.gwT=rnd(.8,.95);if(S.gaud&&!outd)sfx.gstep(posA(S.gx,S.gy),.32*dark)}}
   else if(mv===0)S.gmv=false;
   if(hunt||pre||outd)return;
-  S.brT-=dt;if(S.brT<=0){S.brT=1;if(gd<2.6&&k>.12){S.brT=rnd(9,17);sfx.breath(posA(S.gx,S.gy),.8*dark)}}
-  S.auT-=dt;if(S.auT>0)return;S.auT=rnd(13,27)*(1.15-.6*k);
+  S.brT-=dt;if(S.brT<=0){S.brT=1;if(gd<2.4&&k>.2&&gsnd()){S.brT=rnd(35,65);sfx.breath(posA(S.gx,S.gy),.7*dark)}}
+  S.auT-=dt;if(S.auT>0)return;S.auT=rnd(38,75)*(1.1-.35*k);
   const r=Math.random(),far=q=>{for(let i=0;i<12;i++){const c=pick(cellsOf(q||pick(MAPDEF.ghostRooms))),x=toM(c[0]),y=toM(c[1]);if(q||dist(x,y,S.px,S.py)>3)return posA(x,y)}return null};
   if(k>.25&&r<.22+.2*k)S.sil=rnd(3.5,6.5);else if(r>.88)sfx.drip(far('b'));else if(k>.35&&r>.84){const p=far();if(p)sfx.laugh(p,.7)}else{const p=far();if(p)sfx.settle(p)}
 }
@@ -2919,7 +2920,7 @@ function newGame(cfg){
   const m=MAPS[CUR];const type=cfg&&TYPES.find(t=>t.id===cfg.type)||pick(solvable()),home=cfg&&m.ghostRooms.includes(cfg.home)?cfg.home:pick(m.ghostRooms);const sp=cfg&&Array.isArray(cfg.sp)?cfg.sp:pick(cellsOf(home));
   clearWorld();
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
-  S={med:{f:[],v:[]},mc:0,mxd:{},pr:[],prT:rnd(6,14),ws:[],wsR:'',wsT:0,wsN:0,slh:null,slT:rnd(5,10),slS:0,uvS:0,snap:null,va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],fy:0,a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(150,210),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
+  S={tv:false,paT:rnd(35,70),paD:null,gsT:0,med:{f:[],v:[]},mc:0,mxd:{},pr:[],prT:rnd(6,14),ws:[],wsR:'',wsT:0,wsN:0,slh:null,slT:rnd(5,10),slS:0,uvS:0,snap:null,va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],fy:0,a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(150,210),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(20,38),hunt:0,pre:0,cool:10,gRe:0,
      ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,look:0,ap:null,apT:rnd(90,160),bl:true,blT:0,moT:1,vt:0,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,mirT:3,face:0,needle:0,flick:0,
      stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},on:{},cq:0,cursed:false,curL:1,pulls:0,pullT:0,pullS:1,dolT:0,rgT:0,elT:0,up:0,mcT:0,cph:false,aph:false,rst:0,dead:false,start:performance.now()};
@@ -2953,7 +2954,7 @@ function moveOrbs(dt){if(!orbs)return;orbs.visible=wave('O',28,85);if(!orbs.visi
 /* ---------- oggetti nel mondo: lanciati, appoggiati, ripresi ---------- */
 let LANM=null,UVM=null;
 const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2,-Math.PI/2,-Math.PI/2,0,0,-Math.PI/2];
-function clearWorld(){clearPrints();if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
+function clearWorld(){tvInit();clearPrints();if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
 function worldItem(id,q=1,wall=false){if(id===1)thermoLook();const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(q<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(wall?0:LIE[id],0,0);c.visible=true;h.add(c);
   if(id===12){const r=c.getObjectByName('anello');r.position.y=.035;if(q<=0)r.children[1].material=mat(null,{color:0x1c1314,roughness:.7})}
   if(id===10&&q<=0){c.traverse(m=>{if(m.isMesh&&m.material===CMAT)m.material=mat(null,{color:0x0a0d0e,roughness:.4})})}
@@ -3160,15 +3161,19 @@ function padTick(dt){const g=padGet();if(!g){PADM.mv=0;return}if(PADM.id!==g.id)
   if(phase==='menu'&&$('letter').hidden){if(hit(4))padTab(-1);if(hit(5))padTab(1);if(hit(9)){$('play').click();return}}
   if(hit(0))padOk();else if(hit(1))padBack();else if(hit(9)&&phase==='pause')resume();else if((hit(3)||hit(17))&&phase==='journal')closeJournal()}
 
-let freeLook=false,mxN=.5,noLockSaid=false;
-function lockMouse(){if(freeLook||TOUCH||PADM.on)return;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(()=>goFree())}catch(_){goFree()}}
-function goFree(){freeLook=true;cv.style.cursor='none';if(S&&!noLockSaid){noLockSaid=true;say('Muovi il mouse per guardarti intorno: vicino ai bordi giri di continuo',5)}}
-document.addEventListener('pointerlockerror',goFree);
-let lockT=0;document.addEventListener('pointerlockchange',()=>{lockT=performance.now()});
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&phase==='play'&&!freeLook&&!PADM.on)pauseGame()});
+/* Il browser può rifiutare di agganciare il mouse per un attimo (subito dopo Esc, o se la partita parte senza un clic).
+   Un rifiuto non è definitivo: intanto si gioca col mouse libero e si riprova da soli e a ogni clic. */
+let freeLook=false,mxN=.5,noLockSaid=false,lockOk=false,lockNo=0,lockA=0,lockF=-1e9,lockR=0,lockT=0;
+const lockHope=()=>!!cv.requestPointerLock&&(lockOk||lockNo<4);
+function lockMouse(auto){if(TOUCH||PADM.on||document.pointerLockElement===cv)return;if(!lockHope()){goFree();return}clearTimeout(lockR);if(!auto)lockA=0;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(_){lockFail()}}
+function lockFail(){const t=performance.now();if(t-lockF<80)return;lockF=t;lockNo++;if(phase!=='play')return;goFree();if(lockHope()&&lockA++<4)lockR=setTimeout(()=>{if(phase==='play'&&!document.hidden)lockMouse(true)},1400)}
+function goFree(){freeLook=true;cv.style.cursor='none';if(S&&!noLockSaid&&!lockHope()){noLockSaid=true;say('Muovi il mouse per guardarti intorno: vicino ai bordi giri di continuo',5)}}
+document.addEventListener('pointerlockerror',lockFail);
+document.addEventListener('pointerlockchange',()=>{lockT=performance.now();if(document.pointerLockElement===cv){lockOk=true;lockNo=lockA=0;clearTimeout(lockR);freeLook=false;cv.style.cursor='';if(phase!=='play')document.exitPointerLock()}
+  else if(!document.pointerLockElement&&phase==='play'&&!freeLook&&!PADM.on)pauseGame()});
 cv.addEventListener('mousedown',()=>{
   if(phase!=='play'||TOUCH)return;
-  if(freeLook){useTool();return}
+  if(freeLook){if(lockHope())lockMouse();useTool();return}
   mouseDown=true;if(document.pointerLockElement!==cv)lockMouse();else useTool();
 });
 addEventListener('mouseup',()=>mouseDown=false);
@@ -3347,7 +3352,7 @@ function roomLightsTick(dt){omenTick(dt);const hunt=S.hunt>0;
 function updRoomLights(dt){
   RLT-=dt;if(RLT<=0){RLT=.12;const pr=roomAt(S.px,S.py);RLC=[];
     for(const f of LFIX){if(!roomLit(f.room))continue;if(flo(f.x)!==flo(S.px)){if(VLK&&f.room===F2().rm[flo(f.x)])RLC.push([dist(S.px,S.py,toFl(f.x,flo(S.px)),f.z)+2,f]);continue}const d=dist(S.px,S.py,f.x,f.z);if(d>15)continue;if(f.room===pr||los(S.px,S.py,f.x,f.z))RLC.push([d,f])}RLC.sort((a,b)=>a[0]-b[0])}
-  for(let i=0;i<RL.length;i++){const l=RL[i],e=RLC[i];if(!e||!roomLit(e[1].room)){l.intensity=0;continue}const f=e[1],q=flo(f.x)-flo(S.px);l.position.set(q?toFl(f.x,flo(S.px)):f.x,f.y+(q?q*F2().h:0),f.z);l.intensity=1.8*LF[f.room]}}
+  for(let i=0;i<RL.length;i++){const l=RL[i],e=RLC[i];if(!e||!roomLit(e[1].room)){l.intensity=0;continue}const f=e[1],q=flo(f.x)-flo(S.px);l.position.set(q?toFl(f.x,flo(S.px)):f.x,f.y+(q?q*F2().h:0),f.z);l.intensity=1.8*LF[f.room]}tvDraw(dt)}
 function interact(){
   if(S.dead)return;
   if(S.closet){toggleCloset(S.closet);return}
@@ -3355,6 +3360,7 @@ function interact(){
   const tt=tesAtAim();if(tt){useTes(tt);return}
   const it=itemAtAim();if(it){pickUp(it);return}
   if(useSwitch())return;
+  if(tvAtAim()){setTv(!S.tv);sfx.click();if(S.tv)noise(TVM.x,TVM.z,6);return}
   const dr=doorAtAim();if(dr){toggleDoor(dr);return}
   const c=front();
   if(c==='A'){useCloset()}
@@ -3575,16 +3581,17 @@ function ghostUpdate(dt){
   if(S.gwait>0)S.gwait-=dt;
   else if(followPath(.6,dt)){S.gwait=rnd(1,4);const[tx,ty]=ghostTarget();S.gpath=pathM(S.gx,S.gy,tx,ty)}
   const act=1+(100-evCalm(teamCalm()))/60+(!S.torch&&T.id==='lam'?1:0)+S.va/45-(S.vSay>0&&S.t-S.vSay>60?.25:0);
+  paraTick(dt,act);
   S.evT-=dt*act;
   if(S.evT<=0){S.evT=rnd(15,27)*(S.evP<60?1.5:1)*(1+Math.min(.3,(S.lvl-1)/300));
     const r=Math.random(),seen=!out&&gd<10&&los(S.gx,S.gy,S.px,S.py);
     emfSpot(S.gx,S.gy,aw('E')&&Math.random()<.6*EVC('E')?5:pick([2,2,2,3,3,4]));
     const near=S.items.filter(it=>it.rest&&!isCur(it.id)&&dist(it.x,it.z,S.gx,S.gy)<2.5);
-    if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);if(NET.game){it.mv=true;nsend({k:'im',u:it.u,w:[it.x,it.y,it.z,it.vx,it.vy,it.vz,it.sp].map(v=>+v.toFixed(3))})}emfSpot(it.x,it.z,aw('E')&&Math.random()<.5*EVC('E')?5:3);sfx.creak(posA(it.x,it.z),2)}
+    if(near.length&&Math.random()<.3){const it=pick(near);it.rest=false;it.sup=0;it.vx=rnd(-3,3);it.vz=rnd(-3,3);it.vy=rnd(1.5,3);it.sp=rnd(-10,10);if(NET.game){it.mv=true;nsend({k:'im',u:it.u,w:[it.x,it.y,it.z,it.vx,it.vy,it.vz,it.sp].map(v=>+v.toFixed(3))})}emfSpot(it.x,it.z,aw('E')&&Math.random()<.5*EVC('E')?5:3);sfx.creak(posA(it.x,it.z),1.1)}
     else if(T.dark&&!out&&S.torch&&gd<7&&Math.random()<.3){S.torch=false;sfx.click();say('La torcia si è spenta da sola…',2.5)}
     else if(seen&&S.t-(S.shL||-99)>50&&r<.25*(T.showMul||1)*DF().app*(.06+.8*(100-S.calm)/100)){S.shL=S.t;S.show=1.8;S.calm=Math.max(0,S.calm-(T.showCost||6)*AB('drain'));S.flick=1;sfx.whisper(posA(S.gx,S.gy))}
-    else if(r<.7){if(T.wander)sfx.tock(posA(S.gx,S.gy));else sfx.knock(posA(S.gx,S.gy),1)}
-    else{sfx.creak(posA(S.gx,S.gy),2);if(gd<8&&!out)S.flick=.6}
+    else if(Math.random()<.5*gb().n&&gsnd()){if(r>=.7)sfx.creak(posA(S.gx,S.gy),1.1);else if(T.wander)sfx.tock(posA(S.gx,S.gy));else sfx.knock(posA(S.gx,S.gy),.75)}
+    else if(r>.85&&gd<8&&!out)S.flick=.6;
   }
   const fury=S.vF;S.vF=0;if(S.cool<=0&&!out&&(Math.random()<dt*huntRate()||fury&&S.va>45&&DF().hunts&&S.gr<=0&&teamCalm()<huntCalm()&&Math.random()<.07*fury)&&!cruStopsHunt()){S.pre=preLen();S.cool=999;sfx.rise();S.gpath=[]}
 }
@@ -3718,13 +3725,14 @@ function hudTick(){
   $('whisper').style.opacity=S.wT>0?1:0;
   let p='';
   const kE=TOUCH?'Prendi/Porta':'E';
-  const aimL=!S.hidden&&letterAtAim(),aimT=!S.hidden&&!aimL&&tesAtAim(),aimIt=!S.hidden&&!aimL&&!aimT&&itemAtAim();S.aimSw=!S.hidden&&!aimL&&!aimT&&!aimIt?switchAtAim():null;S.aimDoor=!S.hidden&&!aimL&&!aimT&&!aimIt&&!S.aimSw?doorAtAim():null;
-  if(TOUCH){const C=S.closet||(front()==='A'?closetAtAim():null);const L=S.closet?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):aimL?'Leggi':aimT?(aimT===S.tes.ch?'Forziere':'Leggi'):aimIt?'Prendi':S.aimSw?(LON[S.aimSw.room]?'Spegni':'Accendi'):S.aimDoor?(S.aimDoor.t>.5?'Chiudi':'Apri'):C?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):front()==='D'?'Esci':'Prendi<br>Porta';if($('tActL').innerHTML!==L)$('tActL').innerHTML=L}
+  const aimL=!S.hidden&&letterAtAim(),aimT=!S.hidden&&!aimL&&tesAtAim(),aimIt=!S.hidden&&!aimL&&!aimT&&itemAtAim();S.aimSw=!S.hidden&&!aimL&&!aimT&&!aimIt?switchAtAim():null;S.aimDoor=!S.hidden&&!aimL&&!aimT&&!aimIt&&!S.aimSw&&!(S.aimTv=tvAtAim())?doorAtAim():null;if(S.hidden||aimL||aimT||aimIt||S.aimSw)S.aimTv=false;
+  if(TOUCH){const C=S.closet||(front()==='A'?closetAtAim():null);const L=S.closet?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):aimL?'Leggi':aimT?(aimT===S.tes.ch?'Forziere':'Leggi'):aimIt?'Prendi':S.aimSw?(LON[S.aimSw.room]?'Spegni':'Accendi'):S.aimTv?(S.tv?'Spegni':'Accendi'):S.aimDoor?(S.aimDoor.t>.5?'Chiudi':'Apri'):C?(C.t>.5?'Chiudi<br>ante':'Apri<br>ante'):front()==='D'?'Esci':'Prendi<br>Porta';if($('tActL').innerHTML!==L)$('tActL').innerHTML=L}
   if(S.closet)p=S.closet.t>.5?kE+' — chiudi le ante e nasconditi · '+(TOUCH?'muovi il joystick':'cammina')+' per uscire':kE+' — apri le ante dell\'armadio';
   else if(aimL)p=(TOUCH?'Leggi':'E')+' — '+(aimL.n===3?'guarda da vicino: ':'leggi: ')+STORY[aimL.g].p[aimL.n][0];
   else if(aimT)p=(TOUCH?(aimT===S.tes.ch?'Forziere':'Leggi'):'E')+' — '+(TOUCH?tesPr(aimT).replace(/^leggi: /,''):tesPr(aimT));
   else if(aimIt)p=(TOUCH?'Prendi':'E')+' — '+(isCur(aimIt.id)&&!aimIt.o?'prendi ':'riprendi ')+TOOLS[aimIt.id].n;
   else if(S.aimSw)p=(TOUCH?(LON[S.aimSw.room]?'Spegni':'Accendi'):'E')+' — '+(LON[S.aimSw.room]?'spegni':'accendi')+' la luce · '+ROOMS[S.aimSw.room];
+  else if(S.aimTv)p=(TOUCH?(S.tv?'Spegni':'Accendi'):'E')+' — '+(S.tv?'spegni':'accendi')+' la televisione';
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta';
   else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=NET.game?(V=>kE+(V.u.length===1?' — uscite insieme e consegnate il rapporto':V.u.length?' — non potete uscire: avete scelto entità diverse':' — non potete uscire: nessuno ha scelto un\'entità'))(teamVotes()):S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
@@ -3888,7 +3896,7 @@ function genTes0(has,avoid=[]){const cf=TESN[MAPS[CUR].id];if(!cf)return null;co
       if(c.k==='ink'){let w=null;for(let i=0;i<8&&!w;i++){w=wallSpot();if(w&&MAPDEF.closets.some(([a,b,c,d])=>w.x>(a+VOFF)/100-.35&&w.x<(c+VOFF)/100+.35&&w.z>(b+VOFF)/100-.35&&w.z<(d+VOFF)/100+.35))w=null}const r=w&&roomAt(w.x+Math.sin(w.a)*.3,w.z+Math.cos(w.a)*.3);if(r&&r!=='g'){d=Math.random()*10|0;ink={x:w.x,y:w.y,z:w.z,a:w.a,d};nt.go=r;b='Il numero è scritto sul muro, dove l\'occhio non arriva. Un vetro che registra, invece, lo vede. '+rd(r)}else nt.k=c.k='indo'}
       if(c.k==='torn'){const t=T.pop(),h=free([s.r]);if(h){d=t[2];b=t[0]+'\n\nIl biglietto è strappato. L\'altra metà: '+rd(h.r);nt.tx2=1;notes.push({k:'half',e:c.e,...h,tx:t[1]+'\n\nÈ la metà destra di un biglietto strappato.'})}else nt.k=c.k='indo'}
       if(c.k==='radio'){const r=pick(rooms);d=1+(Math.random()*9|0);ra={r,d};nt.go=r;b='Questo numero non l\'ho scritto. Lo ripeto ancora, piano, a chi accende una radio. '+rd(r)}
-      if(c.k==='door'){const r=dr.pop();d=D[r];nt.go=r;b='Conta le porte che si possono chiudere tutt\'intorno a questa stanza: '+rd(r)}
+      if(c.k==='door'){const r=dr.pop();d=D[r];nt.go=r;b='Trova questa stanza: '+rd(r)+'\n\nLa cifra è il numero delle sue porte. Conta solo quelle interne con la maniglia: non il portone d\'ingresso, i passaggi aperti, le finestre e gli armadi.'}
       if(c.k==='watch'){d=1+(Math.random()*9|0);nt.p=[d,1+(Math.random()*5|0)];b='L\'orologio si è fermato con me. Solo la lancetta corta dice la verità: conta l\'ora che ha già passato.'}
       if(c.k==='photo'){d=1+(Math.random()*5|0);nt.p=[d,d+2+(Math.random()*3|0),Math.random()*1e4|0];b='In posa eravamo in tanti. Conta soltanto chi aveva già chiuso gli occhi.'}
       if(c.k==='indo'){const t=I.pop();d=t[1];b='“'+t[0]+'”'}
@@ -3944,22 +3952,24 @@ const tesPr=t=>t===S.tes.ch?(S.tes.ok?'guarda nel forziere':'prova ad aprire il 
 function getNote(i){const n=S.tes&&S.tes.notes[i];if(!n||n.got)return null;n.got=true;scene.remove(n.mesh);return n}
 function useTes(t){if(t===S.tes.ch){openChest();return}const i=S.tes.notes.indexOf(t);if(!getNote(i))return;sfx.zip();if(NET.game)nsend({k:'tn',i});showNote(t,true)}
 function sheetOpen(chest){letBack=phase;if(phase==='play'){touchOff();document.exitPointerLock&&document.exitPointerLock()}if(letBack==='play')phase='letter';$('lsheet').hidden=chest;$('lbox').hidden=!chest;$('letter').hidden=false;$('letter').scrollTop=0}
-function showNote(t,nw){$('lwho').textContent=t.e>=0?'Il segno: '+SEG[t.e][0]:'Investigazione avanzata';$('ltit').textContent=t.k==='start'?'A chi verrà dopo di me':t.k==='ord'?'L\'ordine dei segni':tesNm(t)[0].toUpperCase()+tesNm(t).slice(1);$('ltxt').textContent=(t.k==='start'?t.tx.replace(/^A chi verrà dopo di me,\n\n/,''):t.tx)+(t.nx?'\n\nPoi cerca qui: '+t.nx:'');$('lnew').textContent=nw?'Aggiunto alla pagina Indizi del diario.':'';$('lcan').hidden=false;drawNote($('lcan'),t);sheetOpen(false)}
+function showNote(t,nw){$('lwho').textContent=t.e>=0?'Il segno: '+SEG[t.e][0]:'Investigazione avanzata';$('ltit').textContent=t.k==='start'?'A chi verrà dopo di me':t.k==='ord'?'L\'ordine dei segni':tesNm(t)[0].toUpperCase()+tesNm(t).slice(1);$('ltxt').textContent=(t.k==='start'?t.tx.replace(/^A chi verrà dopo di me,\n\n/,''):t.tx)+(t.nx?(t.e>=0||t.k==='half'?'\n\nQuesta cifra finisce qui. Il prossimo biglietto è altrove: ':'\n\nPoi cerca qui: ')+t.nx:'');$('lnew').textContent=nw?'Aggiunto alla pagina Indizi del diario.':'';$('lcan').hidden=false;drawNote($('lcan'),t);sheetOpen(false)}
 let WHV=[];
 function openChest(){const T=S.tes;if(T.ok){showRel(S.look,'Il forziere è già aperto.');return}if(S.t<T.lock){say('Il lucchetto è bloccato: aspetta ancora '+Math.ceil(T.lock-S.t)+' secondi',2.5);return}sfx.click();WHV=T.em.map((_,i)=>WHV[i]||0).slice(0,T.em.length);drawWheels();$('lmsg').textContent='Se sbagli, il lucchetto fa rumore e si blocca per un po\'.';$('lnew').textContent='';sheetOpen(true)}
 function drawWheels(){$('lwh').innerHTML=WHV.map((v,i)=>`<div class="wh"><button data-w="${i},1" aria-label="Cifra ${i+1}: aumenta">▲</button><b>${v}</b><button data-w="${i},9" aria-label="Cifra ${i+1}: diminuisci">▼</button></div>`).join('')}
 $('lwh').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const[i,d]=b.dataset.w.split(',').map(Number);WHV[i]=(WHV[i]+d)%10;sfx.click();b.parentNode.children[1].textContent=WHV[i]});
 let whK=0;function whKey(e){if($('letter').hidden||$('lbox').hidden)return false;if(/^[0-9]$/.test(e.key)){WHV[whK%WHV.length]=+e.key;whK++;drawWheels();sfx.click();return true}if(e.code==='Enter'&&document.activeElement.tagName!=='BUTTON'){tryChest();return true}return false}
 function tryChest(){const T=S.tes;if(!T||T.ok)return;whK=0;if(WHV.every((v,i)=>v===T.code[i])){if(NET.game)nsend({k:'tk'});chestOpen(curPG().n);closeLetter();showRel(S.look,'Il forziere si apre! +'+tesPts()+' punti e monete a fine partita.');return}
-  closeLetter();T.lock=S.t+15;if(NET.game)nsend({k:'tw'});sfx.lock?sfx.lock(posA(T.ch.x,T.ch.z)):sfx.knock(0,1);sfx.creak(posA(T.ch.x,T.ch.z),2);S.calm=Math.max(0,S.calm-8);S.flick=.8;noise(T.ch.x,T.ch.z,99);if(NET.game&&!NET.host)nsend({k:'prov'},NET.hid);else provoke();say('Combinazione sbagliata. Lo scatto risuona in tutta la casa…',4)}
+  closeLetter();T.lock=S.t+15;if(NET.game)nsend({k:'tw'});sfx.lock?sfx.lock(posA(T.ch.x,T.ch.z)):sfx.knock(0,1);sfx.creak(posA(T.ch.x,T.ch.z),2);S.calm=Math.max(0,S.calm-8);S.flick=.8;noise(T.ch.x,T.ch.z,99);if(NET.game&&!NET.host)nsend({k:'prov'},NET.hid);else provoke();say([...WHV].sort().join()===[...T.code].sort().join()?'Le cifre sono giuste, ma l\'ordine no. Rileggi «L\'ordine dei segni»':'Combinazione sbagliata. Lo scatto risuona in tutta la casa…',5)}
 $('lopen').onclick=tryChest;$('lbclose').onclick=()=>closeLetter();
 function learnRel(){const b=1<<S.look;if(!(PROG.rel&b)){PROG.rel=(PROG.rel|0)|b;saveProg()}}
 function chestOpen(by){const T=S.tes;if(!T||T.ok)return;T.ok=true;T.by=by;learnRel();const l=T.ch.mesh.userData.lid;if(l)l.rotation.x=-1.75;const m=new THREE.Mesh(new THREE.OctahedronGeometry(.022,1),new THREE.MeshStandardMaterial({color:0xffe2b0,emissive:0xffb14a,emissiveIntensity:1.4,roughness:.3}));m.position.set(0,.125,0);T.ch.mesh.add(m);sfx.creak(posA(T.ch.x,T.ch.z),1.2);for(const[f,t]of[[523,0],[659,.13],[784,.26],[1047,.4]])tone(f,f,.4,.09,'triangle',t)}
 function showRel(i,note){const r=REL[i];if(!r)return;$('lwho').textContent='Oggetto segreto';$('ltit').textContent=r[0];$('ltxt').textContent=r[1];$('lnew').textContent=note||'';$('lcan').hidden=true;sheetOpen(false)}
 const tesPts=()=>{const T=S.tes;return T&&T.ok?Math.round(TESN[MAPS[CUR].id][3]*(1-.25*T.hint.length)):T?Math.round(TESN[MAPS[CUR].id][3]*(1-.25*T.hint.length)):0};
 // aiuti: prima la stanza di un indizio mai trovato, poi il valore di un segno; ognuno toglie un quarto del premio
-function askHint(){const T=S.tes;if(!T||T.ok||T.hint.length>2)return;const L=T.notes.filter(n=>!n.got&&!n.f&&!T.hint.some(h=>h.n===T.notes.indexOf(n))),E=T.em.filter(e=>!T.hint.some(h=>h.e===e)&&T.pad[e]!==T.code[T.em.indexOf(e)]);const h=L.length?{n:T.notes.indexOf(L[0]),e:-1}:{n:-1,e:E.length?pick(E):T.em[0]};addHint(h);if(NET.game)nsend({k:'th',...h})}
-function addHint(h){const T=S.tes;if(!T||T.hint.length>2)return;const n=nn(h.n,-1,23)|0,e=nn(h.e,-1,7)|0;if(n>=0?!T.notes[n]:!T.em.includes(e))return;T.hint.push({n,e});sfx.whisper();if(phase==='journal')renderTes()}
+function askHint(){const T=S.tes;if(!T||T.ok||T.hint.length>2)return;const L=T.notes.filter((n,i)=>!n.got&&!n.f&&!T.hint.some(h=>h.n===i)),E=T.em.filter(e=>!T.hint.some(h=>!h.o&&h.e===e)&&T.pad[e]!==T.code[T.em.indexOf(e)]),O=T.em.filter(e=>!T.hint.some(h=>h.o&&h.e===e));
+  const h=L.length?{n:T.notes.indexOf(L[0]),e:-1,o:0}:E.length?{n:-1,e:pick(E),o:0}:{n:-1,e:pick(O),o:1};addHint(h);if(NET.game)nsend({k:'th',...h})}
+const hintTx=h=>{const T=S.tes;return h.n>=0?'Un indizio si trova qui: '+esc(ROOMS[T.notes[h.n].r]||'in casa')+'.':h.o?SEG[h.e][1]+' è al posto numero '+(T.em.indexOf(h.e)+1)+' della fila, contando da sinistra.':SEG[h.e][1]+' vale '+T.code[T.em.indexOf(h.e)]+'.'};
+function addHint(h){const T=S.tes;if(!T||T.hint.length>2)return;const n=nn(h.n,-1,23)|0,e=nn(h.e,-1,7)|0,o=h.o?1:0;if(n>=0?!T.notes[n]:!T.em.includes(e))return;if(T.hint.some(q=>q.n===n&&q.e===e&&q.o===o))return;T.hint.push({n,e,o});sfx.whisper();if(phase==='journal')renderTes()}
 function tesTick(dt){const T=S.tes;if(!T)return;if(T.ra&&!(S.hunt>0)){const r=S.on[2]&&S.tool===2&&!S.hidden?roomAt(S.px,S.py):(i=>i?roomAt(i.x,i.z):'')(S.items.find(i=>i.id===2&&i.on&&dist(i.x,i.z,S.px,S.py)<5));
     if(r===T.ra.r){T.raT-=dt;if(T.raT<=0){T.raT=6;$('whisper').textContent='…'+NUMW[T.ra.d]+'… …'+NUMW[T.ra.d]+'…';S.wT=2.4;sfx.whisper()}}}}
 /* ---- pagina del diario ---- */
@@ -3967,8 +3977,8 @@ const segURL=e=>{const c=mkC(56,56);segno(c.getContext('2d'),e,28,28,20,'#d8c08c
 function renderTes(){const T=S&&S.tes;$('jt2').hidden=!T;if(!T){if(JT===2)jTab(0);return}const got=T.notes.filter(n=>n.got),tot=T.notes.length;
   $('teslist').innerHTML=`<p class="tip">${T.ok?'Il forziere è stato aperto da '+esc(T.by)+'.':'Forziere a '+T.em.length+' cifre. Indizi trovati: '+got.length+' di '+tot+'. Segna qui la cifra di ogni segno: l\'ordine giusto è da scoprire.'}</p>
   <div class="segs">${T.em.slice().sort((a,b)=>a-b).filter(e=>got.some(n=>n.e===e||n.seg&&n.seg.includes(e))||T.hint.some(h=>h.e===e)).map(e=>`<div class="sg"><img src="${segURL(e)}" alt="${SEG[e][1]}"><button data-sg="${e},10" aria-label="${SEG[e][1]}: diminuisci">−</button><b>${T.pad[e]<0?'?':T.pad[e]}</b><button data-sg="${e},1" aria-label="${SEG[e][1]}: aumenta">+</button></div>`).join('')}</div>
-  ${got.length?'<h3>Indizi trovati</h3><div class="ents">'+got.map(n=>`<button class="ent" data-tn="${T.notes.indexOf(n)}"><b>${n.k==='start'?'Il primo biglietto':n.k==='ord'?'L\'ordine dei segni':(n.e>=0?SEG[n.e][1]+': ':'')+tesNm(n)}</b><div class="tags">${esc((n.tx.replace(/^A chi verrà dopo di me,\n\n/,'').replace(/\n+/g,' ')).slice(0,90))}…</div></button>`).join('')+'</div>':'<p class="tip">Nessun indizio ancora. Il primo biglietto è vicino all\'ingresso della casa: è piccolo, guarda bene sopra i mobili.</p>'}
-  ${T.hint.length?'<h3>Aiuti</h3>'+T.hint.map(h=>`<p>${h.n>=0?'Un indizio si trova qui: '+esc(ROOMS[T.notes[h.n].r]||'in casa')+'.':SEG[h.e][1]+' vale '+T.code[T.em.indexOf(h.e)]+'.'}</p>`).join(''):''}
+  ${got.length?'<h3>Indizi trovati</h3><div class="ents">'+got.map(n=>`<button class="ent" data-tn="${T.notes.indexOf(n)}"><b>${n.k==='start'?'Il primo biglietto':n.k==='ord'?'L\'ordine dei segni':(n.e>=0?SEG[n.e][1]+': ':'')+tesNm(n)}</b><div class="tags">${esc((n.tx.replace(/^A chi verrà dopo di me,\n\n/,'').replace(/\n+/g,' ')).slice(0,n.k==='ord'?900:90))}${n.k==='ord'?'':'…'}</div></button>`).join('')+'</div>':'<p class="tip">Nessun indizio ancora. Il primo biglietto è vicino all\'ingresso della casa: è piccolo, guarda bene sopra i mobili.</p>'}
+  ${T.hint.length?'<h3>Aiuti</h3>'+T.hint.map(h=>`<p>${hintTx(h)}</p>`).join(''):''}
   ${T.ok||T.hint.length>2?'':`<div class="row"><button data-hint>Chiedi un aiuto (−25% del premio)</button></div><p class="tip">Aiuti rimasti: ${3-T.hint.length}. Valgono per tutta la squadra.</p>`}`}
 $('teslist').addEventListener('click',e=>{const T=S&&S.tes,b=e.target.closest('button');if(!T||!b)return;if(b.dataset.tn){sfx.click();showNote(T.notes[+b.dataset.tn])}else if(b.dataset.sg){const[g,d]=b.dataset.sg.split(',').map(Number);T.pad[g]=(T.pad[g]+1+d)%11-1;sfx.click();if(NET.game)nsend({k:'tp',e:g,v:T.pad[g]});renderTes()}else if('hint' in b.dataset){if(b.dataset.hint!=='1'){b.dataset.hint='1';b.textContent='Tocca ancora per confermare';return}askHint();renderTes()}});
 
@@ -4063,6 +4073,31 @@ function medPart(p,d){const m=medFind(String(d.i));if(!m||!m.w||m.o!==p.id||type
   const g=new Image();g.onload=()=>{const F=[];if(W.t==='f'){const k=mkC(400,250);k.getContext('2d').drawImage(g,0,0,400,250);F.push(k)}else for(let i=0;i<W.f;i++){const k=mkC(VW,VH);k.getContext('2d').drawImage(g,i%4*g.width/4,(i>>2)*g.height/4,g.width/4,g.height/4,0,0,VW,VH);F.push(k)}m.c=F;m.w=null;medShow()};g.onerror=()=>{medDel(m);medShow()};g.src='data:image/jpeg;base64,'+W.P.join('')}
 function medTick(dt){if(!NET.mq||!NET.mq.length)return;NET.mqT=(NET.mqT||0)-dt;if(NET.mqT<=0){NET.mqT=.11;nsend(NET.mq.shift())}}
 
+/* ================= l'entità tocca la casa: porte e televisione ================= */
+/* d: quanto gioca con le porte, t: con la televisione, n: quanto è rumorosa (1 = normale) */
+const GB={lam:{d:.8,t:1.6,n:1.4},dam:{d:.7,t:.6,n:.7},poz:{d:.6,t:.4,n:.8},omb:{d:.8,t:.3,n:.5},sal:{d:1.8,t:1.4,n:1.2,s:.5},cus:{d:.5,t:.2,n:.2},luc:{d:.6,t:0,n:.5},pen:{d:1,t:.8,n:1.2},sca:{d:.7,t:.4,n:.5},bur:{d:2,t:1.6,n:.7,s:.5},far:{d:.9,t:1.2,n:.6},mar:{d:.8,t:.5,n:.8}};
+const gb=()=>GB[S.type.id]||{d:1,t:1,n:1};
+// rumori fuori dalla caccia: uno alla volta, con una pausa vera in mezzo
+function gsnd(){if(S.t<(S.gsT||0))return false;S.gsT=S.t+rnd(16,28)/Math.max(.35,gb().n);return true}
+const nearDoor=d=>{const x=d.hx+Math.cos(d.ac)*d.L/2,z=d.hz-Math.sin(d.ac)*d.L/2,L=[[S.px,S.py]];if(NET.game){L.push([NET.hx,NET.hy]);for(const p of NET.pl.values())if(!p.dead)L.push([p.px,p.py])}return L.some(q=>dist(q[0],q[1],x,z)<.95)};
+function moveDoor(d){if(d.locked||d===doorHeld||nearDoor(d))return false;d.goal=d.t>.5?0:1;d.slam=Math.random()<(gb().s||.2)?1:0;sfx.creak(posA(d.hx,d.hz),1);if(aw('U')&&Math.random()<.45)handOnDoor(DOORS.indexOf(d));return true}
+function paraTick(dt,act){
+  if(S.paD){S.paD.t-=dt;if(S.paD.t<=0){const d=S.paD.d;S.paD=null;moveDoor(d)}}
+  S.paT-=dt*Math.min(2,act);if(S.paT>0)return;S.paT=rnd(45,85);const B=gb();
+  if(TVM&&dist(TVM.x,TVM.z,S.gx,S.gy)<8&&Math.random()<(S.tv?.35+(B.t?0:.65):.4*B.t)&&(B.t||S.tv)){setTv(!S.tv);emfSpot(TVM.x,TVM.z,aw('E')&&Math.random()<.5*EVC('E')?5:3);return}
+  if(Math.random()>.55*B.d)return;const D=DOORS.filter(d=>!d.front&&!d.locked&&d.goal==null&&flo(d.hx)===flo(S.gx)&&dist(d.hx,d.hz,S.gx,S.gy)<5).sort((a,b)=>dist(a.hx,a.hz,S.gx,S.gy)-dist(b.hx,b.hz,S.gx,S.gy)).slice(0,3);if(!D.length)return;
+  const d=pick(D);if(!moveDoor(d))return;emfSpot(d.hx,d.hz,aw('E')&&Math.random()<.5*EVC('E')?5:3);if(Math.random()<.35)S.paD={d,t:rnd(1.4,2.6)}}
+/* ---- la televisione: neve sullo schermo, luce fredda nella stanza e fruscio ---- */
+const TVS={venerio:{x:338.4,z:313,w:.98,h:.57,y:.9,a:-Math.PI/2},cerreto:{x:62.5,z:18.8,w:.97,h:.55,y:.89,a:0}};let TVM=null,TVC=null,TVK=0;
+function tvInit(){if(TVM){scene.remove(TVM.m);TVM.m.geometry.dispose();TVM=null}const q=TVS[MAPS[CUR].id];if(!q)return;if(!TVC){TVC=document.createElement('canvas');TVC.width=112;TVC.height=64;TVC.tx=new THREE.CanvasTexture(TVC);TVC.tx.magFilter=THREE.NearestFilter;TVC.tx.minFilter=THREE.LinearFilter;TVC.tx.generateMipmaps=false}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(q.w,q.h),new THREE.MeshBasicMaterial({map:TVC.tx,color:0xc4d2e6}));m.userData.dyn=true;m.rotation.y=q.a;TVM={m,x:cm(q.x),z:cm(q.z),y:q.y,nx:Math.sin(q.a),nz:Math.cos(q.a),ft:0,fc:0};m.position.set(TVM.x,q.y,TVM.z);scene.add(m)}
+function setTv(v,net){v=!!v;if(!TVM||!S||S.tv===v)return;S.tv=v;const p=posA(TVM.x,TVM.z);tone(v?320:900,v?1400:120,v?.18:.12,.1,'sine',0,p);if(!net&&NET.game)nsend({k:'tv',v:v?1:0})}
+function tvAtAim(){if(!TVM||S.dead)return false;const dx=TVM.x-S.px,dz=TVM.z-S.py,l=Math.hypot(dx,dz);if(l>2.6||l<.2||-(dx*TVM.nx+dz*TVM.nz)<.1)return false;const h=TVM.y-S.eye,L=Math.hypot(l,h),c=Math.cos(S.pitch);return(dx*Math.cos(S.a)*c+dz*Math.sin(S.a)*c+h*Math.sin(S.pitch))/L>.93&&los(S.px,S.py,TVM.x+TVM.nx*.6,TVM.z+TVM.nz*.6)}
+function tvDraw(dt){const l=RL[RL.length-1];if(!TVM||!S.tv){if(TVM)TVM.m.visible=false;if(l.userData.tv){l.userData.tv=0;l.color.setHex(0xffd6a6);l.distance=7}return}
+  TVM.m.visible=true;TVM.ft-=dt;TVM.fc-=dt;if(TVM.fc<-14)TVM.fc=rnd(.5,1.1);
+  if(TVM.ft<=0){TVM.ft=.07;const x=TVC.getContext('2d'),I=x.createImageData(112,64),D=I.data,bar=(S.t*22)%84-10,f=TVM.fc>0;for(let i=0;i<7168;i++){const X=i%112,Y=i/112|0;let v=Math.random()*(Math.abs(Y-bar)<5?235:165);if(f){const a=(X-56)/15,b=(Y-34)/21,e=Math.hypot(Math.abs(X-56)-6,(Y-30)*.8);if(a*a+b*b<1||Y>50&&Math.abs(X-56)<30)v*=e<2.6?1.5:.28}D[i*4]=v*.86;D[i*4+1]=v*.95;D[i*4+2]=v;D[i*4+3]=255}x.putImageData(I,0,0);TVC.tx.needsUpdate=true;TVK=rnd(.7,1.1)}
+  if(!S.om&&dist(S.px,S.py,TVM.x,TVM.z)<12){l.userData.tv=1;l.color.setHex(0x8fb4ff);l.distance=6;l.position.set(TVM.x+TVM.nx*.55,TVM.y+.05,TVM.z+TVM.nz*.55);l.intensity=1.15*TVK}}
+
 /* ================= obiettivi della notte ================= */
 // need: strumenti che servono; end: si decide all'uscita
 const OBJ={foto:{t:'Fotografa l\'entità',c:35,need:[7]},caccia:{h:1,t:'Sopravvivi a una caccia',c:30},armadio:{h:1,t:'Resta nascosto in un armadio durante una caccia',c:35},buio:{t:'Resta al buio in casa per 45 secondi in tutto',c:25},
@@ -4083,7 +4118,7 @@ function objJournal(){return S.obj&&S.obj.length?`<ul class="obl"><b>Obiettivi d
 function objEnd(o){return S.obj&&S.obj.length?`<ul class="obl"><b>Obiettivi della notte: ${o.n} di ${S.obj.length}${o.c?' · +'+o.c+' monete':''}</b>${objRows(1)}</ul>`:''}
 
 /* ================= pausa e fine ================= */
-function silence(){if(AC){staticG.gain.value=huntG.gain.value=LPS.fr.g.gain.value=LPS.br.g.gain.value=0;duckG.gain.value=1;worldLP.frequency.value=19000}}
+function silence(){if(AC){staticG.gain.value=huntG.gain.value=LPS.fr.g.gain.value=LPS.br.g.gain.value=LPS.tv.g.gain.value=0;duckG.gain.value=1;worldLP.frequency.value=19000}}
 function pauseGame(){if(phase!=='play')return;phase='pause';touchOff();if(!NET.game)silence();$('pausel').textContent=NET.game?'I tuoi compagni continuano a giocare, e l\'entità anche: qui sei allo scoperto.':'La casa aspetta. Anche l\'entità.';$('pause').hidden=false;document.exitPointerLock&&document.exitPointerLock()}
 function resume(){phase='play';$('pause').hidden=true;lockMouse();touchOn()}
 $('resume').onclick=resume;
@@ -4314,7 +4349,26 @@ for(const[id,key]of[['o-gr','gr'],['o-eco','eco'],['o-bob','bob'],['o-vib','vib'
 const NETURL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'ws://'+location.hostname+':8787':'wss://indagini-naomi-stanze.onrender.com';
 const PG=k=>PGS.find(p=>p.k===k)||PGS[0],PGi=k=>Math.max(0,PGS.findIndex(p=>p.k===k));
 const nn=(v,a=-99,b=199)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):0};
-function nsend(d,to){if(NET.on&&NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(to?{t:'m',to,d}:{t:'m',d}))}
+/* Se il collegamento cade ci si riaggancia da soli: il server tiene il posto per un minuto.
+   I messaggi importanti hanno un numero e restano da parte 75 secondi: chi torna li riceve, i doppioni si scartano. */
+const EPH=new Set(['p','g','w','fx','say','au','sd','ic','mic','me','vo','vr','nz','start']);NET.ring=[];NET.rq=[];NET.sq=0;NET.sn=new Map();NET.re=0;NET.rx=0;
+const nout=(d,to)=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(to?{t:'m',to,d}:{t:'m',d}))};
+function nsend(d,to){if(!NET.on)return;if(!EPH.has(d.k)){d={...d,_s:++NET.sq};const t=performance.now();NET.ring.push({t,d,to});while(NET.ring.length>900||NET.ring.length&&t-NET.ring[0].t>75000)NET.ring.shift()}nout(d,to)}
+function nagain(to){const t=performance.now();for(const r of NET.ring)if(t-r.t<75000&&(!r.to||!to||r.to===to))NET.rq.push({d:r.d,to:r.to||to})}
+setInterval(()=>{if(NET.rq.length&&NET.on&&!NET.re){const r=NET.rq.shift();nout(r.d,r.to)}},30);
+// chi chiude la pagina stacca subito il collegamento; se torna indietro si riaggancia
+addEventListener('pagehide',()=>{if(NET.on&&NET.ws)NET.ws.close()});
+let nbT=performance.now(),nbK=performance.now();
+setInterval(()=>{const t=performance.now();if(t-nbT>7000)NET.rx=t;nbT=t;if(!NET.on||!NET.v2){nbK=t;return}
+  // il server gratuito si addormenta se per un quarto d'ora non riceve visite: ogni quattro minuti gliene facciamo una
+  if(t-nbK>240000){nbK=t;fetch(NETURL.replace(/^ws/,'http'),{mode:'no-cors',cache:'no-store'}).catch(()=>{})}
+  if(NET.re||!NET.ws||NET.ws.readyState!==1)return;nraw({t:'pi'});if(t-NET.rx>10000){const w=NET.ws;NET.ws=null;try{w.close()}catch(_){}netRetry()}},3000);
+function netRetry(){if(!NET.on||NET.re)return;NET.re=performance.now();NET.rq=[];if(NET.game)say('Collegamento interrotto: mi ricollego…',4);else netMsg('Collegamento interrotto: mi ricollego…',1);
+  const go=()=>{if(!NET.re||!NET.on)return;if(performance.now()-NET.re>58000){NET.re=0;netLost();return}let w;try{w=new WebSocket(NETURL)}catch(_){setTimeout(go,2000);return}NET.ws=w;const k=setTimeout(()=>{try{w.close()}catch(_){}if(NET.ws===w){NET.ws=null;setTimeout(go,300)}},7000);
+    w.onopen=()=>w.send(JSON.stringify({t:'re',v:2,code:NET.code,key:NET.key,id:NET.id,ch:curPG().k,host:NET.hid,lock:NET.game,p:[...NET.pl.values()].map(p=>({id:p.id,ch:p.ch.k}))}));
+    w.onmessage=e=>{NET.rx=performance.now();let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.t==='back')clearTimeout(k);try{netIn(m)}catch(err){console.error('Messaggio di rete',err)}};
+    w.onclose=()=>{clearTimeout(k);if(NET.ws!==w)return;NET.ws=null;if(NET.re)setTimeout(go,1300);else if(NET.on)netRetry()}};
+  go()}
 function nraw(o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))}
 const NERR={code:'Nessuna stanza con questo codice. Controlla le cifre.',slow:'Troppi codici sbagliati. Aspetta un minuto e riprova.',max:'La stanza è piena: si gioca al massimo in 4.',lock:'In questa stanza la partita è già iniziata. Aspetta che finisca e riprova.',full:'Ci sono troppe stanze aperte. Riprova tra poco.'};
 function netMsg(t,warn){NET.note=t;NET.warn=!!warn;renderNet()}
@@ -4323,31 +4377,36 @@ function netConnect(first){
   if(NET.ws)return;NET.try=performance.now();NET.busy=true;netMsg('Mi collego…');
   const go=()=>{let w;try{w=new WebSocket(NETURL)}catch(_){NET.busy=false;netMsg('Collegamento non riuscito.',1);return}
     NET.ws=w;let opened=false;
-    w.onopen=()=>{opened=true;w.send(JSON.stringify(first))};
-    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}try{netIn(m)}catch(err){console.error('Messaggio di rete',err)}};
+    w.onopen=()=>{opened=true;w.send(JSON.stringify({...first,v:2}))};
+    w.onmessage=e=>{NET.rx=performance.now();let m;try{m=JSON.parse(e.data)}catch(_){return}try{netIn(m)}catch(err){console.error('Messaggio di rete',err)}};
     w.onclose=()=>{if(NET.ws!==w)return;NET.ws=null;
       if(!opened&&NET.busy){if(performance.now()-NET.try<90000){netMsg('Sveglio il server delle stanze: la prima volta può volerci un minuto…');setTimeout(()=>{if(NET.busy&&!NET.ws)go()},2500)}else{NET.busy=false;netMsg('Il server delle stanze non risponde. Riprova tra poco.',1)}return}
-      NET.busy=false;netLost()}};
+      NET.busy=false;if(NET.on&&NET.v2)netRetry();else netLost()}};
   go()}
 function netCancel(){NET.busy=false;const w=NET.ws;NET.ws=null;if(w)w.close();NET.note='';renderNet()}
 function netLost(){const was=NET.on,g=NET.game;netReset();if(!was)return;
   if(g&&S&&!S.done){if(S.dead){finish(true);netMsg('Collegamento perso.',1);return}if(S.hunt>0&&!S.ai)huntStart();say('Collegamento perso: continui l\'indagine da '+(curPG().m?'solo':'sola'),5)}
   netMsg('Collegamento con la stanza perso.',1)}
-function netReset(){for(const p of NET.pl.values()){vcClose(p);avOff(p)}NET.pl.clear();NET.on=NET.host=NET.game=false;NET.sw=NET.vic=null;NET.code='';NET.id=0;renderMenuUI()}
+function netReset(){NET.re=0;NET.rq=[];NET.ring=[];NET.v2=false;for(const p of NET.pl.values()){vcClose(p);avOff(p)}NET.pl.clear();NET.on=NET.host=NET.game=false;NET.sw=NET.vic=null;NET.code='';NET.id=0;renderMenuUI()}
 function netLeave(){const w=NET.ws;NET.ws=null;if(w){try{w.send('{"t":"bye"}')}catch(_){}w.close()}NET.busy=false;NET.note='';netReset()}
 function netIn(m){
+  if(m.t==='po')return;
+  if(m.t==='err'&&NET.re){NET.re=0;const w=NET.ws;NET.ws=null;if(w)w.close();netLost();return}
   if(m.t==='err'){NET.busy=false;const w=NET.ws;NET.ws=null;if(w)w.close();netMsg(NERR[m.e]||'Non è stato possibile entrare.',1);return}
-  if(m.t==='room'){NET.on=true;NET.busy=false;NET.id=m.id;NET.code=m.code;NET.host=m.host===m.id;NET.hid=m.host;NET.note='';NET.pl.clear();
+  if(m.t==='room'){NET.on=true;NET.busy=false;NET.id=m.id;NET.code=m.code;NET.host=m.host===m.id;NET.hid=m.host;NET.note='';NET.key=m.key;NET.v2=m.v>=2;NET.sq=0;NET.sn.clear();NET.ring=[];NET.pl.clear();
     for(const p of m.p){if(p.id===m.id)setPG(PGi(p.ch));else NET.pl.set(p.id,mkPl(p.id,p.ch))}
     nsend({k:'mic',v:MIC.on?1:0});PGS.forEach(needPG);NET.me='';renderMenuUI();netTab();return}
   if(!NET.on)return;
+  if(m.t==='back'){NET.re=0;const L=m.p||[],aw=m.aw||[];for(const id of[...NET.pl.keys()])if(!L.some(p=>p.id===id))netIn({t:'out',id,host:m.host});for(const p of L)if(p.id!==NET.id&&!NET.pl.has(p.id))NET.pl.set(p.id,mkPl(p.id,p.ch));for(const p of NET.pl.values())p.aw=aw.includes(p.id);
+    const was=NET.host;NET.hid=m.host;NET.host=m.host===NET.id;if(NET.host&&!was&&NET.game&&S.hunt>0&&!S.ai)huntStart();if(!NET.host)NET.vic=null;nsend({k:'mic',v:MIC.on?1:0});nagain(null);NET.me='';if(NET.game)say('Di nuovo in collegamento con la squadra',3);else netMsg('Di nuovo in collegamento.');renderMenuUI();return}
+  if(m.t==='aw'||m.t==='bk'){const p=NET.pl.get(m.id);if(!p)return;const a=m.t==='aw';if(a){p.aw=true;if(NET.vic===p)NET.vic=null}else{const w=p.aw;p.aw=false;nagain(p.id);nsend({k:'mic',v:MIC.on?1:0},p.id);if(!w)return}const t=p.n+(a?' ha perso il collegamento: il posto resta '+'suo'+' per un minuto':' è di nuovo in collegamento');NET.game?say(t,4):netMsg(t,a);return}
   if(m.t==='in'){NET.pl.set(m.id,mkPl(m.id,m.ch));nsend({k:'mic',v:MIC.on?1:0},m.id);NET.me='';sfx.zip();netMsg(PG(m.ch).n+' è nella stanza.');renderMenuUI();return}
   if(m.t==='out'){const p=NET.pl.get(m.id);NET.pl.delete(m.id);if(p)vcClose(p);NET.hid=m.host;const was=NET.host;NET.host=m.host===NET.id;
     if(p){if(NET.game){say(p.n+' ha lasciato la partita',4);for(const m of[...S.med.f,...S.med.v])if(m.w&&m.o===p.id)medDel(m);if(NET.host&&!p.dead)dropInv(p)}avOff(p)}
     if(NET.vic===p)NET.vic=null;if(NET.host&&!was){if(NET.game){if(S.hunt>0&&!S.ai)huntStart()}else nraw({t:'lock',v:false})}
     if(NET.game)netCheckEnd();if(p)NET.note=p.n+' è '+(p.m?'uscito':'uscita')+'.';renderMenuUI();return}
   if(m.t==='ch'){if(m.id===NET.id)setPG(PGi(m.ch));else{const p=NET.pl.get(m.id);if(p&&!NET.game)Object.assign(p,{ch:PG(m.ch),n:PG(m.ch).n,m:PG(m.ch).m})}renderMenuUI();return}
-  if(m.t==='m'){const p=NET.pl.get(m.f),d=m.d;if(p&&d&&NMSG[d.k])NMSG[d.k](p,d)}}
+  if(m.t==='m'){const p=NET.pl.get(m.f),d=m.d;if(!p||!d||!NMSG[d.k])return;if(d._s){let q=NET.sn.get(m.f);if(!q)NET.sn.set(m.f,q=new Set());if(q.has(d._s))return;q.add(d._s);if(q.size>2500)for(const v of q){q.delete(v);if(q.size<2000)break}}NMSG[d.k](p,d)}}
 function mkPl(id,ch){const P=PG(ch);return{id,ch:P,n:P.n,m:P.m,px:0,py:0,a:0,pitch:0,tx:0,ty:0,ta:0,calm:100,torch:false,crouch:false,hidden:false,closet:null,seenHide:false,tool:-1,inv:[],dead:false,own:[0,1,2,6],left:[],lv:1,v:0,av:null}}
 const alive=()=>[...NET.pl.values()].filter(p=>!p.dead);
 const isHostMsg=p=>p.id===NET.hid;
@@ -4373,6 +4432,7 @@ const NMSG={
     S.hunt=nn(h,0,99);S.pre=nn(pr,0,9);if(sh>.05&&sh>S.show)S.show=nn(sh,0,3);if(fl>.05)S.flick=Math.max(S.flick,nn(fl,0,1));S.cool=nn(cool,0,999);
     if(d.h!==S.home&&ROOMS[d.h]){S.home=d.h;makeOrbs()}S.moves=mv|0;
     if(Array.isArray(d.d))d.d.forEach((t,i)=>{const D=DOORS[i];if(D&&D.goal==null&&!D.front&&Math.abs(D.t-t)>.12){D.goal=NET.dg[i]=t>.5?1:0}});
+    if(d.tv!==undefined)setTv(d.tv,1);
     if(Array.isArray(d.l))d.l.forEach(([k,v])=>{if(k in LON&&LON[k]!==!!v)netLight(k,!!v)})},
   fx(p,d){if(!NET.game||!isHostMsg(p)||!Array.isArray(d.l))return;for(const[n,...a]of d.l.slice(0,12))if(NFX.has(n))sfx[n](...a.map(v=>v&&typeof v==='object'?posA(nn(v.x),nn(v.y)):v))},
   say(p,d){if(NET.game&&isHostMsg(p))say(String(d.m).slice(0,140),nn(d.d,1,6))},
@@ -4383,6 +4443,7 @@ const NMSG={
   prov(p){if(NET.game&&NET.host&&!p.dead)provoke()},
   ion(p,d){if(!NET.game||!isHostMsg(p))return;const o=S.items.find(o=>o.u===d.u);if(o)o.on=false},
   cph(p){if(NET.game&&!S.cph){S.cph=true;say(p.n+' ha fotografato l\'oggetto maledetto',2.5)}},
+  tv(p,d){if(NET.game&&S)setTv(d.v,1)},
   toff(p){if(NET.game&&isHostMsg(p))S.torch=false},
   mic(p,d){p.mic=!!d.v},
   sd(p,d){vcDesc(p,d)},
@@ -4474,14 +4535,14 @@ function caught(){if(!NET.on||!NET.vic)rumble(1,1,700);if(!NET.on){S.msgT=0;star
 const PF=['px','py','a','hidden','closet','torch','crouch','calm','seenHide'];
 function asPl(p,fn){if(!p)return fn();const o={};for(const k of PF){o[k]=S[k];S[k]=p[k]}NET.sw=p;try{return fn()}finally{const c=p.calm-S.calm,t=p.torch&&!S.torch;if(c>.01){p.calm=S.calm;nsend({k:'cd',v:+c.toFixed(2)},p.id)}if(t){p.torch=false;nsend({k:'toff'},p.id)}for(const k of PF)S[k]=o[k];NET.sw=null}}
 function teamCalm(){if(!NET.game)return S.calm;let c=0,n=0;const mine=NET.sw?NET.mc:S.calm;if(!S.dead){c+=mine;n++}for(const p of alive()){c+=p.calm;n++}return n?c/n:100}
-function pickVictim(dt){const L=[...(S.dead?[]:[null]),...alive()];if(!L.length)return false;
+function pickVictim(dt){const L=[...(S.dead?[]:[null]),...alive().filter(p=>!p.aw)];if(!L.length)return false;
   const at=p=>p||S,inn=p=>roomAt(at(p).px,at(p).py)!=='g',has1=L.includes(NET.vic);NET.vT-=dt;
   if(S.hunt>0&&S.ai){const c=S.ai.tg&&S.ai.tg.c,h=c&&L.find(p=>at(p).closet===c);if(h!==undefined&&h!==false&&c&&at(h).closet===c){NET.vic=h;return true}
     if(NET.vT<=0||!has1){NET.vT=.15;let b,bd=1e9;for(const p of L){if(!inn(p)||!asPl(p,()=>ghostSees(S.px,S.py)))continue;const d=dist(at(p).px,at(p).py,S.gx,S.gy)-(p===NET.vic?1:0);if(d<bd){bd=d;b=p}}
       if(b!==undefined)NET.vic=b;else if(!has1||!inn(NET.vic)){const q=L.filter(inn).sort((a,b)=>dist(at(a).px,at(a).py,S.gx,S.gy)-dist(at(b).px,at(b).py,S.gx,S.gy));NET.vic=q.length?q[0]:L[0]}}}
   else if(NET.vT<=0||!has1){NET.vT=rnd(4,8);const q=L.filter(inn);NET.vic=pick(q.length?q:L)}
   return true}
-function hostGhost(dt){if(!pickVictim(dt))return;NET.mc=S.calm;NET.dead1=0;NET.tick=true;NET.out=[];NET.q=[];const e0=S.emf.length;
+function hostGhost(dt){if(!pickVictim(dt))return;NET.mc=S.calm;NET.hx=S.px;NET.hy=S.py;NET.dead1=0;NET.tick=true;NET.out=[];NET.q=[];const e0=S.emf.length;
   try{asPl(NET.vic,()=>ghostUpdate(dt))}finally{NET.tick=false}
   for(const f of NET.q)f();NET.q=[];
   if(NET.out.length)nsend({k:'fx',l:NET.out.slice(0,12)});
@@ -4498,7 +4559,7 @@ function netTick(dt){if(!NET.game)return;medTick(dt);
   for(const it of S.items)if(it.mv&&it.rest){it.mv=false;nsend({k:'ir',u:it.u,x:+it.x.toFixed(3),y:+it.y.toFixed(3),z:+it.z.toFixed(3)})}
   {const t=myStats(),j=JSON.stringify(t);if(j!==NET.sts){NET.sts=j;nsend({k:'st',...t})}}
   NET.pT-=dt;if(NET.pT<=0&&!S.dead){NET.pT=.08;nsend({k:'p',x:+S.px.toFixed(3),y:+S.py.toFixed(3),a:+S.a.toFixed(3),i:+S.pitch.toFixed(2),f:(S.torch?1:0)|(S.crouch?2:0)|(S.hidden?4:0)|(S.tool>12&&S.on[S.tool]?8:0),c:S.closet?CLOS.indexOf(S.closet):-1,t:S.tool,e:S.tool===6&&S.on[6]&&!S.hidden?S.emfLv|0:0,m:Math.round(S.calm),v:[...S.hand,...S.bag]})}
-  if(NET.host){NET.gT-=dt;NET.dT-=dt;if(NET.gT<=0){NET.gT=.1;const g={k:'g',h:S.home,s:[S.gx,S.gy,S.hunt,S.pre,S.show,S.moves,S.flick,S.cool,S.evP,S.coldT,S.gr].map(v=>+v.toFixed(2))};if(NET.dT<=0){NET.dT=1.5;g.d=DOORS.map(d=>+d.t.toFixed(2));g.l=Object.keys(LON).map(k=>[k,LON[k]?1:0])}nsend(g)}}
+  if(NET.host){NET.gT-=dt;NET.dT-=dt;if(NET.gT<=0){NET.gT=.1;const g={k:'g',h:S.home,s:[S.gx,S.gy,S.hunt,S.pre,S.show,S.moves,S.flick,S.cool,S.evP,S.coldT,S.gr].map(v=>+v.toFixed(2))};if(NET.dT<=0){NET.dT=1.5;g.d=DOORS.map(d=>+d.t.toFixed(2));g.tv=S.tv?1:0;g.l=Object.keys(LON).map(k=>[k,LON[k]?1:0])}nsend(g)}}
   if(NET.pT<=0&&S.wr){NET.pT=.1;nsend({k:'w',x:+S.px.toFixed(2),y:+S.py.toFixed(2)})}
   for(const p of NET.pl.values())avTick(p,dt);if(NET.my)avTick(NET.my,dt)}
 /* ---- i compagni in casa ---- */
@@ -4757,7 +4818,7 @@ $('glrel').onclick=()=>location.reload();
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},newFace,netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={updG:d=>update(d),paraTick,gsnd,setTv,tvAtAim,moveDoor,interact,lockMouse,get LOCK(){return{freeLook,lockOk,lockNo}},get TVM(){return TVM},GB,netRetry,genTes:(...a)=>genTes(...a),get ROOMS(){return ROOMS},wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},newFace,netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
