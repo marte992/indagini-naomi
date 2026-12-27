@@ -153,6 +153,7 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 @media(max-width:900px){.hint3d{display:none}}
 
 /* gioco */
+body.nocur #view,body.nocur #hud,body.nocur #hud *{cursor:none!important}
 #hud{position:absolute;inset:0;pointer-events:none;font-size:15px;text-shadow:0 1px 3px #000}
 #hud[hidden]{display:none}
 #calm{position:absolute;left:16px;top:14px;width:min(240px,40vw)}
@@ -360,6 +361,8 @@ body.touch #whisper{top:30%}
 @media (prefers-reduced-motion:reduce){#whisper,#huntfx,.lbar i{transition:none}.lfog{animation:none}}
 .pc b{white-space:nowrap}@media(min-width:761px) and (max-width:1250px){.pc b{font-size:1.05rem}}
 @media (max-height:520px){#letter:has(#lsheet:not([hidden])) #lclose{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:14px;z-index:2;box-shadow:0 4px 18px rgba(0,0,0,.6)}}
+@media (max-width:480px) and (orientation:portrait){#menu #tabs{gap:11px}#menu #tabs button{font-size:12.8px}}
+#menu #tabs #topt{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));width:46px;height:46px;min-height:46px;padding:0;margin:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:rgba(12,16,15,.82);color:#e9efe9;z-index:5;pointer-events:auto}#menu #tabs #topt[aria-selected=true]{border-color:var(--warm);color:var(--warm);background:#2a2617}
 </style>
 </head>
 <body>
@@ -414,7 +417,7 @@ body.touch #whisper{top:30%}
         <button role="tab" data-t="kit" aria-selected="false">Zaino</button>
         <button role="tab" data-t="shop" aria-selected="false">Negozio</button>
         <button role="tab" data-t="alb" aria-selected="false">Album</button>
-        <button role="tab" data-t="opt" aria-selected="false">Impostazioni</button>
+        <button role="tab" data-t="opt" id="topt" aria-selected="false" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 3h3.6l.5 2.6 1.9 1.1 2.5-.9 1.8 3.1-2 1.7v2.8l2 1.7-1.8 3.1-2.5-.9-1.9 1.1-.5 2.6h-3.600l-.5-2.600-1.900-1.100-2.500.900-1.800-3.100 2-1.700v-2.800l-2-1.700 1.800-3.100 2.500.900 1.900-1.100z"/><circle cx="12" cy="12" r="3.100"/></svg></button>
       </div>
       <div class="panels">
         <section class="panel on" id="p-pg">
@@ -630,12 +633,12 @@ if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
 function save(){try{localStorage.setItem('naomi-v1',JSON.stringify(SET))}catch(_){}}
 /* ================= progressi: livello, esperienza, monete, strumenti ================= */
-const PDEF=()=>({v:1,xp:0,money:0,tools:{0:1,1:1,2:1,5:1,6:1,14:1},stock:{3:0,5:2,9:0},games:0,solved:0,best:0,photos:0,album:[0,0,0,0,0],obj:0,rel:0});
+const PDEF=()=>({v:1,xp:0,money:0,tools:{0:1,1:1,2:1,5:1,6:1,14:1,15:1},stock:{3:0,5:2,9:0},games:0,solved:0,best:0,photos:0,album:[0,0,0,0,0],obj:0,rel:0});
 const NET={on:false,host:false,game:false,ws:null,id:0,hid:0,code:'',pl:new Map(),sw:null,vic:null,tick:false,out:[],q:[],note:'',warn:false,busy:false};
 const CONS=[3,5,9];                                         // cenere, tisana, crocifisso: si consumano se li usi
 const isCons=i=>CONS.includes(i),stock=i=>(PROG.stock&&PROG.stock[i])||0;
 let PROG=PDEF();
-function fixStock(p){if(p.tools&&!p.tools[6])p.tools[6]=1;if(p.tools&&!p.tools[14])p.tools[14]=1;if(!p.stock||typeof p.stock!=='object')p.stock={3:p.tools&&p.tools[3]?2:0,5:2,9:0};for(const i of[3,5,9])if(!(p.stock[i]>=0))p.stock[i]=0;return p}
+function fixStock(p){if(p.tools&&!p.tools[6])p.tools[6]=1;if(p.tools&&!p.tools[14])p.tools[14]=1;if(p.tools&&!p.tools[15])p.tools[15]=1;if(!p.stock||typeof p.stock!=='object')p.stock={3:p.tools&&p.tools[3]?2:0,5:2,9:0};for(const i of[3,5,9])if(!(p.stock[i]>=0))p.stock[i]=0;return p}
 try{const p=JSON.parse(localStorage.getItem('naomi-prog')||'null');if(p&&p.v===1)PROG=fixStock(Object.assign(PDEF(),p))}catch(_){}
 function saveProg(){try{localStorage.setItem('naomi-prog',JSON.stringify(PROG))}catch(_){}}
 const LVMAX=100;
@@ -662,6 +665,7 @@ const SHOP=[
  {lv:5,p:100,u:30,up:[[15,250],[30,600]],t:['Protegge 3 m intorno · ferma 1 caccia','Protegge 4 m intorno · ferma 1 caccia','Protegge 5 m intorno · ferma 2 cacce']}];
 SHOP[13]={lv:2,p:60,up:[[13,260],[30,700]],t:['Stelle fino a 4 m','Stelle fino a 5 m','Stelle fino a 6 m']};
 SHOP[14]={lv:1,p:0,up:[[9,180],[26,550]],t:['Arriva a 2,2 m · le impronte brillano ancora 4 secondi','Arriva a 2,8 m · le impronte brillano ancora 7 secondi','Arriva a 3,5 m · le impronte brillano ancora 11 secondi']};
+SHOP[15]={lv:1,p:0,up:[[10,200],[27,550]],t:['L\'entità ci scrive di rado','L\'entità ci scrive più spesso','L\'entità ci scrive volentieri, anche se il libro è solo vicino alla sua stanza']};
 const CRU_R=()=>TV(9,[3,4,5]),CRU_N=()=>TV(9,[1,1,2]);
 const tier=i=>PROG.tools[i]||0;
 const TV=(i,a)=>a[Math.max(1,tier(i))-1];
@@ -1040,7 +1044,7 @@ function materials(){
     paper:mat(null,{color:0xe9e4d6,roughness:.9}),shadeFab:mat(null,{color:0xd9ccb0,roughness:1,side:THREE.DoubleSide}),shadeMetal:mat(null,{color:0x2c3a34,roughness:.35,metalness:.6,side:THREE.DoubleSide}),
     opal:mat(null,{color:0xf2efe8,roughness:.3,transparent:true,opacity:.92}),bulb:mat(null,{color:0xfff4dc,emissive:0xffe2a8,emissiveIntensity:.05,roughness:.2}),
     glassC:new THREE.MeshStandardMaterial({color:0xdfeef2,transparent:true,opacity:.14,roughness:.02,metalness:.1,depthWrite:false,side:THREE.DoubleSide}),
-    water:new THREE.MeshStandardMaterial({color:0x2c8f8c,emissive:0x0f6a6a,emissiveIntensity:1.3,transparent:true,opacity:.42,roughness:.05,depthWrite:false}),
+    water:new THREE.MeshStandardMaterial({color:0x2c8f8c,emissive:0x0f6a6a,emissiveIntensity:.45,transparent:true,opacity:.42,roughness:.05,depthWrite:false}),
     gravel:texMat('gravel',(x,w,h)=>{x.fillStyle='#6a5f52';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=shade('#8a7f70',rnd(-40,40));x.beginPath();x.ellipse(rnd(0,w),rnd(0,h),rnd(2,5),rnd(2,4),rnd(0,3),0,7);x.fill()}},{roughness:.8},256,3),
     leaves:[0x2f5a2c,0x3d6e34,0x4b7d3a,0x285026,0x5c8a44].map(c=>mat(null,{color:c,roughness:.7,side:THREE.DoubleSide})),
     fishes:[0xff7a1a,0xffc93c,0xe8402a,0x5ac8ff].map(c=>mat(null,{color:c,emissive:c,emissiveIntensity:.25,roughness:.4})),
@@ -1448,7 +1452,7 @@ function furnishVenerio(){
   F(321,402,426,446,1.24,1.29,M.rubber,false,.006);for(let i=0;i<5;i++)Sp(rnd(332,415),rnd(410,438),.78,rnd(.02,.04),M.stoneW,1.3,.7,1);
   for(let i=0;i<12;i++){const l=new THREE.Mesh(M.leafG,pick(M.leaves));l.position.set(cm(rnd(330,418)),.77,cm(rnd(408,440)));l.scale.set(.6,rnd(1,1.5),.6);l.rotation.y=rnd(0,6);house.add(l)}
   fishSwim(cm(373.5),cm(424),.85,1.1,.38,.12);
-  {const al=new THREE.PointLight(0x46c6c2,1.1,3.4,2);al.position.set(cm(373),1.15,cm(424));house.add(al)}
+  {const al=new THREE.PointLight(0x46a8a6,.32,2.4,2);al.position.set(cm(373),1.15,cm(424));house.add(al)}
   plant(467,430,0,.5,M.potW);plant(501,430,0,.42,M.terracotta);
   // mobile soggiorno
   F(1,471,50,771,.1,.82,M.walnut,true,.01);fronts(1,471,50,771,.12,.8,'E',4,M.walnut,1,'bar');feet(1,471,50,771,.1);
@@ -2117,6 +2121,31 @@ function makeNaomi(){
 function setCoat(i){SET.coat=i;coatMats.forEach(m=>m.color.setHex(COATS[i].h));if(typeof naomi3D!=='undefined'&&naomi3D&&naomi3D.tint)naomi3D.tint(COATS[i].h);save()}
 
 /* ================= scena del menu ================= */
+/* ---- pagine del libro: 0 bianca, 1-6 scritte dall'entità ---- */
+let BKM=null;const BKT=[],BKW=[['conto','i tuoi','passi'],['la porta','era','aperta'],['non sono','andato','via'],['spegni','la luce'],['ho freddo','anch\'io'],['chi ha','spostato','il letto']];
+function bookTex(n){n=Math.max(0,Math.min(6,n|0));if(BKT[n])return BKT[n];return BKT[n]=ctex(512,354,(x,w,h)=>{x.fillStyle='#e6dabb';x.fillRect(0,0,w,h);for(let i=0;i<500;i++){x.fillStyle='rgba(110,80,40,'+Math.random()*.09+')';x.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*4,1+Math.random()*3)}
+  for(const[a,b]of[[0,'.35'],[1,'0']]){const g=x.createLinearGradient(w/2-(a?0:46),0,w/2+(a?46:0),0);g.addColorStop(a?0:1,'rgba(60,38,16,.5)');g.addColorStop(a?1:0,'rgba(60,38,16,0)');x.fillStyle=g;x.fillRect(w/2-(a?0:46),0,46,h)}
+  x.strokeStyle='rgba(90,110,130,.28)';x.lineWidth=1;for(let y=44;y<h-20;y+=26){x.beginPath();x.moveTo(24,y);x.lineTo(w/2-24,y);x.moveTo(w/2+24,y);x.lineTo(w-24,y);x.stroke()}if(!n)return;
+  let q=n*7919;const R=()=>(q=q*16807%2147483647)/2147483647,J=k=>(R()-.5)*k;for(let i=0;i<5;i++)R();x.strokeStyle=x.fillStyle='#16110f';x.lineCap=x.lineJoin='round';
+  // parole storte, ripassate più volte
+  x.textAlign='center';x.textBaseline='middle';BKW[n-1].forEach((t,i,L)=>{for(let k=0;k<3;k++){x.save();x.translate(w*.25+J(5),h*(.5+(i-(L.length-1)/2)*.24)+J(5));x.rotate(-.07+J(.05));x.font='italic '+(46+J(6))+'px Georgia,serif';x.globalAlpha=.75;x.fillText(t,0,0,200);x.restore()}});
+  // un disegno diverso su ogni pagina
+  x.save();x.translate(w*.75,h*.5);const S=(P,l=4)=>{for(let k=0;k<2;k++){x.lineWidth=l*(.6+R()*.6);x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a+J(4),b+J(4)):x.moveTo(a+J(4),b+J(4)));x.stroke()}};
+  if(n===1){for(let i=0;i<9;i++){const y=130-i*31,s=i&1?26:-26;x.save();x.translate(s+J(8),y);x.rotate(J(.3));x.beginPath();x.ellipse(0,4,8,13,0,0,7);x.fill();x.beginPath();x.arc(0,-13,6,0,7);x.fill();x.restore()}}
+  else if(n===2){S([[-55,130],[-55,-120],[55,-120],[55,130],[-55,130]],6);S([[-55,-120],[10,-90],[10,150],[-55,130]],5);for(let i=0;i<26;i++)S([[14+R()*36,-108+i*9],[16+R()*36,-104+i*9]],5)}
+  else if(n===3){const P=[];for(let i=0;i<150;i++){const a=i*.22,r=4+i*.68;P.push([Math.cos(a)*r,Math.sin(a)*r])}S(P,4)}
+  else if(n===4){S([[0,-150],[0,-70]],4);S([[-52,-10],[-26,-70],[26,-70],[52,-10],[-52,-10]],5);for(let i=0;i<34;i++)S([[J(170),-2+R()*20],[J(200),60+R()*80]],3)}
+  else if(n===5){for(let k=0;k<3;k++){const a=k*Math.PI/3;S([[Math.cos(a)*105,Math.sin(a)*105],[-Math.cos(a)*105,-Math.sin(a)*105]],5);for(const s of[-1,1])for(const d of[-.35,.35])S([[Math.cos(a)*62*s,Math.sin(a)*62*s],[Math.cos(a+d)*92*s,Math.sin(a+d)*92*s]],4)}}
+  else{S([[-85,40],[85,40],[85,90],[-85,90],[-85,40]],5);S([[-85,90],[-85,-70],[-70,-70],[-70,40]],5);S([[-62,38],[-62,14],[-26,14],[-26,38]],4);S([[-20,36],[20,8],[60,30],[80,38]],5);for(let i=0;i<5;i++)S([[98,60+i*9],[118+J(20),58+i*9]],3)}
+  x.restore();for(let i=0;i<16;i++){x.globalAlpha=.8;x.beginPath();x.arc(R()*w,R()*h,1+R()*4,0,7);x.fill()}x.globalAlpha=1})}
+function bookSet(it,n){it.q=n;it.mesh.traverse(o=>{if(o.name==='pagine'){o.material=BKM.clone();o.material.map=bookTex(n)}})}
+function writeBook(it,n){bookSet(it,n);sfx.penna(posA(it.x,it.z))}
+// decide chi ospita: il libro deve essere posato, aperto su una pagina bianca, nella stanza dell'entità
+function bookTick(dt){if(!aw('W')||S.hunt>0)return;S.bkT-=dt*EVC('W')*(S.type.bk||1);if(S.bkT>0)return;const it=S.items.find(i=>i.id===15&&i.rest&&!i.q&&(roomAt(i.x,i.z)===S.home||i.r>2&&dist(i.x,i.z,S.gx,S.gy)<2.6));
+  if(!it){S.bkT=3;return}S.bkT=rnd(16,30)*[1,.72,.5][Math.max(0,Math.min(2,(it.r|0)-1))];if(Math.random()<.35)return;const n=1+(Math.random()*6|0);writeBook(it,n);emfSpot(it.x,it.z,pick([2,3]));if(NET.game)nsend({k:'bw',u:it.u,w:n})}
+const bookSee=(it,m)=>{const x=it.x-cam.position.x,y=it.y-cam.position.y,z=it.z-cam.position.z,l=Math.hypot(x,y,z);if(l>m)return false;const f=cam.getWorldDirection(new THREE.Vector3());return(x*f.x+y*f.y+z*f.z)/l>.87&&los(S.px,S.py,it.x-x/l*.12,it.z-z/l*.12)};
+function bookLook(dt){if(BKM&&S.tool===15){const t=bookTex(S.bookW);if(BKM.map!==t)BKM.map=t}if(S.seen.W||S.dead||S.hidden)return;
+  if(!(S.tool===15&&S.bookW>0||S.items.some(i=>i.id===15&&i.q>0&&bookSee(i,2.4)))){S.bkS=0;return}if((S.bkS+=dt)<.4)return;S.seen.W=1;S.calm=Math.max(0,S.calm-3);say('Il libro ha una pagina scritta… e non l\'hai scritta tu',3);tone(220,165,.6,.09,'triangle')}
 let mLook=-1,mSw=false,naomi,mGhost,mSpot,mTorch,mGT=0,mRot=0,mDrag=null,mZoom=0,mZoomOn=false;
 function buildMenuScene(){
   const fl=floorFor('menu','h').clone();fl.needsUpdate=true;fl.repeat.set(3,3);
@@ -2151,15 +2180,15 @@ function loadPGs(){needPG(curPG());let n=0;const t=setInterval(()=>{if(CH3D[curP
 function curPG(){return PGS[SET.pg]||PGS[0]}
 // abilità di chi gioca: ev prove, step rumore dei passi, seen quanto è visibile, drain calma persa, tea tisana, stam fiato
 /* modalità: hunts se l'entità caccia, ev frequenza delle prove, at fino a quanti secondi di indagine può farsi aspettare una prova,
-   mv probabilità che cambi stanza a ogni controllo, app quanto si fa vedere, drain calma persa, emf durata delle tracce, cold gelo, orbs sfere, mul punti e monete */
+   mv probabilità che in una partita cambi stanza, al massimo una volta, app quanto si fa vedere, drain calma persa, emf durata delle tracce, cold gelo, orbs sfere, mul punti e monete */
 const DIFF=[
- {n:'Senza caccia',hunts:false,mv:.35,ev:.42,at:360,app:1,drain:.6,seen:1,emf:.7,cold:-2.5,orbs:3,mul:1,t:'Solo indagine',d:['L\'entità non caccia mai: appare, sposta oggetti e disturba, ma non può prenderti','Devi capire chi è: ogni prova può esserci subito o farsi aspettare, e si mostra di rado','Con la calma alta appare di rado; sotto l\'80% le prove diventano ancora più rare','Può cambiare stanza senza avvisare','Punti e monete ×1']},
- {n:'Con la caccia',hunts:true,mv:.3,ev:.5,at:290,app:1,drain:.6,seen:1,emf:.9,cold:-3,orbs:4,mul:1.5,t:'Indagine e pericolo',d:['Nei primi 2 minuti in casa l\'entità non può cacciare','Poi dipende dalla calma: finché resta alta non caccia, più scende e più le cacce sono frequenti','Ogni partita è diversa: una prova può esserci subito o farsi aspettare','Può cambiare stanza, con un indizio','Punti e monete ×1,5']}];
+ {n:'Senza caccia',hunts:false,mv:.25,ev:.42,at:360,app:1,drain:.6,seen:1,emf:.7,cold:-2.5,orbs:3,mul:1,t:'Solo indagine',d:['L\'entità non caccia mai: appare, sposta oggetti e disturba, ma non può prenderti','Devi capire chi è: ogni prova può esserci subito o farsi aspettare, e si mostra di rado','Con la calma alta appare di rado; sotto l\'80% le prove diventano ancora più rare','Di solito resta nella sua stanza. A volte la cambia, una volta sola, senza avvisare','Punti e monete ×1']},
+ {n:'Con la caccia',hunts:true,mv:.25,ev:.5,at:290,app:1,drain:.6,seen:1,emf:.9,cold:-3,orbs:4,mul:1.5,t:'Indagine e pericolo',d:['Nei primi 2 minuti in casa l\'entità non può cacciare','Poi dipende dalla calma: finché resta alta non caccia, più scende e più le cacce sono frequenti','Ogni partita è diversa: una prova può esserci subito o farsi aspettare','Di solito resta nella sua stanza. A volte la cambia, una volta sola, con un indizio','Punti e monete ×1,5']}];
 const GRACE=120;
 const DF=()=>DIFF[S?S.diff:SET.diff]||DIFF[1];
 const ABD={ev:1,step:1,seen:1,drain:1,tea:0,stam:1},AB=k=>{const a=(NET.sw?NET.sw.ch:curPG()).ab,v=a&&k in a?a[k]:ABD[k];return k==='ev'||k==='drain'||k==='seen'?v*DF()[k]:v};
 // l'entità può spostarsi: la nuova stanza diventa la sua, e le prove la seguono
-function moveHome(){const o=MAPS[CUR].ghostRooms.filter(q=>q!==S.home);if(!o.length)return;S.home=pick(o);S.moves++;newRoom();
+function moveHome(){if(!canMove())return;const o=MAPS[CUR].ghostRooms.filter(q=>q!==S.home);if(!o.length)return;S.home=pick(o);S.moves++;newRoom();
   const c=pick(cellsOf(S.home));S.gpath=S.hunt>0?[]:pathM(S.gx,S.gy,toM(c[0]),toM(c[1]));S.gwait=0;
   if(S.diff===1){sfx.creak(posA(S.gx,S.gy),1.6);say('Qualcosa si è spostato nella casa…',3)}}
 /* ---------- le prove si svegliano col tempo ----------
@@ -2172,7 +2201,9 @@ function setClues(sd){let q=(sd%2147483646|0)+1;const R=()=>(q=q*16807%214748364
   // mai tutte e tre pronte all'inizio
   if(E.every(e=>S.evAt[e]<75))S.evAt[E[R()*3|0]]=(90+R()*110)*pc;
   // ogni stanza ha la sua temperatura, e una è fredda solo per gli spifferi
-  S.rt={};const g=MAPS[CUR].ghostRooms;for(const k of Object.keys(ROOMS))S.rt[k]=12.2+R()*2.8;const o=g.filter(k=>k!==S.home);if(o.length)S.rt[o[R()*o.length|0]]=8.8+R()}
+  S.rt={};const g=MAPS[CUR].ghostRooms;for(const k of Object.keys(ROOMS))S.rt[k]=12.2+R()*2.8;const o=g.filter(k=>k!==S.home);if(o.length)S.rt[o[R()*o.length|0]]=8.8+R();
+  S.mvOk=R()<DF().mv}
+const canMove=()=>S.mvOk&&!S.moves;
 const aw=e=>has(e)&&S.evP>=S.evAt[e];
 // frequenza delle prove: senza caccia cala se si è spaventati; EVA è solo l'abilità di chi gioca, per la velocità degli strumenti
 const evCalm=c=>Math.max(0,100-(100-c)*2.4);
@@ -2182,7 +2213,7 @@ function newRoom(){S.coldT=Math.min(S.coldT,50);makeOrbs()}
 function clueTick(dt){const L=S.dead?[]:[roomAt(S.px,S.py)];if(NET.game)for(const p of alive())L.push(roomAt(p.tx,p.ty));const I=L.filter(k=>k&&k!=='g');if(I.length)S.inT=true;
   if(S.inT)S.gr=Math.max(0,S.gr-dt);if(!I.length)return;S.evP+=dt*(I.includes(S.home)?1:.6);S.coldT+=dt}
 function homeTemp(){return wave('G',45,110)?DF().cold:(S.rt[S.home]||13)-7.5*Math.min(1,S.coldT/240)}
-function maybeMove(){if(Math.random()<DF().mv)moveHome()}
+function maybeMove(){if(canMove()&&Math.random()<.5)moveHome()}
 function setPG(i){SET.pg=PGS[i]?i:0;const P=curPG();EYE=P.eye;save();if(PGL[P.k]===undefined&&Object.keys(PGL).length)needPG(P);
   for(const k in CH3D){const r=CH3D[k];if(r&&r.M)r.M.visible=(k===P.k)}
   const r=CH3D[P.k];if(r&&r.M){naomi3D=r;if(fpArm3D&&fpArm3D.parent)fpArm3D.parent.remove(fpArm3D);fpArm3D=r.fp||null;attachFP3D()}}
@@ -2287,7 +2318,8 @@ const GRIPS=[
  {rot:[-.1,-.2,0],fr:FRV,roll:1.0,at:[.004,-.03,-.03],hc:[0,.78],sh:['ell',.036,.055,.026,0,0,0],th:[.86,.12,.45]},
  {rot:[0,-.3,0],fr:FRV,roll:1.0,at:[0,-.045,-.007],hc:[0,.9],sh:['box',.011,.085,.008,0,0,0],th:[.8,.3,.5]},
  {rot:[0,-.12,0],fr:FRV,roll:1.0,at:[.003,-.03,-.021],hc:[0,.74],sh:['cyl',.021,.075,0,-.02,0],th:[.85,.15,.5]},
- {rot:[-.15,-.12,0],fr:FRV,roll:1.0,at:[.003,-.045,-.016],hc:[0,.76],sh:['cyl',.016,.08,0,-.03,0],th:[.85,.15,.5]}];
+ {rot:[-.15,-.12,0],fr:FRV,roll:1.0,at:[.003,-.045,-.016],hc:[0,.76],sh:['cyl',.016,.08,0,-.03,0],th:[.85,.15,.5]},
+ {rot:[-.5,.12,0],fr:FRS,roll:0,tilt:.5,at:[.129,-.035,-.002],hc:[0,.82],sh:['box',.126,.088,.0155,0,0,0],th:[.3,.3,.9]}];
 // distanza di un punto dalla superficie dello strumento
 function gripSD(h,x,y,z){const k=h[0],c=k==='cyl'?3:4;x-=h[c];y-=h[c+1];z-=h[c+2];
   if(k==='box'){const a=Math.abs(x)-h[1],b=Math.abs(y)-h[2],d=Math.abs(z)-h[3];return Math.hypot(Math.max(a,0),Math.max(b,0),Math.max(d,0))+Math.min(Math.max(a,b,d),0)}
@@ -2507,7 +2539,7 @@ function poseLook(G,dt,o){const L=G.L,B=G.B,n=o.v<.12?'fermo':o.hunt?L.run:'camm
 /* apparizioni: solo per chi guarda, ferme in fondo a una stanza o alle tue spalle */
 function appTick(dt){if(!S||S.dead||phase!=='play')return;const D=SET&&S.diff|0;
   if(S.ap){const A=S.ap;A.t-=dt;const d=dist(A.x,A.y,S.px,S.py),da=Math.atan2(A.y-S.py,A.x-S.px)-S.a,see=Math.cos(da)>.72;
-    if(see&&!A.met){A.met=true;A.t=Math.min(A.t,A.back?.55:1.5);S.calm=Math.max(0,S.calm-(A.back?3:2)*AB('drain'));S.flick=.5;if(A.back)sfx.cry(posA(A.x,A.y),.5);else sfx.whisper(posA(A.x,A.y))}
+    if(see&&!A.met){A.met=true;A.t=Math.min(A.t,A.back?.9:1.9);S.calm=Math.max(0,S.calm-(A.back?3:2)*AB('drain'));S.flick=.5;if(A.back)sfx.cry(posA(A.x,A.y),.5);else sfx.whisper(posA(A.x,A.y))}
     if(A.t<=0||S.pre>0||S.hunt>0||S.hidden||roomAt(S.px,S.py)==='g'||!A.back&&d<2.2)S.ap=null;return}
   if(S.pre>0||S.hunt>0||S.show>0||S.hidden||roomAt(S.px,S.py)==='g')return;
   if(S.calm>88)return;S.apT-=dt*(.25+1.5*(100-S.calm)/100);if(S.apT>0)return;S.apT=rnd(5,8);
@@ -2541,23 +2573,23 @@ const T3=[],EMFL=[];let fpArm=null,fpArm3D=null;let thermo,thermHg,radioS,mirS,p
 const MCRT=new THREE.WebGLRenderTarget(224,224),MCC=new THREE.PerspectiveCamera(74,1,.05,30);MCRT.texture.encoding=THREE.sRGBEncoding;let CMAT,RGEM,crackS;
 /* videocamera: accesa = registra. Il contatore corre solo quando è accesa e in mano;
    sfere ed entità valgono solo se restano inquadrate abbastanza a lungo */
-const VOK={O:2,E:1.5};let VHUD=null;
+const VOK={O:2,E:.45};let VHUD=null;
 function vcHud(){if(VHUD)return VHUD;const c=document.createElement('canvas');c.width=448;c.height=280;const t=new THREE.CanvasTexture(c);return VHUD={c,x:c.getContext('2d'),t,k:''}}
 function vcDraw(){const H=vcHud(),s=Math.floor(S.recT||0),b=Math.floor(S.t*1.6)&1,v=Math.max(S.recO||0,S.recE||0,(S.recD||0)/.7),k=[s,b,Math.round(v*40)].join();if(k===H.k)return;H.k=k;const x=H.x;x.clearRect(0,0,448,280);
   x.font='700 24px monospace';x.textBaseline='middle';if(b){x.fillStyle='#ff3a30';x.beginPath();x.arc(26,28,9,0,7);x.fill()}
   x.fillStyle='#fff';x.fillText('REC '+String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'),44,29);
   x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;for(const[a,c,p,q]of[[14,266,1,-1],[434,266,-1,-1],[434,14,-1,1]]){x.beginPath();x.moveTo(a+p*24,c);x.lineTo(a,c);x.lineTo(a,c+q*24);x.stroke()}
   if(v>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(74,256,300,8);x.fillStyle='#fff';x.fillRect(74,256,300*v,8)}H.t.needsUpdate=true}
-function vcRec(dt){if(S.tool!==8||!S.on[8]||S.hidden||S.dead){S.recO=S.recE=S.recD=0;return}S.recT=(S.recT||0)+dt;
+function vcRec(dt){if(S.tool!==8||!S.on[8]||S.hidden||S.dead){S.recO=S.recE=S.recD=0;flushClip();return}S.recT=(S.recT||0)+dt;
   const see=(x,y,d0)=>{const X=lnkX(x,y,S.px,S.py),dx=X-S.px,dz=y-S.py,d=Math.hypot(dx,dz);return d<d0&&(dx*Math.cos(S.a)+dz*Math.sin(S.a))/d>.88&&los(S.px,S.py,X,y)};
   let o=false;if(orbs&&orbs.visible&&!S.seen.O){const p=orbs.geometry.attributes.position.array;for(let i=0;i<p.length&&!o;i+=3)o=see(p[i],p[i+2],6)}
-  S.recO=Math.max(0,Math.min(1,(S.recO||0)+(o?dt/VOK.O:-dt*.6)));if(S.recO>=1){S.seen.O=1;S.recO=0;say('Sfere di luce registrate',3);saveClip('Sfere di luce');tone(720,900,.14,.08,'sine')}
+  S.recO=Math.max(0,Math.min(1,(S.recO||0)+(o?dt/VOK.O:-dt*.6)));if(S.recO>=1){S.seen.O=1;S.recO=0;say('Sfere di luce registrate',3);endClip('Sfere di luce');tone(720,900,.14,.08,'sine')}
   // porte mosse dall'entità: basta averle inquadrate mentre si muovono
   let dr=null;if((S.dvn|0)<3)for(const d of DOORS)if(d.pn>S.t&&!d.front){const x=d.hx+Math.cos(d.ac)*d.L/2,z=d.hz-Math.sin(d.ac)*d.L/2,D=dist(x,z,S.px,S.py)||1;if(D<7&&((x-S.px)*Math.cos(S.a)+(z-S.py)*Math.sin(S.a))/D>.84&&los(S.px,S.py,x+(S.px-x)/D*.3,z+(S.py-z)/D*.3)){if(d.goal!=null)d.pv=1;if(d.pv)dr=d}}
-  S.recD=dr?(S.recD||0)+dt:Math.max(0,(S.recD||0)-dt*.6);if(dr&&S.recD>=.7){S.recD=0;dr.pn=0;S.dvn=(S.dvn|0)+1;saveClip('Porta mossa dall\'entità');say('Porta mossa dall\'entità, filmata: +'+PTS.door+' punti',3);tone(660,880,.18,.1,'triangle')}
-  const sl=S.slh,e=!(S.vph&&(S.med.v.length>=MAXV||S.t-(S.vpT||0)<8))&&ghost.visible&&(sl?see(sl.x,sl.y,8):see(S.gx,S.gy,9));
+  S.recD=dr?(S.recD||0)+dt:Math.max(0,(S.recD||0)-dt*.6);if(dr&&S.recD>=.7){S.recD=0;dr.pn=0;S.dvn=(S.dvn|0)+1;endClip('Porta mossa dall\'entità');say('Porta mossa dall\'entità, filmata: +'+PTS.door+' punti',3);tone(660,880,.18,.1,'triangle')}
+  const act=S.show>0||S.hunt>0,ap=act?null:S.ap,sl=act||ap?null:S.slh,e=!(S.vph&&(S.med.v.length>=MAXV||S.t-(S.vpT||0)<8))&&ghost.visible&&(sl?see(sl.x,sl.y,8):ap?see(ap.x,ap.y,9):see(S.gx,S.gy,9));
   if((o||e)&&S.t>(S.vcH||0)&&!(S.msgT>0)){S.vcH=S.t+12;say(e?'Tieni inquadrata l\'entità':'Tieni inquadrate le sfere',1.6)}
-  S.recE=Math.max(0,Math.min(1,(S.recE||0)+(e?dt/(sl?.8:VOK.E):-dt*.6)));if(S.recE>=1){S.vpT=S.t;S.recE=0;say(S.vph?'Entità registrata':'Entità registrata: +'+PTS.gh+' punti',3);S.vph=true;if(sl)S.seen.D=1;saveClip(sl?EV.D:'Entità');tone(660,880,.18,.1,'triangle')}}
+  S.recE=Math.max(0,Math.min(1,(S.recE||0)+(e?dt/VOK.E:-dt*.25)));if(S.recE>=1){S.vpT=S.t;S.recE=0;say(S.vph?'Entità registrata':'Entità registrata: +'+PTS.gh+' punti',3);S.vph=true;if(sl)S.seen.D=1;endClip(sl?EV.D:'Entità');tone(660,880,.18,.1,'triangle')}}
 const VCRT=new THREE.WebGLRenderTarget(448,280),VCC=new THREE.PerspectiveCamera(58,1.6,.05,40);VCC.layers.enable(1);
 const flashL=new THREE.PointLight(0xf4f6ff,0,9,2);flashL.position.set(0,0,-.3);cam.add(flashL);
 function screenTex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return{c,x:c.getContext('2d'),t}}
@@ -2686,6 +2718,12 @@ function buildTools(){
    ad(new THREE.CylinderGeometry(.016,.017,.15,24),dk,0,-.035,0);ad(new THREE.TorusGeometry(.0165,.002,8,24),br,0,.036,0);g.children[1].rotation.x=Math.PI/2;ad(rboxGeo(.15,.036,.03,.009),dk,0,.062,.004);ad(rboxGeo(.152,.007,.031,.003),br,0,.082,.004);
    UVM=new THREE.MeshStandardMaterial({color:0x2a1c4a,emissive:0x7a4bff,emissiveIntensity:0,roughness:.25});ad(new THREE.CylinderGeometry(.0085,.0085,.13,18),UVM,0,.062,-.012,Math.PI/2);for(const x of[-.068,.068])ad(new THREE.CylinderGeometry(.0105,.0105,.01,16),br,x,.062,-.012,Math.PI/2);ad(new THREE.SphereGeometry(.004,10,8),UVM,.05,.062,.0195);
    g.rotation.set(-.15,-.12,0);T3[14]=g}
+  // libro: copertina blu notte con angoli d'ottone, due pagine gonfie e un nastro
+  {const g=new THREE.Group(),cop=mat(null,{color:0x1d2740,roughness:.75}),br=mat(null,{color:0xa67c38,roughness:.35,metalness:.75}),car=mat(null,{color:0xd9cca8,roughness:.95}),ad=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+   ad(rboxGeo(.25,.176,.005,.002),cop,0,0,-.009);ad(new THREE.CylinderGeometry(.007,.007,.176,14),cop,0,0,-.008);for(const x of[-.119,.119])for(const y of[-.082,.082])ad(rboxGeo(.016,.016,.0065,.002),br,x,y,-.009);
+   const N=24,H=u=>.011*Math.pow(Math.sin(Math.min(1,Math.abs(u)*1.02)*Math.PI),.6)*(1-.35*Math.abs(u))+.0015,pg=new THREE.PlaneGeometry(.234,.162,N*2,1),p=pg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,H(p.getX(i)/.117));pg.computeVertexNormals();
+   BKM=new THREE.MeshStandardMaterial({map:bookTex(0),color:0xc4c0b8,roughness:.95});const m=ad(pg,BKM,0,0,-.004);m.name='pagine';for(const k of[-1,1])for(let i=0;i<4;i++)ad(new THREE.BoxGeometry(.112-i*.001,.16,.0012),car,k*.0585,0,-.0062+i*.0011);
+   ad(new THREE.PlaneGeometry(.007,.2),mat(null,{color:0x7a1f2a,roughness:.8,side:THREE.DoubleSide}),.012,-.012,.0045);g.rotation.set(-.5,.12,0);g.position.set(-.05,.03,0);T3[15]=g}
   T3.forEach(o=>{o.visible=false;hand.add(o)});
   sleeveMat=mat(null,{color:COATS[SET.coat].h,roughness:.85});coatMats.push(sleeveMat);
   skinMats();sleeveMat.side=THREE.DoubleSide;
@@ -2698,7 +2736,7 @@ function buildTools(){
 }
 
 /* ================= dati di gioco (velocità in m/s, distanze in m) ================= */
-const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce',D:'Sagoma tra le stelle',U:'Impronte alla luce UV'};
+const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce',D:'Sagoma tra le stelle',U:'Impronte alla luce UV',W:'Scrittura nel libro'};
 // Regola: due prove non bastano mai. Ogni coppia di prove è condivisa da almeno due entità, ogni terna è unica.
 const TYPES=[
  {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato. Impaziente: spesso si fa scoprire presto. Accende volentieri la televisione.',pc:0.75,dr:1,thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
@@ -2708,11 +2746,15 @@ const TYPES=[
  {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi. Dispettoso: lascia tracce quasi subito e sbatte le porte.',pc:0.7,dr:1.8,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
  {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza. Schivo: le sue prove si fanno desiderare e quasi non fa rumori.',pc:1.35,dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
  {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta. Se trova la televisione accesa, la spegne.',pc:1,dr:1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
- {id:'pen',name:'Il Pendolo',ev:'COE',note:'Consuma poca calma. Dopo ogni caccia cambia stanza. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine. Paziente: non ha mai fretta di mostrarsi.',pc:1.2,dr:0.75,thr:45,spd:1.7,dur:20,wander:1,eye:8},
+ {id:'pen',name:'Il Pendolo',ev:'COE',note:'Consuma poca calma. Se cambia stanza, lo fa subito dopo una caccia. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine. Paziente: non ha mai fretta di mostrarsi.',pc:1.2,dr:0.75,thr:45,spd:1.7,dur:20,wander:1,eye:8},
  {id:'sca',name:'La Scalza',ev:'DUG',note:'Gira a piedi nudi: le sue impronte sono quasi sempre di piedi. A caccia parte piano e i suoi passi quasi non si sentono, ma più la caccia dura più accelera.',pc:1,dr:1,thr:45,spd:1.45,dur:22,hands:.1,acc:.04,soft:1,eye:9},
  {id:'bur',name:'Il Burattinaio',ev:'DUO',note:'Tocca tutto: le sue impronte sono quasi sempre di mani, soprattutto sulle porte, che apre, chiude e sbatte di continuo. Gioca anche con la televisione. A caccia fruga spesso negli armadi, ma dura poco.',pc:.9,dr:1.15,thr:50,spd:1.85,dur:15,hands:.95,clo:.5,eye:8},
  {id:'far',name:'Il Guardiano del Faro',ev:'DGO',note:'Attraversa le stelle più spesso degli altri. A caccia ti vede da lontanissimo, ma è quasi sordo: se non ti vede, puoi muoverti.',pc:1.1,dr:.9,thr:45,spd:1.75,dur:20,silm:1.5,eye:17,eyeD:3.4,ear:.45},
- {id:'mar',name:'La Marea Nera',ev:'UGO',note:'Il suo freddo si allarga alle altre stanze. Cacce lunghe e lente, ma al buio accelera: accendi le luci.',pc:1.05,dr:1.1,thr:45,spd:1.45,dur:28,spread:1,drk:1.35,eye:8}];
+ {id:'mar',name:'La Marea Nera',ev:'UGO',note:'Il suo freddo si allarga alle altre stanze. Cacce lunghe e lente, ma al buio accelera: accendi le luci.',pc:1.05,dr:1.1,thr:45,spd:1.45,dur:28,spread:1,drk:1.35,eye:8},
+ {id:'scr',name:'Lo Scrivano Cieco',ev:'WBR',note:'Scrive nel libro più volentieri degli altri. A caccia non ti vede quasi mai, nemmeno da vicino, ma riconosce ogni rumore: fermati e non parlare.',pc:.9,dr:1,thr:45,spd:1.85,dur:20,ear:1.9,eye:2.6,eyeD:1.4,bk:1.6},
+ {id:'mae',name:'La Maestra di Brina',ev:'WBG',note:'Severa e impaziente: sbatte le porte e caccia anche quando sei ancora abbastanza calmo. Le sue cacce sono rapide e brevi, come una sgridata.',pc:.8,dr:1.1,thr:58,spd:2.3,dur:12,eye:9},
+ {id:'tes',name:'La Tessitrice di Nebbia',ev:'WGE',note:'Consuma molta calma, senza fretta. Il suo freddo passa sotto le porte. A caccia è lenta, ma se ti perde, dopo un po\' intuisce dove sei.',pc:1.1,dr:1.6,thr:45,spd:1.45,dur:26,spread:1,sense:1,eye:8},
+ {id:'sug',name:'Il Suggeritore',ev:'WRE',note:'Parla spesso alla radio, sottovoce. Aspetta che tu abbia davvero paura prima di cacciare, ma allora corre e fruga negli armadi.',pc:1,dr:.9,thr:36,spd:2.35,dur:17,radio:.7,clo:.4,eye:9}];
 const TOOLS=[
  {n:'Bussola',d:'Gira all\'impazzata vicino all\'entità.',ev:'B',ic:'<circle cx="24" cy="24" r="17"/><path d="M24 11l4 13-4 13-4-13z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Termometro',d:'Trova la stanza più fredda. Sotto zero è una prova.',ev:'G',get ic(){return tier(1)<2?'<path d="M20 28V10a4 4 0 0 1 8 0v18a8 8 0 1 1-8 0z"/><path d="M24 18v14M32 12h4M32 18h4M32 24h4"/><circle cx="24" cy="35" r="3" fill="currentColor"/>':'<rect x="14" y="6" width="20" height="36" rx="4"/><rect x="18" y="11" width="12" height="9" rx="1"/><circle cx="24" cy="32" r="3"/>'}},
@@ -2729,8 +2771,9 @@ const TOOLS=[
  {n:'Bambola vudù',cur:1,d:'Tirale un braccio: l\'entità è costretta a rispondere. Finché la bambola lo permette.',ev:'',ic:'<circle cx="24" cy="12" r="7"/><path d="M18 20h12l2 16H16zM17 23L7 29M31 23l10 6M20 36v7M28 36v7M21 11h.1M26 9l3 4M29 9l-3 4"/>'},
  {n:'Anello maledetto',cur:1,d:'Il cristallo pulsa più in fretta quando guardi verso l\'entità. Una volta infilato non si toglie più.',ev:'',ic:'<circle cx="24" cy="30" r="12"/><path d="M17 12l7-7 7 7-7 8z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Lanterna delle stelle',d:'Accendila e posala verso la stanza: proietta stelle verdi. Ogni tanto l\'entità le attraversa e se ne vede la sagoma, solo per un attimo.',ev:'D',ic:'<rect x="17" y="8" width="14" height="24" rx="4"/><circle cx="24" cy="18" r="4"/><path d="M15 40h18M24 32v8M38 8v6M35 11h6M8 14v4M6 16h4M40 24v4M38 26h4"/>'},
- {n:'Lampada UV',d:'Luce viola: fa brillare le impronte dell\'entità, piedi a terra e mani su porte e pareti. Copre la luce della torcia.',ev:'U',ic:'<rect x="8" y="8" width="32" height="13" rx="4"/><path d="M13 14.500h22M20 21v18a4 4 0 0 0 8 0V21"/>'}];
-const NT=10,isCur=i=>i>=NT&&i<13,BUY=[0,1,2,3,4,5,6,14,7,8,13,9];
+ {n:'Lampada UV',d:'Luce viola: fa brillare le impronte dell\'entità, piedi a terra e mani su porte e pareti. Copre la luce della torcia.',ev:'U',ic:'<rect x="8" y="8" width="32" height="13" rx="4"/><path d="M13 14.500h22M20 21v18a4 4 0 0 0 8 0V21"/>'},
+ {n:'Libro spiritico',d:'Posalo aperto nella stanza dell\'entità e aspetta: alcune entità ci scrivono da sole.',ev:'W',ic:'<path d="M24 13c-5-4-11-4-18-3v27c7-1 13-1 18 3 5-4 11-4 18-3V10c-7-1-13-1-18 3zM24 13v27"/><path d="M11 19c3-2 4 2 7 0M11 26c2 2 5-2 8 0M30 28l8-10"/>'}];
+const NT=10,isCur=i=>i>=NT&&i<13,BUY=[0,1,2,3,4,5,6,14,15,7,8,13,9];
 const isEl=i=>i===2||i===6||i===8||i===13||i===14||(i===1&&tier(1)>1);      // strumenti a pile: si accendono e si spengono
 const TORCH_IC='<path d="M20 30l-6 12h8l4-12"/><rect x="17" y="10" width="14" height="20" rx="3"/><path d="M17 16h14M24 4v3M33 6l-2 3M15 6l2 3"/>';
 const HANDMAX=3;
@@ -2845,6 +2888,7 @@ const VB={sposa:1.12,lampionaio:.86,nonna:1,minatore:.72,cera:1.3},lookK=()=>(LO
   settle:p=>Math.random()<.5&&smp('cigolio',.2,p,{r:.55,j:.15,lp:1600})||O.settle(p),
   shut:(p,s)=>smp('sbatte',s?.95:.3,p,s?{r:.94}:{r:1.2,lp:1500,d:.35})||O.shut(p,s),
   knock:(p,v=1)=>{if(!SMP.n.colpo||SMP.old)return O.knock(p,v);if(Math.random()<.35)return smp('bussa',.55*v,p,{r:.85});const q=rnd(.2,.34);for(let i=0;i<3;i++)smp('colpo',(.55-.05*i)*v,p,{r:.78,w:i*q})},
+  penna:p=>{for(let i=0,w=0;i<17;i++){const d=rnd(.05,.13);burst(d,rnd(2300,3900),2.2,rnd(.1,.2),p,w);w+=d+rnd(.01,i%5===4?.22:.05)}},
   tock:p=>{if(!SMP.n.colpo||SMP.old)return O.tock(p);for(let i=0;i<4;i++)smp('colpo',.55,p,{r:.78,j:0,w:i*.5})},
   whisper:p=>smp('sussurro',.75,p,{r:{sposa:1.05,lampionaio:.84,nonna:.95,minatore:.75,cera:1.22}[lookK()]})||O.whisper(p),
   breath:(p,v=1)=>smp('fiato',.55*v,p,{r:VB[lookK()]})||O.breath(p,v),
@@ -2904,8 +2948,8 @@ const owned=i=>tier(i)>0&&(!isCons(i)||stock(i)>0);
 const solvable=()=>TYPES.filter(T=>[...T.ev].every(e=>owned(TOOLS.findIndex(t=>t.ev===e))));
 const TAB0={x0:5.9,x1:7.6,z0:11.85,z1:12.45,h:.8};let TAB=TAB0;        // tavolo in giardino con gli strumenti lasciati fuori dallo zaino
 function fillTable(cfg){const L=cfg?cfg.tab.map(t=>t[0]).filter(i=>TOOLS[i]):TOOLS.map((t,i)=>i).filter(i=>owned(i)&&!S.kit.includes(i)),n=Math.max(1,Math.ceil(L.length/2));
-  L.forEach((id,k)=>{const t=cfg&&cfg.tab[k],q=t?nn(t[1],0,20):takeQ(id),m=worldItem(id,id===9?q:1),row=k>=n?1:0,c=k%n,x=TAB.x0+(TAB.x1-TAB.x0)*(c+.5)/n,z=TAB.z0+(row?.44:.16);m.position.set(x,TAB.h+m.userData.off,z);
-    S.items.push({id,u:t?String(t[4]):'s'+k,o:t?t[3]:NET.id,q,r:t?nn(t[2],0,6):id===9?CRU_R():id===13?LANR():0,mesh:m,x,y:TAB.h,z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:TAB.h})});if(cfg)for(const i of[3,5,7,9])if(!S.kit.includes(i))takeQ(i)}
+  L.forEach((id,k)=>{const t=cfg&&cfg.tab[k],q=t?nn(t[1],0,20):takeQ(id),m=worldItem(id,id===9||id===15?q:1),row=k>=n?1:0,c=k%n,x=TAB.x0+(TAB.x1-TAB.x0)*(c+.5)/n,z=TAB.z0+(row?.44:.16);m.position.set(x,TAB.h+m.userData.off,z);
+    S.items.push({id,u:t?String(t[4]):'s'+k,o:t?t[3]:NET.id,q,r:t?nn(t[2],0,6):id===9?CRU_R():id===13?LANR():id===15?TV(15,[1,2,3]):0,mesh:m,x,y:TAB.h,z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:TAB.h})});if(cfg)for(const i of[3,5,7,9])if(!S.kit.includes(i))takeQ(i)}
 /* ---------- oggetti maledetti: dove sono ---------- */
 const wallRay=new THREE.Raycaster();
 function findCursed(){for(const i of[10,11,12].sort(()=>Math.random()-.5)){const p=i===10?wallSpot():topSpot(i);if(p)return{i,...p}}return null}
@@ -2959,7 +3003,7 @@ function newGame(cfg){
   const m=MAPS[CUR];const type=cfg&&TYPES.find(t=>t.id===cfg.type)||pick(solvable()),home=cfg&&m.ghostRooms.includes(cfg.home)?cfg.home:pick(m.ghostRooms);const sp=cfg&&Array.isArray(cfg.sp)?cfg.sp:pick(cellsOf(home));
   clearWorld();
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
-  S={tv:false,paT:rnd(35,70),paD:null,gsT:0,med:{f:[],v:[]},mc:0,mxd:{},pr:[],prT:rnd(6,14),ws:[],wsR:'',wsT:0,wsN:0,slh:null,slT:rnd(5,10),slS:0,uvS:0,snap:null,va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],fy:0,a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(150,210),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
+  S={bookW:0,bkT:rnd(8,18),bkS:0,tv:false,paT:rnd(35,70),paD:null,gsT:0,med:{f:[],v:[]},mc:0,mxd:{},pr:[],prT:rnd(6,14),ws:[],wsR:'',wsT:0,wsN:0,slh:null,slT:rnd(5,10),slS:0,uvS:0,snap:null,va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],fy:0,a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(150,210),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(20,38),hunt:0,pre:0,cool:10,gRe:0,
      ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,look:0,ap:null,apT:rnd(90,160),bl:true,blT:0,moT:1,vt:0,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,mirT:3,face:0,needle:0,flick:0,
      stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},on:{},cq:0,cursed:false,curL:1,pulls:0,pullT:0,pullS:1,dolT:0,rgT:0,elT:0,up:0,mcT:0,cph:false,aph:false,rst:0,dead:false,start:performance.now()};
@@ -2993,10 +3037,10 @@ function moveOrbs(dt){if(!orbs)return;orbs.visible=wave('O',28,85);if(!orbs.visi
 
 /* ---------- oggetti nel mondo: lanciati, appoggiati, ripresi ---------- */
 let LANM=null,UVM=null;
-const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2,-Math.PI/2,-Math.PI/2,0,0,-Math.PI/2];
+const LIE=[0,-Math.PI/2,0,0,-Math.PI/2,0,-Math.PI/2,0,0,-Math.PI/2,-Math.PI/2,-Math.PI/2,0,0,-Math.PI/2,-Math.PI/2];
 function clearWorld(){tvInit();clearPrints();if(S&&S.items)S.items.forEach(it=>scene.remove(it.mesh));if(orbs){scene.remove(orbs);orbs=null}}
 function worldItem(id,q=1,wall=false){if(id===1)thermoLook();const h=new THREE.Group(),c=T3[id].clone();if(id===9){c.traverse(m=>{if(m.isMesh)m.material=m.material.clone()});if(q<=0){const burnt=mat(null,{color:0x141110,roughness:1});c.traverse(m=>{if(m.isMesh)m.material=burnt})}}c.position.set(0,0,0);c.rotation.set(wall?0:LIE[id],0,0);c.visible=true;h.add(c);
-  if(id===12){const r=c.getObjectByName('anello');r.position.y=.035;if(q<=0)r.children[1].material=mat(null,{color:0x1c1314,roughness:.7})}
+  if(id===15)c.traverse(o=>{if(o.name==='pagine'){o.material=BKM.clone();o.material.map=bookTex(q)}});if(id===12){const r=c.getObjectByName('anello');r.position.y=.035;if(q<=0)r.children[1].material=mat(null,{color:0x1c1314,roughness:.7})}
   if(id===10&&q<=0){c.traverse(m=>{if(m.isMesh&&m.material===CMAT)m.material=mat(null,{color:0x0a0d0e,roughness:.4})})}
 
   h.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});h.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(h);h.userData.off=-b.min.y;scene.add(h);return h}
@@ -3018,7 +3062,7 @@ function dropTool(){
   if(S.hidden)return;if(onSt(S.px,S.py)&&S.tool>=0){say('Sulla scala rotolerebbe giù',1.8);return}if(S.tool<0){say('Non hai niente in mano');return}
   const id=S.tool;if(id===12&&S.on[12]){say('L\'anello non si sfila più!',2);return}if(id===11&&S.dolT>0)return;S.hand.splice(S.slot,1);fixTool();
   const q=takeQ(id),m=worldItem(id,q);cam.updateMatrixWorld();const dir=new THREE.Vector3();cam.getWorldDirection(dir);
-  if(id===13)S.lanH=1;const it={id,mesh:m,x:S.px+dir.x*.35,y:S.eye-.25,z:S.py+dir.z*.35,vx:0,vy:0,vz:0,sp:0,rest:false,sup:0,u:uid(),o:S.own[id]||NET.id,q,r:id===9?CRU_R():id===13?LANR():0,on:isEl(id)&&!!S.on[id]};S.on[id]=false;
+  if(id===13)S.lanH=1;const it={id,mesh:m,x:S.px+dir.x*.35,y:S.eye-.25,z:S.py+dir.z*.35,vx:0,vy:0,vz:0,sp:0,rest:false,sup:0,u:uid(),o:S.own[id]||NET.id,q,r:id===9?CRU_R():id===13?LANR():id===15?TV(15,[1,2,3]):0,on:isEl(id)&&!!S.on[id]};S.on[id]=false;
   if(blocked(it.x,it.z,.08)){it.x=S.px;it.z=S.py}
   let h=supHits(cam.position,dir,2)[0];
     // mirando il bordo o il fianco di un mobile basso, l'oggetto va sul piano sopra
@@ -3028,15 +3072,15 @@ function dropTool(){
   {
     if(h&&h.point.y<1.6){it.x=h.point.x;it.z=h.point.z;it.y=h.point.y;it.sup=h.point.y;it.rest=true}else{it.vy=-.5;it.vx=dir.x*.6;it.vz=dir.z*.6}
     sfx.click()}
-  m.rotation.y=-S.a-(id===13?Math.PI/2:0);m.position.set(it.x,it.y+m.userData.off,it.z);S.items.push(it);netItem(it);
+  m.rotation.y=-S.a-(id===13||id===15?Math.PI/2:0);m.position.set(it.x,it.y+m.userData.off,it.z);S.items.push(it);netItem(it);
 }
 let cruRing=null;
 function cruArea(){if(!cruRing){const g=new THREE.Group();
     const fill=new THREE.Mesh(new THREE.CircleGeometry(1,64),new THREE.MeshBasicMaterial({color:0xf3d27a,transparent:true,opacity:.06,depthWrite:false}));
     const ring=new THREE.Mesh(new THREE.RingGeometry(.975,1,96),new THREE.MeshBasicMaterial({color:0xf3d27a,transparent:true,opacity:.55,depthWrite:false}));
     fill.rotation.x=ring.rotation.x=-Math.PI/2;g.add(fill,ring);g.renderOrder=2;g.userData.ring=ring;g.userData.fill=fill;cruRing=g;scene.add(g)}return cruRing}
-function cruTick(dt){const it=S.items.filter(o=>o.id===9&&o.rest&&o.q>0).sort((a,b)=>dist(a.x,a.z,S.px,S.py)-dist(b.x,b.z,S.px,S.py))[0],on=!!it,g=cruArea();g.visible=on;
-  if(on){const r=it.r||CRU_R();g.position.set(it.x,.018,it.z);g.scale.setScalar(r);const p=.45+.15*Math.sin(S.t*2.4);g.userData.ring.material.opacity=p;g.userData.fill.material.opacity=.05+.02*Math.sin(S.t*2.4)}
+function cruTick(dt){const C=S.items.filter(o=>o.id===9&&o.rest&&o.q>0);for(const o of C)o.rt=o.rt==null?(S.t<.5?99:0):o.rt+dt;const it=C.filter(o=>o.rt<4.6).sort((a,b)=>a.rt-b.rt)[0],on=!!it,g=cruArea(),fa=it?Math.min(1,(4.6-it.rt)/1.6):0;g.visible=on;
+  if(on){const r=it.r||CRU_R();g.position.set(it.x,.018,it.z);g.scale.setScalar(r);const p=.45+.15*Math.sin(S.t*2.4);g.userData.ring.material.opacity=p*fa;g.userData.fill.material.opacity=(.05+.02*Math.sin(S.t*2.4))*fa}
   if(S.cruFx>0){S.cruFx-=dt;const k=Math.max(0,S.cruFx/1.2);for(const o of S.items)if(o.id===9)o.mesh.traverse(m=>{if(m.isMesh&&m.material.emissive){m.material.emissive.setRGB(1*k,.7*k,.25*k)}})}}
 function cruStopsHunt(){const it=S.items.find(o=>o.id===9&&o.rest&&o.q>0&&dist(S.gx,S.gy,o.x,o.z)<=(o.r||CRU_R()));if(!it)return false;
   it.q--;markUsed(9,it.o);if(NET.game)nsend({k:'cru',u:it.u,q:it.q});S.cruFx=1.2;S.cool=rnd(18,28);if(NET.tick){if(NET.sw)NET.q.push(()=>sfx.cruz(posA(it.x,it.z)));else{NET.tick=false;sfx.cruz(posA(it.x,it.z));NET.tick=true}}else sfx.cruz(posA(it.x,it.z));
@@ -3089,18 +3133,18 @@ function takePhoto(){if(S.film<=0){say('Il rullino è finito');return}
   const A=S.ap,aa=A?Math.atan2(A.y-S.py,A.x-S.px)-S.a:9,apIn=!!A&&Math.cos(aa)>.87,sl=S.slh,slIn=!!sl&&ghost.visible&&dist(sl.x,sl.y,S.px,S.py)<8&&Math.cos(Math.atan2(sl.y-S.py,sl.x-S.px)-S.a)>.82&&los(S.px,S.py,sl.x,sl.y),ghostIn=slIn||apIn||inView&&(S.show>0||S.hunt>0||Math.random()<TV(7,[.12,.16,.22])*(1-S.calm/100)),orbsIn=aw('O')&&roomAt(S.px,S.py)===S.home&&Math.random()<.45*EVC('O');
   // altre cose che valgono punti: l'oggetto maledetto e le impronte nella cenere
   const see=(x,y,z,m)=>{const v=new THREE.Vector3(x-cam.position.x,y-cam.position.y,z-cam.position.z),l=v.length();if(l>m)return false;return v.normalize().dot(cam.getWorldDirection(new THREE.Vector3()))>.9&&los(S.px,S.py,x+(S.px-x)/l*.12,z+(S.py-z)/l*.12)};
-  const cu=!S.cph&&S.items.find(i=>isCur(i.id)&&see(i.x,i.y+.05,i.z,3.6)),uvp=S.pr.some(p=>p.g>.15&&prSee(p,3.4)),im=!S.aph&&(uvp||S.ash.some(a=>a.step&&see(a.x,0,a.y,3.2)));if(uvp)S.seen.U=1;if(slIn)S.seen.D=1;
+  const cu=!S.cph&&S.items.find(i=>isCur(i.id)&&see(i.x,i.y+.05,i.z,3.6)),uvp=S.pr.some(p=>p.g>.15&&prSee(p,3.4)),im=!S.aph&&(uvp||S.ash.some(a=>a.step&&see(a.x,0,a.y,3.2)));if(uvp)S.seen.U=1;if(slIn)S.seen.D=1;const lb=S.items.some(i=>i.id===15&&i.q>0&&bookSee(i,3));if(lb)S.seen.W=1;
   // il lettore EMF acceso: appoggiato in casa o in mano a un compagno
   let ef=0;if(!S.hunt){const it=S.items.find(i=>i.id===6&&i.on);if(it&&!(S.tool===6&&S.on[6])&&see(it.x,it.y+.05,it.z,3.6))ef=S.emfLv;if(NET.game)for(const p of alive())if(p.emf>ef&&see(p.px+Math.cos(p.a)*.4,p.crouch?.7:1.1,p.py+Math.sin(p.a)*.4,3.6))ef=p.emf}if(ef<2)ef=0;
   const bx=!S.tph&&S.tes&&S.tes.ok&&see(S.tes.ch.x,S.tes.ch.y+.08,S.tes.ch.z,3.6);if(bx){S.tph=true;nsend({k:'bph'});tone(660,880,.18,.1,'triangle')}
   const e0=S.eph|0,e1=ef>=5?20:ef?10:0,eN=ef&&e1>(e0>=5?20:e0?10:0);if(ef){S.eph=Math.max(e0,ef);if(ef>=5)S.seen.E=1;if(eN)tone(660,880,.18,.1,'triangle')}
-  drawPhoto({ghost:ghostIn,gx:96+(apIn?Math.atan2(Math.sin(aa),Math.cos(aa)):da)/.5*80,orbs:orbsIn,cur:cu&&cu.id});S.snap={ghost:ghostIn&&!apIn&&!slIn,orbs:orbsIn,n:slIn?EV.D:ghostIn?'Entità':bx?'Forziere aperto':ef?'EMF livello '+ef:cu?TOOLS[cu.id].n:uvp?EV.U:im?'Impronte':orbsIn?'Sfere di luce':ROOMS[roomAt(S.px,S.py)]||'Casa'};if(im)S.aph=true;if(cu){S.cph=true;nsend({k:'cph'});tone(660,880,.18,.1,'triangle')}
+  drawPhoto({ghost:ghostIn,gx:96+(apIn?Math.atan2(Math.sin(aa),Math.cos(aa)):da)/.5*80,orbs:orbsIn,cur:cu&&cu.id});S.snap={ghost:ghostIn&&!apIn&&!slIn,orbs:orbsIn,n:slIn?EV.D:ghostIn?'Entità':bx?'Forziere aperto':ef?'EMF livello '+ef:cu?TOOLS[cu.id].n:lb?EV.W:uvp?EV.U:im?'Impronte':orbsIn?'Sfere di luce':ROOMS[roomAt(S.px,S.py)]||'Casa'};if(im)S.aph=true;if(cu){S.cph=true;nsend({k:'cph'});tone(660,880,.18,.1,'triangle')}
   if(bx)say('Forziere aperto fotografato: +'+PTS.box+' punti',3);
   else if(ef)say((ef>=5?'Prova fotografata: EMF livello 5':'EMF fotografato: livello '+ef)+(eN?' (+'+(e1-(e0?10:0))+' punti)':''),3);
   else if(cu)say('Oggetto maledetto fotografato: +'+PTS.cur+' punti',3);
   else if(im&&!ghostIn)say('Impronte fotografate: +'+PTS.ash+' punti',2.5);
   if(ghostIn){S.photos++;S.calm=Math.max(0,S.calm-3);if(!ef&&!bx)say(slIn?'Prova fotografata: una sagoma tra le stelle':'Nella foto c\'è una sagoma…',3);if(!S.hunt&&!slIn)emfSpot(S.gx,S.gy,pick([2,3]))}
-  else if(orbsIn){S.seen.O=1;if(!cu&&!ef&&!bx)say('Nella foto ci sono strane luci',2.5)}else if(!cu&&!im&&!ef&&!bx)say(uvp?'Impronte UV fotografate':'Foto scattata',1.2)}
+  else if(orbsIn){S.seen.O=1;if(!cu&&!ef&&!bx)say('Nella foto ci sono strane luci',2.5)}else if(!cu&&!im&&!ef&&!bx)say(lb?'Pagina scritta fotografata':uvp?'Impronte UV fotografate':'Foto scattata',1.2)}
 
 /* ---------- zaino aperto ---------- */
 let bagFrom='pause';
@@ -3186,7 +3230,7 @@ function padAdjust(e,d){if(e.type==='range'){const st=(+e.max-+e.min)>20?5:1;e.v
 function padDigit(dx,dy){const e=$('ncodein');if(!e){PADM.ed=null;return}const v=e.value.padEnd(4,'0').split('');PADM.ed=(PADM.ed+dx+4)%4;v[PADM.ed]=String((+v[PADM.ed]-dy+10)%10);e.value=v.join('');padFire(e,'input');e.focus();e.setSelectionRange(PADM.ed,PADM.ed+1);sfx.click()}
 function padOk(){const e=padHold();if(!e)return;if(PADM.ed!==null){PADM.ed=null;const f=e.closest('form'),b=f&&f.querySelector('button');if(b)padFocus(b);return}if(e.id==='ncodein'){PADM.ed=0;padDigit(0,0);padToast('Su e giù: cifra · destra e sinistra: posizione · '+padL().a+': conferma');return}if(e.type==='range'||e.tagName==='SELECT')return;e.click()}
 function padBack(){if(PADM.ed!==null){PADM.ed=null;return}if(!$('letter').hidden)closeLetter();else if(phase==='journal')closeJournal();else if(phase==='bag')closeBag();else if(setOn())closeSets();else if(phase==='pause')resume()}
-function padTab(d){const T=[...document.querySelectorAll('#tabs button')].filter(b=>b.offsetParent),i=T.findIndex(b=>b.getAttribute('aria-selected')==='true'),b=T[(i+d+T.length)%T.length];if(b){PADM.ed=null;b.click();padFocus(b)}}
+function padTab(d){const T=[...document.querySelectorAll('#tabs button')].filter(b=>b.offsetParent||b.id==='topt'),i=T.findIndex(b=>b.getAttribute('aria-selected')==='true'),b=T[(i+d+T.length)%T.length];if(b){PADM.ed=null;b.click();padFocus(b)}}
 function padTool(d){if(!S.hand.length||S.dead)return;pickSlot((S.slot+d+S.hand.length)%S.hand.length)}
 function padTick(dt){const g=padGet();if(!g){PADM.mv=0;return}if(PADM.id!==g.id){PADM.id=g.id;PADM.ix=g.index;padKeys()}
   const b=g.buttons.map(x=>x.pressed||x.value>.45),was=PADM.b,hit=i=>b[i]&&!was[i],[lx,ly,lm]=padStick(g.axes[0]||0,g.axes[1]||0),[rx,ry,rm]=padStick(g.axes[2]||0,g.axes[3]||0);PADM.b=b;
@@ -3209,14 +3253,16 @@ function padTick(dt){const g=padGet();if(!g){PADM.mv=0;return}if(PADM.id!==g.id)
 let freeLook=false,mxN=.5,noLockSaid=false,lockOk=false,lockNo=0,lockA=0,lockF=-1e9,lockR=0,lockT=0;
 const lockHope=()=>!!cv.requestPointerLock&&(lockOk||lockNo<4);
 function lockMouse(auto){if(TOUCH||PADM.on||document.pointerLockElement===cv)return;if(!lockHope()){goFree();return}clearTimeout(lockR);if(!auto)lockA=0;try{const p=cv.requestPointerLock();p&&p.catch&&p.catch(lockFail)}catch(_){lockFail()}}
-function lockFail(){const t=performance.now();if(t-lockF<80)return;lockF=t;lockNo++;if(phase!=='play')return;goFree();if(lockHope()&&lockA++<4)lockR=setTimeout(()=>{if(phase==='play'&&!document.hidden)lockMouse(true)},1400)}
-function goFree(){freeLook=true;cv.style.cursor='none';if(S&&!noLockSaid&&!lockHope()){noLockSaid=true;say('Muovi il mouse per guardarti intorno: vicino ai bordi giri di continuo',5)}}
+function lockFail(){if(document.pointerLockElement===cv)return;const t=performance.now();if(t-lockF<80)return;lockF=t;lockNo++;if(phase!=='play')return;goFree();if(lockHope()&&lockA++<4)lockR=setTimeout(()=>{if(phase==='play'&&!document.hidden)lockMouse(true)},[250,600,1400,1400][lockA-1]||1400)}
+// la freccia è rimasta libera: qualunque tasto di gioco la riaggancia (il browser vuole un gesto vero, non basta riprovare da soli)
+let lockK=0;addEventListener('keydown',e=>{if(phase!=='play'||TOUCH||PADM.on||e.code==='Escape'||e.ctrlKey||e.altKey||e.metaKey||document.pointerLockElement===cv||!cv.requestPointerLock)return;const t=performance.now();if(t-lockK<300)return;lockK=t;lockNo=Math.min(lockNo,3);lockMouse(true)});
+function goFree(){freeLook=true;document.body.classList.add('nocur');if(S&&!noLockSaid&&!lockHope()){noLockSaid=true;say('Muovi il mouse per guardarti intorno: vicino ai bordi giri di continuo',5)}}
 document.addEventListener('pointerlockerror',lockFail);
-document.addEventListener('pointerlockchange',()=>{lockT=performance.now();if(document.pointerLockElement===cv){lockOk=true;lockNo=lockA=0;clearTimeout(lockR);freeLook=false;cv.style.cursor='';if(phase!=='play')document.exitPointerLock()}
+document.addEventListener('pointerlockchange',()=>{lockT=performance.now();if(document.pointerLockElement===cv){lockOk=true;lockNo=lockA=0;clearTimeout(lockR);freeLook=false;document.body.classList.remove('nocur');if(phase!=='play')document.exitPointerLock()}
   else if(!document.pointerLockElement&&phase==='play'&&!freeLook&&!PADM.on)pauseGame()});
 cv.addEventListener('mousedown',()=>{
   if(phase!=='play'||TOUCH)return;
-  if(freeLook){if(lockHope())lockMouse();useTool();return}
+  if(freeLook){if(cv.requestPointerLock){lockNo=Math.min(lockNo,3);lockMouse()}useTool();return}
   mouseDown=true;if(document.pointerLockElement!==cv)lockMouse();else useTool();
 });
 addEventListener('mouseup',()=>mouseDown=false);
@@ -3445,6 +3491,7 @@ function useTool(){
     S.tea--;markUsed(5);S.calm=Math.min(100,S.calm+TV(5,[30,35,40])+AB('tea'));sfx.drink();say('La tisana calda ti rimette in sesto');
   }else if(S.tool===7)takePhoto();
   else if(S.tool===9)dropTool();
+  else if(S.tool===15){if(S.bookW){S.bookW=0;sfx.zip();say('Volti pagina: il libro è di nuovo bianco',2)}else dropTool()}
 }
 function say(t,d=2.5){if(NET.tick){if(/da sola…$/.test(t)){if(NET.sw){nsend({k:'say',m:t,d},NET.sw.id);return}}else nsend({k:'say',m:t,d})}S.msg=t;S.msgT=d}
 
@@ -3631,12 +3678,12 @@ function ghostUpdate(dt){
     S.hunt-=dt;S.flick=Math.max(S.flick,Math.random()<.04?.3:0);
     if(huntMind(dt,tpx,tpy,gdT,out)){caught();return}
     S.gstepT-=dt;if(S.gstepT<=0){S.gstepT=T.wander?.6:Math.max(.3,Math.min(.62,.95/T.spd));if(S.ai.wt<=0)sfx.gstep(posA(S.gx,S.gy),(T.dark||T.soft?.35:1))}
-    if(S.hunt<=0){if(T.wander){const o=MAPS[CUR].ghostRooms.filter(r=>r!==S.home);if(o.length){S.home=pick(o);S.moves++;newRoom()}}else if(Math.random()<DF().mv){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;newRoom()}S.cursed=false;S.mvT=rnd(150,210);S.cool=rnd(35,55)+teamCalm()*.5;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
+    if(S.hunt<=0){if(canMove()&&(T.wander||Math.random()<.5)){S.home=pick(MAPS[CUR].ghostRooms.filter(r=>r!==S.home));S.moves++;newRoom()}S.cursed=false;S.mvT=rnd(150,210);S.cool=rnd(35,55)+teamCalm()*.5;const c=pick(cellsOf(S.home));S.gx=toM(c[0]);S.gy=toM(c[1]);S.gpath=[];S.sil=4;say('Il silenzio torna nella casa',2.5)}
     return;
   }
-  silTick(dt);printTick(dt);
+  silTick(dt);bookTick(dt);printTick(dt);
   S.cool-=dt;if(S.curQ&&S.gr<=0){S.curQ=false;startCurse();return}
-  if(!T.stay){S.mvT-=dt;if(S.mvT<=0){S.mvT=rnd(150,210);maybeMove()}}
+  if(!T.stay&&!(T.wander&&DF().hunts)){S.mvT-=dt;if(S.mvT<=0){S.mvT=rnd(150,210);maybeMove()}}
   if(S.gwait>0)S.gwait-=dt;
   else if(followPath(.6,dt)){S.gwait=rnd(1,4);const[tx,ty]=ghostTarget();S.gpath=pathM(S.gx,S.gy,tx,ty)}
   const act=1+(100-evCalm(teamCalm()))/60+(!S.torch&&T.id==='lam'?1:0)+S.va/45-(S.vSay>0&&S.t-S.vSay>60?.25:0);
@@ -3795,7 +3842,7 @@ function hudTick(){
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta';
   else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=NET.game?(V=>kE+(V.u.length===1?' — uscite insieme e consegnate il rapporto':V.u.length?' — non potete uscire: avete scelto entità diverse':' — non potete uscire: nessuno ha scelto un\'entità'))(teamVotes()):S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
-  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if((t===13||t===14)&&!S.on[t])p=u+' — accendi '+(t===13?'la lanterna':'la lampada UV');else if(t===13&&S.on[13]&&!S.lanH)p='Posala verso la stanza: le stelle restano accese';else if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
+  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(t===15)p=u+(S.bookW?' — volta pagina':' — posa il libro nella stanza dell\'entità');else if((t===13||t===14)&&!S.on[t])p=u+' — accendi '+(t===13?'la lanterna':'la lampada UV');else if(t===13&&S.on[13]&&!S.lanH)p='Posala verso la stanza: le stelle restano accese';else if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
   if(PADM.on){const L=padL();p=p.replace(/^(E|Prendi\/Porta|Leggi|Forziere|Prendi|Spegni|Accendi|Porta) —/,L.a+' —').replace(/^(Clic|Usa) —/,L.r2+' —')}
   $('prompt').textContent=S.dead?'':p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
@@ -3810,7 +3857,7 @@ function renderJournal(warn){
   const nf=found(),left=TYPES.filter(consistent);const gT=TYPES.find(T=>T.id===S.guess),TV_=NET.game?teamVotes():null,who=id=>TV_?[...TV_.L,...TV_.D].filter(v=>v[1]===id).map(v=>v[0]).join(', '):'';
   $('jmsg').className=warn?'warn':'';$('jmsg').textContent=warn||(TV_&&TV_.u.length>1?'Avete scelto entità diverse: per uscire dovete indicare la stessa. ':'')+`Prove trovate: ${nf} di ${NEED}. `+(gT?`Ipotesi: ${gT.name}. `+(!consistent(gT)?'Attenzione: non corrisponde alle prove segnate.':nf<NEED?'Non è ancora certa: puoi cambiarla o uscire dal cancello.':'Torna in giardino e apri il cancello.'):!left.length?'Nessuna entità corrisponde: ricontrolla le prove.':nf>=NEED?'Ora scegli l\'entità.':nf?`Entità ancora possibili: ${left.length}.`:'');
   $('evlist').innerHTML=objJournal()+Object.keys(EV).map(e=>`<div class="evr"><button class="ev ${['','y','n'][S.marks[e]]}" data-e="${e}" aria-pressed="${S.marks[e]===1}"><span>${EV[e]}</span><span>${['da verificare','trovata','esclusa'][S.marks[e]]}</span></button><button class="evx ${S.marks[e]===2?'on':''}" data-x="${e}" aria-pressed="${S.marks[e]===2}" aria-label="Sbarra ${EV[e]}">✕</button></div>`).join('');
-  $('evtips').innerHTML=`Bussola: vicino a un'entità trema sempre un po', la prova è quando gira all'impazzata.<br>Termometro: la prova è sotto zero, e il gelo va e viene.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio e specchio: usali nella sua stanza.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: quando è accesa registra. Tieni inquadrate le sfere di luce finché la barra è piena; se filmi l'entità hai un premio.<br>Lanterna delle stelle: posala accesa verso la stanza dell'entità e resta a guardare. La sagoma passa di rado e dura un attimo.<br>Lampada UV: illumina pavimento, porte e pareti vicino alla sua stanza. Le impronte brillano ancora qualche secondo dopo: il tempo di una foto.<br>Ogni partita è diversa: una prova può esserci subito, un'altra farsi aspettare. Stare nella stanza dell'entità le fa arrivare prima. Se una non si vede, può essere solo presto.`;
+  $('evtips').innerHTML=`Bussola: vicino a un'entità trema sempre un po', la prova è quando gira all'impazzata.<br>Termometro: la prova è sotto zero, e il gelo va e viene.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio e specchio: usali nella sua stanza.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: quando è accesa registra. Tieni inquadrate le sfere di luce finché la barra è piena; se filmi l'entità hai un premio.<br>Lanterna delle stelle: posala accesa verso la stanza dell'entità e resta a guardare. La sagoma passa di rado e dura un attimo.<br>Lampada UV: illumina pavimento, porte e pareti vicino alla sua stanza. Le impronte brillano ancora qualche secondo dopo: il tempo di una foto.<br>Libro spiritico: posalo nella stanza dell'entità e lascialo lì. Se trovi una pagina scritta è una prova; usalo in mano per voltare pagina.<br>Ogni partita è diversa: una prova può esserci subito, un'altra farsi aspettare. Stare nella stanza dell'entità le fa arrivare prima. Se una non si vede, può essere solo presto.`;
   $('entlist').innerHTML=TYPES.map(T=>`<button class="ent ${consistent(T)?'':'off'} ${S.guess===T.id?'pick':''}" data-t="${T.id}"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div>${who(T.id)?`<small class="vt">Scelta da ${who(T.id)}</small>`:''}</button>`).join('');
   $('entdesc').innerHTML=TYPES.map(T=>`<div class="ent"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div><p>${T.note}${MIC.on?' <em>Se parli: '+VOX[T.id].t+'</em>':''}</p></div>`).join('');
   if(JT===1)renderMedia();renderTes()}
@@ -3834,7 +3881,10 @@ function snapPhoto(){const q=S.snap,g=R.domElement,w=400,h=250,c=mkC(w,h),x=c.ge
   const v=x.createRadialGradient(w/2,h/2,h*.35,w/2,h/2,w*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=v;x.fillRect(0,0,w,h);medAdd('f',q.n,[c])}
 // filmati: gli ultimi secondi della videocamera mentre il soggetto è inquadrato
 const VW=160,VH=100;let VGR=null;
-function vcGrab(){if(!(S.recO>0||S.recE>0||S.recD>0)){S.vcF=[];return}if(S.med.v.length>=MAXV||S.t-(S.vcT||0)<.19)return;S.vcT=S.t;
+// presa la prova si continua a filmare ancora un attimo, così il video non è troppo corto
+function endClip(n){flushClip();S.vcE={n,t:S.t+1.3}}
+function flushClip(){const q=S.vcE;if(!q)return;S.vcE=null;saveClip(q.n)}
+function vcGrab(){if(S.vcE&&S.t>=S.vcE.t)flushClip();if(!(S.vcE||S.recO>0||S.recE>0||S.recD>0)){S.vcF=[];return}if(S.med.v.length>=MAXV||S.t-(S.vcT||0)<.19)return;S.vcT=S.t;
   if(!VGR){const sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),VCM));VGR={sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,-1,1),rt:new THREE.WebGLRenderTarget(VW,VH),b:new Uint8Array(VW*VH*4)}}
   R.setRenderTarget(VGR.rt);R.render(VGR.sc,VGR.cam);R.readRenderTargetPixels(VGR.rt,0,0,VW,VH,VGR.b);R.setRenderTarget(null);
   const c=mkC(VW,VH),x=c.getContext('2d'),d=x.createImageData(VW,VH);for(let y=0;y<VH;y++)d.data.set(VGR.b.subarray((VH-1-y)*VW*4,(VH-y)*VW*4),y*VW*4);for(let i=3;i<d.data.length;i+=4)d.data[i]=255;x.putImageData(d,0,0);(S.vcF=S.vcF||[]).push(c);if(S.vcF.length>16)S.vcF.shift()}
@@ -4061,7 +4111,7 @@ function tesMesh(k){const g=new THREE.Group(),A=(geo,m,x,y,z,rx=0,ry=0,rz=0,to=g
 function placeTes(t){clearTes();S.tes=null;if(!t||typeof t!=='object'||!TESN[MAPS[CUR].id])return;const str=v=>String(v||'').slice(0,900),D=v=>nn(v,0,9)|0,pos=(m,o)=>{m.position.set(nn(o.x),nn(o.y,0,2.6),nn(o.z));m.rotation.y=nn(o.a,-9,9);scene.add(m);TESM.push(m);all.push({mesh:m,x:m.position.x});return{x:m.position.x,y:m.position.y,z:m.position.z,mesh:m}},all=[];
   const em=(Array.isArray(t.em)?t.em:[]).slice(0,8).map(e=>nn(e,0,7)|0),code=(Array.isArray(t.code)?t.code:[]).slice(0,em.length).map(D);if(em.length<4||code.length!==em.length||!t.ch)return;
   const T={em,code,all,fl:t.fl?1:0,notes:[],ok:false,by:'',hint:[],pad:{},lock:0,raT:2,ra:t.ra&&ROOMS[t.ra.r]?{r:t.ra.r,d:D(t.ra.d)}:null};for(const e of em)T.pad[e]=-1;
-  for(const o of(Array.isArray(t.notes)?t.notes:[]).slice(0,24))T.notes.push({k:String(o.k),e:nn(o.e,-1,7)|0,f:o.f?1:0,r:ROOMS[o.r]?o.r:'',p:Array.isArray(o.p)?o.p.slice(0,5).map(v=>nn(v,0,1e5)|0):null,seg:Array.isArray(o.seg)?o.seg.slice(0,8).map(e=>nn(e,0,7)|0):null,tx:str(o.tx),nx:str(o.nx),got:false,...pos(tesMesh(o.k),o)});
+  for(const o of(Array.isArray(t.notes)?t.notes:[]).slice(0,24))T.notes.push({k:String(o.k),e:nn(o.e,-1,7)|0,f:o.f?1:0,r:ROOMS[o.r]?o.r:'',p:Array.isArray(o.p)?o.p.slice(0,5).map(v=>nn(v,0,1e5)|0):null,seg:Array.isArray(o.seg)?o.seg.slice(0,8).map(e=>nn(e,0,7)|0):null,tx:str(o.tx),nx:str(o.nx),got:false,...pos(tesMesh(o.k==='cand'?'indo':o.k),o)});
   for(const o of(Array.isArray(t.cand)?t.cand:[]).slice(0,6))pos(tesMesh('cand'),o);
   if(t.ink){const d=D(t.ink.d),x=ctex(128,160,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#fff';c.font='italic 700 138px Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.strokeStyle='rgba(0,0,0,.85)';c.lineWidth=16;c.lineJoin='round';c.strokeText(d,w/2,h/2+2);c.fillText(d,w/2,h/2+2)}),m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.52),new THREE.MeshBasicMaterial({map:x,transparent:true,depthWrite:false}));m.layers.set(1);pos(m,t.ink)}
   T.ch=pos(tesMesh('chest'),t.ch);T.ch.r=roomAt(T.ch.x,T.ch.z);S.tes=T}
@@ -4165,7 +4215,7 @@ function printTick(dt){if(!aw('U'))return;
   for(let t=0;t<8;t++){const a=a0+(t+1>>1)*(t&1?.8:-.8),l=[];for(let i=0;i<4;i++){const s=i&1?.085:-.085,x=S.gx+Math.cos(a)*(.15+i*.36)-Math.sin(a)*s,y=S.gy+Math.sin(a)*(.15+i*.36)+Math.cos(a)*s;if(blocked(x,y,.07)||onSt(x,y)||roomAt(x,y)==='g'||!los(S.gx,S.gy,x,y))break;l.push(['p',R2(x),.017,R2(y),R2(-a-Math.PI/2+rnd(-.1,.1)),-1,0,i&1])}if(l.length>2){sendPrints(l);return}}}
 const _pw=new THREE.Vector3();
 // ogni fotogramma di gioco: luci UV, impronte che si caricano e sbiadiscono, prove viste
-function lucTick(dt){if(!S||!S.pr)return;
+function lucTick(dt){if(!S||!S.pr)return;bookLook(dt);
   if(S.slh){const q=S.slh;q.t-=dt;const k=1-Math.max(0,q.t)/q.T;q.x=q.ax+(q.bx-q.ax)*k;q.y=q.ay+(q.by-q.ay)*k;if(q.t<=0||S.hunt>0||S.pre>0)S.slh=null;
     else if(!S.dead&&!S.hidden&&ghost.visible&&lanL.intensity>0){const d=dist(q.x,q.y,S.px,S.py);if(d<8&&((q.x-S.px)*Math.cos(S.a)+(q.y-S.py)*Math.sin(S.a))/d>.74&&los(S.px,S.py,q.x,q.y)&&(S.slS+=dt)>.35&&!S.seen.D){S.seen.D=1;S.calm=Math.max(0,S.calm-3);say('Una sagoma attraversa le stelle…',3);sfx.whisper(posA(q.x,q.y))}}}
   const L=lucSrc(14),me=L[0]&&L[0].me?L[0]:null;for(let i=0;i<4;i++){const s=L[i];UVU.lr.value[i]=0;if(!s)continue;const v=vPos(s.x,s.y);if(!v.ok)continue;UVU.lr.value[i]=s.r;
@@ -4195,7 +4245,7 @@ function medTick(dt){if(!NET.mq||!NET.mq.length)return;NET.mqT=(NET.mqT||0)-dt;i
 
 /* ================= l'entità tocca la casa: porte e televisione ================= */
 /* d: quanto gioca con le porte, t: con la televisione, n: quanto è rumorosa (1 = normale) */
-const GB={lam:{d:.8,t:1.6,n:1.4},dam:{d:.7,t:.6,n:.7},poz:{d:.6,t:.4,n:.8},omb:{d:.8,t:.3,n:.5},sal:{d:1.8,t:1.4,n:1.2,s:.5},cus:{d:.5,t:.2,n:.2},luc:{d:.6,t:0,n:.5},pen:{d:1,t:.8,n:1.2},sca:{d:.7,t:.4,n:.5},bur:{d:2,t:1.6,n:.7,s:.5},far:{d:.9,t:1.2,n:.6},mar:{d:.8,t:.5,n:.8}};
+const GB={lam:{d:.8,t:1.6,n:1.4},dam:{d:.7,t:.6,n:.7},poz:{d:.6,t:.4,n:.8},omb:{d:.8,t:.3,n:.5},sal:{d:1.8,t:1.4,n:1.2,s:.5},cus:{d:.5,t:.2,n:.2},luc:{d:.6,t:0,n:.5},pen:{d:1,t:.8,n:1.2},sca:{d:.7,t:.4,n:.5},bur:{d:2,t:1.6,n:.7,s:.5},far:{d:.9,t:1.2,n:.6},mar:{d:.8,t:.5,n:.8},scr:{d:.6,t:.3,n:.8},mae:{d:1.7,t:.6,n:.9,s:.55},tes:{d:.6,t:.5,n:.6},sug:{d:.8,t:1.1,n:1}};
 const gb=()=>GB[S.type.id]||{d:1,t:1,n:1};
 // rumori fuori dalla caccia: uno alla volta, con una pausa vera in mezzo
 function gsnd(){if(S.t<(S.gsT||0))return false;S.gsT=S.t+rnd(16,28)/Math.max(.35,gb().n);return true}
@@ -4572,6 +4622,7 @@ const NMSG={
   cur(p){if(NET.game&&NET.host&&!p.dead)startCurse()},
   prov(p){if(NET.game&&NET.host&&!p.dead)provoke()},
   ion(p,d){if(!NET.game||!isHostMsg(p))return;const o=S.items.find(o=>o.u===d.u);if(o)o.on=false},
+  bw(p,d){const it=S&&S.items.find(i=>i.u===String(d.u)&&i.id===15);if(it&&isHostMsg(p))writeBook(it,nn(d.w,1,6)|0)},
   bph(p){if(NET.game&&S&&!S.tph){S.tph=true;say(p.n+' ha fotografato il forziere aperto',2.5)}},
   cph(p){if(NET.game&&!S.cph){S.cph=true;say(p.n+' ha fotografato l\'oggetto maledetto',2.5)}},
   tv(p,d){if(NET.game&&S)setTv(d.v,1)},
@@ -4606,7 +4657,7 @@ const NFX=new Set(['knock','creak','shut','lock','whisper','breath','crunch','cl
 function netLight(k,v){LON[k]=NET.lg[k]=v;LF[k]=v?1:0;applyRoom(k)}
 let NUID=0;const uid=()=>NET.id+'-'+(++NUID);
 /* ---- strumenti: la quantità segue l'oggetto quando passa di mano ---- */
-const QV={3:'ashLeft',5:'tea',7:'film',9:'cruCh',10:'cq',11:'cq',12:'cq'};
+const QV={3:'ashLeft',5:'tea',7:'film',9:'cruCh',10:'cq',11:'cq',12:'cq',15:'bookW'};
 function takeQ(i){const k=QV[i];if(!k)return 0;const q=S[k];S[k]=0;return q}
 function putQ(i,q){const k=QV[i];if(k)S[k]+=q}
 function markUsed(i,o=S.own[i]){if(NET.on&&o&&o!==NET.id)nsend({k:'use',i},o);else S.used[i]=true}
@@ -4616,7 +4667,7 @@ function burnCru(it){const burnt=mat(null,{color:0x141110,roughness:1});it.mesh.
 function layItem(i,q,r,o,x,z){const m=worldItem(i,q),a=Math.random()*6.28;let X=x+Math.cos(a)*.35,Z=z+Math.sin(a)*.35;if(blocked(X,Z,.08)){X=x;Z=z}const it={id:i,u:uid(),q,r,o,mesh:m,x:X,y:0,z:Z,vx:0,vy:0,vz:0,sp:0,rest:true,sup:0};m.rotation.y=a;m.position.set(X,m.userData.off,Z);S.items.push(it);netItem(it)}
 function dropInv(p){for(const i of p.inv)layItem(i,{3:2,5:1,7:2,9:1,10:1,11:1,12:1}[i]||0,3,p.id,p.px,p.py)}
 /* ---- inizio e fine ---- */
-function myLeft(){return TOOLS.map((t,i)=>i).filter(i=>owned(i)&&!SET.kit.includes(i)).map(i=>[i,i===3?TV(3,[3,5,8]):i===5?TV(5,[1,2,3]):i===7?TV(7,[4,6,9]):i===9?CRU_N():0,i===9?CRU_R():i===13?LANR():0])}
+function myLeft(){return TOOLS.map((t,i)=>i).filter(i=>owned(i)&&!SET.kit.includes(i)).map(i=>[i,i===3?TV(3,[3,5,8]):i===5?TV(5,[1,2,3]):i===7?TV(7,[4,6,9]):i===9?CRU_N():0,i===9?CRU_R():i===13?LANR():i===15?TV(15,[1,2,3]):0])}
 function netMe(){if(!NET.on||NET.game)return;const d={k:'me',own:TOOLS.map((t,i)=>i).filter(owned),left:myLeft(),lv:LV()};if(NET.host){d.df=SET.diff;d.mp=SET.map;d.av=SET.adv?1:0}const s=JSON.stringify(d)+NET.pl.size;if(s===NET.me)return;NET.me=s;nsend(d)}
 async function netStart(){
   if(NET.st)return;NET.st=1;try{await ensureMap(SET.map)}finally{NET.st=0}if(!NET.on||!NET.host||NET.game)return;
@@ -4645,7 +4696,7 @@ function netFinish(x){NET.allDead=x;finish(S.dead||x)}
 function netCheckEnd(){if(NET.game&&NET.host&&S.dead&&!alive().length){const V=teamVotes(),r=teamRes(V.u.length===1?V.u[0]:null);nsend({k:'end',r,x:1});netClose(r,true)}}
 // preso dal fantasma: resta in partita guardando con gli occhi di un compagno, i suoi strumenti restano a terra
 function netDead(id){
-  if(id===NET.id){if(S.dead)return;S.dead=true;NET.el++;S.closet=null;S.hidden=false;for(const i of[...S.hand,...S.bag])layItem(i,takeQ(i),i===9?CRU_R():0,S.own[i]||NET.id,S.px,S.py);S.hand=[];S.bag=[];S.tool=-1;S.slot=0;
+  if(id===NET.id){if(S.dead)return;S.dead=true;NET.el++;S.closet=null;S.hidden=false;for(const i of[...S.hand,...S.bag])layItem(i,takeQ(i),i===9?CRU_R():i===15?TV(15,[1,2,3]):0,S.own[i]||NET.id,S.px,S.py);S.hand=[];S.bag=[];S.tool=-1;S.slot=0;
     say(alive().length?`Il fantasma ti ha ${curPG().m?'preso':'presa'}!`:'Il fantasma vi ha presi tutti',3);
     const me=NET.my={id:NET.id,n:curPG().n,ch:curPG(),dead:true,live:true,px:S.px,py:S.py,a:S.a};avOn(me);corpseOf(me,S.px,S.py,S.a);startDying(becomeWraith)}
   else{const p=NET.pl.get(id);if(!p||p.dead)return;p.dead=true;NET.el++;p.px=p.tx;p.py=p.ty;corpseOf(p,p.tx,p.ty,p.a);say(`Il fantasma ha preso ${p.n}!`,4);sfx.scream(posA(p.px,p.py))}
@@ -4714,7 +4765,7 @@ function avTick(p,dt){const A=p.av;if(!A)return;
       let lo=9;for(const b of R.feet||[]){b.getWorldPosition(_hp);lo=Math.min(lo,_hp.y-A.g.position.y)}if(lo<9){R.M.position.y+=(R.restLow||0)-lo;const hb=A.hip||(A.hip=(()=>{let h=null;R.M.traverse(o=>{if(o.isBone&&/Hips$/.test(o.name))h=o});return h})());
         if(hb){hb.getWorldPosition(_hp);A.g.worldToLocal(_hp);R.M.position.x-=_hp.x;R.M.position.z-=_hp.z}A.g.updateMatrixWorld(true)}}}
   // lo strumento che tiene in mano
-  if(p.tool!==A.tool){A.tool=p.tool;if(A.held){scene.remove(A.held);A.held=null}if(p.tool>=0){A.held=worldItem(p.tool,1);A.held.children[0].rotation.set(0,0,0)}}
+  if(p.tool!==A.tool){A.tool=p.tool;if(A.held){scene.remove(A.held);A.held=null}if(p.tool>=0){A.held=worldItem(p.tool,p.tool===15?0:1);A.held.children[0].rotation.set(0,0,0)}}
   if(A.held){A.held.visible=A.g.visible;const h=A.hand||(R&&(A.hand=(()=>{let h=null;R.M.traverse(o=>{if(o.isBone&&/RightHand$/.test(o.name))h=o});return h})()));if(h){h.getWorldPosition(_hp);A.held.position.set(_hp.x+Math.cos(p.a)*.06,_hp.y-.07,_hp.z+Math.sin(p.a)*.06);A.held.rotation.y=-p.a-Math.PI/2}else A.held.visible=false}}
 // torce dei compagni: luci senza ombre, sui telefoni solo la più vicina
 const NL=[];
@@ -4949,7 +5000,7 @@ $('glrel').onclick=()=>location.reload();
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={makeTes,chestOpen,teamRes,calcQ,seqQ,acroQ,orderRule,magicAt,drawNote,vcRec,paraDoor,SEG,get TKEYS(){return TKEYS},RL,toggleLight,rlTick,RLU,startDying,finish,updG:d=>update(d),paraTick,gsnd,setTv,tvAtAim,moveDoor,interact,lockMouse,get LOCK(){return{freeLook,lockOk,lockNo}},get TVM(){return TVM},GB,netRetry,genTes:(...a)=>genTes(...a),get ROOMS(){return ROOMS},wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},newFace,netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={bookTick,cruArea,dropTool,worldItem,vcRec2:0,bookTex,canMove,goFree,lockFail,makeTes,chestOpen,teamRes,calcQ,seqQ,acroQ,orderRule,magicAt,drawNote,vcRec,paraDoor,SEG,get TKEYS(){return TKEYS},RL,toggleLight,rlTick,RLU,startDying,finish,updG:d=>update(d),paraTick,gsnd,setTv,tvAtAim,moveDoor,interact,lockMouse,get LOCK(){return{freeLook,lockOk,lockNo}},get TVM(){return TVM},GB,netRetry,genTes:(...a)=>genTes(...a),get ROOMS(){return ROOMS},wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},newFace,netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
