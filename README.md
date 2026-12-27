@@ -1,7 +1,7 @@
 # Le indagini paranormali di Naomi
 
 Gioco horror 3D di indagine paranormale, in prima persona, che si gioca nel browser.
-Esplori al buio una casa infestata, raccogli le prove con bussola, termometro, radio, cenere e specchio, e capisci quale entità la abita.
+Esplori al buio una casa infestata, raccogli le prove con termometro, radio, cenere, lettore EMF, videocamera, lanterna delle stelle, lampada UV e libro spiritico, e capisci quale entità la abita.
 
 ## File
 

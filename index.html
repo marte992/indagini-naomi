@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icone/icona.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone/apple-180.png"><meta name="apple-mobile-web-app-title" content="Naomi">
 <script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e;dispatchEvent(new Event('instready'))})</script>
 <title>Le indagini paranormali di Naomi</title>
-<meta name="claude:search" content="Gioco horror 3D in prima persona nel browser con Naomi, una bambina di 11 anni bionda con gli occhiali che indaga sulle case infestate. Schermata di caricamento, menu con il personaggio 3D, scelta tra tre mappe tra cui un appartamento costruito su una planimetria reale, zaino da preparare con gli strumenti e impostazioni di grafica e audio. Si esplora al buio con una torcia, si raccolgono prove con bussola, termometro, radio, cenere e specchio e si scopre quale entità abita la casa. Ghost hunting, horror investigativo.">
+<meta name="claude:search" content="Gioco horror 3D in prima persona nel browser con Naomi, una bambina di 11 anni bionda con gli occhiali che indaga sulle case infestate. Schermata di caricamento, menu con il personaggio 3D, scelta tra tre mappe tra cui un appartamento costruito su una planimetria reale, zaino da preparare con gli strumenti e impostazioni di grafica e audio. Si esplora al buio con una torcia, si raccolgono prove con termometro, radio, cenere, lettore EMF, lampada UV e libro spiritico e si scopre quale entità abita la casa. Ghost hunting, horror investigativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -638,19 +638,23 @@ function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';for(const w of 
 let CS=2,WH=2.7;let EYE=1.42;
 
 /* ================= impostazioni e scelte salvate ================= */
-let DEF={adv:false,q:'alta',eco:false,br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,vu:60,vv:90,mic:false,ms:5,se:5,ps:5,vib:true,coat:0,map:0,diff:1,pg:0,kit:[0,1,2,6]};
+let DEF={adv:false,q:'alta',eco:false,br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,vu:60,vv:90,mic:false,ms:5,se:5,ps:5,vib:true,coat:0,map:0,diff:1,pg:0,kit:[1,2,6,15]};
 let SET=Object.assign({},DEF);
 if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
 function save(){try{localStorage.setItem('naomi-v1',JSON.stringify(SET))}catch(_){}}
 /* ================= progressi: livello, esperienza, monete, strumenti ================= */
-const PDEF=()=>({v:1,xp:0,money:0,tools:{0:1,1:1,2:1,5:1,6:1,14:1,15:1},stock:{3:0,5:2,9:0},games:0,solved:0,best:0,photos:0,album:[0,0,0,0,0],obj:0,rel:0});
+const SHOPOLD={0:[0,120,400],4:[70,200,550]};
+const PDEF=()=>({v:1,xp:0,money:0,tools:{1:1,2:1,5:1,6:1,14:1,15:1},stock:{3:0,5:2,9:0},games:0,solved:0,best:0,photos:0,album:[0,0,0,0,0],obj:0,rel:0});
 const NET={on:false,host:false,game:false,ws:null,id:0,hid:0,code:'',pl:new Map(),sw:null,vic:null,tick:false,out:[],q:[],note:'',warn:false,busy:false};
 const CONS=[3,5,9];                                         // cenere, tisana, crocifisso: si consumano se li usi
 const isCons=i=>CONS.includes(i),stock=i=>(PROG.stock&&PROG.stock[i])||0;
 let PROG=PDEF();
-function fixStock(p){if(p.tools&&!p.tools[6])p.tools[6]=1;if(p.tools&&!p.tools[14])p.tools[14]=1;if(p.tools&&!p.tools[15])p.tools[15]=1;if(!p.stock||typeof p.stock!=='object')p.stock={3:p.tools&&p.tools[3]?2:0,5:2,9:0};for(const i of[3,5,9])if(!(p.stock[i]>=0))p.stock[i]=0;return p}
+// bussola e specchio non esistono più: chi li aveva comprati o migliorati riceve indietro tutte le monete
+function refundOld(p){if(!p.tools)return;for(const i of[0,4]){const L=p.tools[i];if(L){const q=SHOPOLD[i];p.money=(p.money||0)+q.slice(0,L).reduce((a,b)=>a+b,0);p.refund=(p.refund||0)+q.slice(0,L).reduce((a,b)=>a+b,0)}delete p.tools[i]}}
+function fixStock(p){refundOld(p);if(p.tools&&!p.tools[6])p.tools[6]=1;if(p.tools&&!p.tools[14])p.tools[14]=1;if(p.tools&&!p.tools[15])p.tools[15]=1;if(!p.stock||typeof p.stock!=='object')p.stock={3:p.tools&&p.tools[3]?2:0,5:2,9:0};for(const i of[3,5,9])if(!(p.stock[i]>=0))p.stock[i]=0;return p}
 try{const p=JSON.parse(localStorage.getItem('naomi-prog')||'null');if(p&&p.v===1)PROG=fixStock(Object.assign(PDEF(),p))}catch(_){}
+if(PROG.refund!=null)try{localStorage.setItem('naomi-prog',JSON.stringify(PROG))}catch(_){}
 function saveProg(){try{localStorage.setItem('naomi-prog',JSON.stringify(PROG))}catch(_){}}
 const LVMAX=100;
 const needXP=L=>50+10*L;                                    // esperienza per passare dal livello L al successivo
@@ -2750,25 +2754,29 @@ function buildTools(){
 }
 
 /* ================= dati di gioco (velocità in m/s, distanze in m) ================= */
-const EV={B:'Bussola impazzita',G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',S:'Volto nello specchio',E:'EMF livello 5',O:'Sfere di luce',D:'Sagoma tra le stelle',U:'Impronte alla luce UV',W:'Scrittura nel libro'};
+const EV={G:'Gelo sotto zero',C:'Impronte nella cenere',R:'Sussurri alla radio',E:'EMF livello 5',O:'Sfere di luce',D:'Sagoma tra le stelle',U:'Impronte alla luce UV',W:'Scrittura nel libro'};
 // Regola: due prove non bastano mai. Ogni coppia di prove è condivisa da almeno due entità, ogni terna è unica.
 const TYPES=[
  {id:'lam',name:'Il Lamentatore',ev:'RGE',note:'Parla spesso alla radio. Più attivo quando la torcia è spenta. A caccia ci vede poco ma sente tutto: muoviti accovacciato. Impaziente: spesso si fa scoprire presto. Accende volentieri la televisione.',pc:0.75,dr:1,thr:45,spd:1.9,dur:20,radio:.75,ear:1.6,eye:5,eyeD:1.8},
- {id:'dam',name:'La Dama Cerea',ev:'CSO',note:'Vicino a lei la calma cala in fretta, e ogni apparizione ne costa molta. A caccia ti vede da lontano, ma non apre mai gli armadi.',pc:1,dr:2,thr:45,spd:1.9,dur:20,showMul:2,showCost:12,eye:14,eyeD:4.5,clo:0},
- {id:'poz',name:'Lo Spirito del Pozzo',ev:'BGR',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',pc:1.15,dr:0.85,thr:45,spd:1.4,dur:24,spread:1,sense:1},
- {id:'omb',name:"L'Ombra Lunga",ev:'BRE',note:'Caccia più spesso delle altre, anche quando sei ancora calmo. A caccia segue la torcia: spegnila e quasi non ti vede.',pc:0.85,dr:1.15,thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
- {id:'sal',name:'Il Bambino di Sale',ev:'CSE',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi. Dispettoso: lascia tracce quasi subito e sbatte le porte.',pc:0.7,dr:1.8,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
- {id:'cus',name:'Il Custode Muto',ev:'BGE',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza. Schivo: le sue prove si fanno desiderare e quasi non fa rumori.',pc:1.35,dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
- {id:'luc',name:'La Lucciola Nera',ev:'OSE',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta. Se trova la televisione accesa, la spegne.',pc:1,dr:1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
+ {id:'dam',name:'La Dama Cerea',ev:'COU',note:'Vicino a lei la calma cala in fretta, e ogni apparizione ne costa molta. A caccia ti vede da lontano, ma non apre mai gli armadi.',pc:1,dr:2,thr:45,spd:1.9,dur:20,showMul:2,showCost:12,eye:14,eyeD:4.5,clo:0},
+ {id:'poz',name:'Lo Spirito del Pozzo',ev:'DGR',note:'Lento durante la caccia. Il freddo si sente anche fuori dalla sua stanza. Quando ti perde, dopo un po\' intuisce di nuovo dove sei.',pc:1.15,dr:0.85,thr:45,spd:1.4,dur:24,spread:1,sense:1},
+ {id:'omb',name:"L'Ombra Lunga",ev:'ERU',note:'Caccia più spesso delle altre, anche quando sei ancora calmo. A caccia segue la torcia: spegnila e quasi non ti vede.',pc:0.85,dr:1.15,thr:65,spd:1.9,dur:20,eye:16,eyeD:1.6},
+ {id:'sal',name:'Il Bambino di Sale',ev:'CEU',note:'Consuma molta calma. Velocissimo a caccia, ma le sue cacce durano poco. Fruga volentieri negli armadi. Dispettoso: lascia tracce quasi subito e sbatte le porte.',pc:0.7,dr:1.8,thr:45,spd:2.9,dur:11,clo:.45,sr:.7},
+ {id:'cus',name:'Il Custode Muto',ev:'EGU',note:'La calma cala piano. Non esce mai dalla sua stanza se non caccia: può cambiarla solo dopo una caccia. Trova chi si nasconde vicino a lui. A caccia gira soprattutto intorno alla sua stanza. Schivo: le sue prove si fanno desiderare e quasi non fa rumori.',pc:1.35,dr:0.6,thr:45,spd:1.8,dur:20,stay:1,eye:8},
+ {id:'luc',name:'La Lucciola Nera',ev:'EOW',note:'Odia la luce: a volte ti spegne la torcia. A caccia i suoi passi quasi non si sentono. Nelle stanze con la luce accesa rallenta. Se trova la televisione accesa, la spegne.',pc:1,dr:1,thr:50,spd:1.8,dur:18,dark:1,eye:8},
  {id:'pen',name:'Il Pendolo',ev:'COE',note:'Consuma poca calma. Se cambia stanza, lo fa subito dopo una caccia. Bussa a colpi regolari, come un orologio. A caccia visita le stanze sempre nello stesso ordine. Paziente: non ha mai fretta di mostrarsi.',pc:1.2,dr:0.75,thr:45,spd:1.7,dur:20,wander:1,eye:8},
  {id:'sca',name:'La Scalza',ev:'DUG',note:'Gira a piedi nudi: le sue impronte sono quasi sempre di piedi. A caccia parte piano e i suoi passi quasi non si sentono, ma più la caccia dura più accelera.',pc:1,dr:1,thr:45,spd:1.45,dur:22,hands:.1,acc:.04,soft:1,eye:9},
  {id:'bur',name:'Il Burattinaio',ev:'DUO',note:'Tocca tutto: le sue impronte sono quasi sempre di mani, soprattutto sulle porte, che apre, chiude e sbatte di continuo. Gioca anche con la televisione. A caccia fruga spesso negli armadi, ma dura poco.',pc:.9,dr:1.15,thr:50,spd:1.85,dur:15,hands:.95,clo:.5,eye:8},
  {id:'far',name:'Il Guardiano del Faro',ev:'DGO',note:'Attraversa le stelle più spesso degli altri. A caccia ti vede da lontanissimo, ma è quasi sordo: se non ti vede, puoi muoverti.',pc:1.1,dr:.9,thr:45,spd:1.75,dur:20,silm:1.5,eye:17,eyeD:3.4,ear:.45},
  {id:'mar',name:'La Marea Nera',ev:'UGO',note:'Il suo freddo si allarga alle altre stanze. Cacce lunghe e lente, ma al buio accelera: accendi le luci.',pc:1.05,dr:1.1,thr:45,spd:1.45,dur:28,spread:1,drk:1.35,eye:8},
- {id:'scr',name:'Lo Scrivano Cieco',ev:'WBR',note:'Scrive nel libro più volentieri degli altri. A caccia non ti vede quasi mai, nemmeno da vicino, ma riconosce ogni rumore: fermati e non parlare.',pc:.9,dr:1,thr:45,spd:1.85,dur:20,ear:1.9,eye:2.6,eyeD:1.4,bk:1.6},
- {id:'mae',name:'La Maestra di Brina',ev:'WBG',note:'Severa e impaziente: sbatte le porte e caccia anche quando sei ancora abbastanza calmo. Le sue cacce sono rapide e brevi, come una sgridata.',pc:.8,dr:1.1,thr:58,spd:2.3,dur:12,eye:9},
+ {id:'scr',name:'Lo Scrivano Cieco',ev:'DRW',note:'Scrive nel libro più volentieri degli altri. A caccia non ti vede quasi mai, nemmeno da vicino, ma riconosce ogni rumore: fermati e non parlare.',pc:.9,dr:1,thr:45,spd:1.85,dur:20,ear:1.9,eye:2.6,eyeD:1.4,bk:1.6},
+ {id:'mae',name:'La Maestra di Brina',ev:'GOW',note:'Severa e impaziente: sbatte le porte e caccia anche quando sei ancora abbastanza calmo. Le sue cacce sono rapide e brevi, come una sgridata.',pc:.8,dr:1.1,thr:58,spd:2.3,dur:12,eye:9},
  {id:'tes',name:'La Tessitrice di Nebbia',ev:'WGE',note:'Consuma molta calma, senza fretta. Il suo freddo passa sotto le porte. A caccia è lenta, ma se ti perde, dopo un po\' intuisce dove sei.',pc:1.1,dr:1.6,thr:45,spd:1.45,dur:26,spread:1,sense:1,eye:8},
- {id:'sug',name:'Il Suggeritore',ev:'WRE',note:'Parla spesso alla radio, sottovoce. Aspetta che tu abbia davvero paura prima di cacciare, ma allora corre e fruga negli armadi.',pc:1,dr:.9,thr:36,spd:2.35,dur:17,radio:.7,clo:.4,eye:9}];
+ {id:'sug',name:'Il Suggeritore',ev:'WRE',note:'Parla spesso alla radio, sottovoce. Aspetta che tu abbia davvero paura prima di cacciare, ma allora corre e fruga negli armadi.',pc:1,dr:.9,thr:36,spd:2.35,dur:17,radio:.7,clo:.4,eye:9},
+ {id:'lav',name:'La Lavandaia',ev:'CRU',note:'Lascia quasi sempre mani bagnate su porte e pareti. Consuma poca calma e caccia di rado, ma a caccia i suoi passi quasi non si sentono.',pc:1,dr:.75,thr:40,spd:2,dur:17,hands:.85,soft:1,eye:9},
+ {id:'bam',name:'La Bambinaia',ev:'CDR',note:'Sussurra spesso alla radio, come una ninna nanna. A caccia cerca chi si nasconde: fruga in quasi tutti gli armadi, meglio tenerla lontana girando intorno ai mobili.',pc:.9,dr:.9,thr:45,spd:1.7,dur:19,radio:.65,ear:1.3,clo:.7,eye:8},
+ {id:'pal',name:'Il Palombaro',ev:'CDW',note:'Lentissimo, ma le sue cacce sono le più lunghe di tutte. Sotto l\'elmo sente poco; se ti perde, dopo un po\' intuisce dove sei.',pc:1.15,dr:1,thr:45,spd:1.3,dur:32,ear:.6,sense:1,eye:10},
+ {id:'fuo',name:'Il Fuochista',ev:'COW',note:'Irascibile: caccia anche quando sei abbastanza calmo e mostra presto le sue prove. Al buio accelera, quindi tieni le luci accese. Le sue cacce sono brevi.',pc:.75,dr:1.2,thr:60,spd:1.9,dur:13,drk:1.3,eye:9}];
 const TOOLS=[
  {n:'Bussola',d:'Gira all\'impazzata vicino all\'entità.',ev:'B',ic:'<circle cx="24" cy="24" r="17"/><path d="M24 11l4 13-4 13-4-13z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Termometro',d:'Trova la stanza più fredda. Sotto zero è una prova.',ev:'G',get ic(){return tier(1)<2?'<path d="M20 28V10a4 4 0 0 1 8 0v18a8 8 0 1 1-8 0z"/><path d="M24 18v14M32 12h4M32 18h4M32 24h4"/><circle cx="24" cy="35" r="3" fill="currentColor"/>':'<rect x="14" y="6" width="20" height="36" rx="4"/><rect x="18" y="11" width="12" height="9" rx="1"/><circle cx="24" cy="32" r="3"/>'}},
@@ -2787,11 +2795,11 @@ const TOOLS=[
  {n:'Lanterna delle stelle',d:'Accendila e posala verso la stanza: proietta stelle verdi. Ogni tanto l\'entità le attraversa e se ne vede la sagoma, solo per un attimo.',ev:'D',ic:'<rect x="17" y="8" width="14" height="24" rx="4"/><circle cx="24" cy="18" r="4"/><path d="M15 40h18M24 32v8M38 8v6M35 11h6M8 14v4M6 16h4M40 24v4M38 26h4"/>'},
  {n:'Lampada UV',d:'Luce viola: fa brillare le impronte dell\'entità, piedi a terra e mani su porte e pareti. Copre la luce della torcia.',ev:'U',ic:'<rect x="8" y="8" width="32" height="13" rx="4"/><path d="M13 14.500h22M20 21v18a4 4 0 0 0 8 0V21"/>'},
  {n:'Libro spiritico',d:'Posalo aperto nella stanza dell\'entità e aspetta: alcune entità ci scrivono da sole.',ev:'W',ic:'<path d="M24 13c-5-4-11-4-18-3v27c7-1 13-1 18 3 5-4 11-4 18-3V10c-7-1-13-1-18 3zM24 13v27"/><path d="M11 19c3-2 4 2 7 0M11 26c2 2 5-2 8 0M30 28l8-10"/>'}];
-const NT=10,isCur=i=>i>=NT&&i<13,BUY=[0,1,2,3,4,5,6,14,15,7,8,13,9];
+const NT=10,isCur=i=>i>=NT&&i<13,BUY=[1,2,3,5,6,14,15,7,8,13,9];
 const isEl=i=>i===2||i===6||i===8||i===13||i===14||(i===1&&tier(1)>1);      // strumenti a pile: si accendono e si spengono
 const TORCH_IC='<path d="M20 30l-6 12h8l4-12"/><rect x="17" y="10" width="14" height="20" rx="3"/><path d="M17 16h14M24 4v3M33 6l-2 3M15 6l2 3"/>';
 const HANDMAX=3;
-const WHISPERS=['…qui…','…freddo…','…vattene…','…dietro di te…','…mia…','…non uscire…','…buio…','…ti vedo…'];
+
 
 /* ================= audio ================= */
 let AC=null,musBus,voxBus,master,sfxBus,ambBus,NB,staticG,droneG,huntG,duckG,worldLP,revIn,windG,LPS={};
@@ -2904,6 +2912,7 @@ const VB={sposa:1.12,lampionaio:.86,nonna:1,minatore:.72,cera:1.3},lookK=()=>(LO
   knock:(p,v=1)=>{if(!SMP.n.colpo||SMP.old)return O.knock(p,v);if(Math.random()<.35)return smp('bussa',.55*v,p,{r:.85});const q=rnd(.2,.34);for(let i=0;i<3;i++)smp('colpo',(.55-.05*i)*v,p,{r:.78,w:i*q})},
   penna:p=>{for(let i=0,w=0;i<17;i++){const d=rnd(.05,.13);burst(d,rnd(2300,3900),2.2,rnd(.1,.2),p,w);w+=d+rnd(.01,i%5===4?.22:.05)}},
   tock:p=>{if(!SMP.n.colpo||SMP.old)return O.tock(p);for(let i=0;i<4;i++)smp('colpo',.55,p,{r:.78,j:0,w:i*.5})},
+  voce:p=>smp('voce',.95,p,{j:.015})||sfx.whisper(p),
   whisper:p=>smp('sussurro',.75,p,{r:{sposa:1.05,lampionaio:.84,nonna:.95,minatore:.75,cera:1.22}[lookK()]})||O.whisper(p),
   breath:(p,v=1)=>smp('fiato',.55*v,p,{r:VB[lookK()]})||O.breath(p,v),
   laugh:(p,v=1)=>smp('risata',.55*v,p,{r:{sposa:1.1,lampionaio:.72,nonna:.88,minatore:.62,cera:1.38}[lookK()]}),
@@ -3019,7 +3028,7 @@ function newGame(cfg){
   ownedKit();const kit=SET.kit.slice().sort((a,b)=>a-b);
   S={bookW:0,bkT:rnd(8,18),bkS:0,tv:false,paT:rnd(35,70),paD:null,gsT:0,med:{f:[],v:[]},mc:0,mxd:{},pr:[],prT:rnd(6,14),ws:[],wsR:'',wsT:0,wsN:0,slh:null,slT:rnd(5,10),slS:0,uvS:0,snap:null,va:0,vrT:0,vRep:0,vSay:-9,vUp:0,vF:0,vX:0,vY:0,px:m.start[0],py:m.start[1],fy:0,a:-Math.PI/2,pitch:0,calm:100,stam:1,kit,hand:kit.slice(0,HANDMAX),bag:kit.slice(HANDMAX),items:[],emf:[],emfLv:0,emfT:0,film:TV(7,[4,6,9]),lvl:LV(),diff:DIFF[SET.diff]?SET.diff:1,moves:0,mvT:rnd(150,210),done:false,photos:0,flash:0,nOn:1,nT:0,slot:0,tool:kit.length?kit[0]:-1,torch:false,hidden:false,seenHide:false,
      crouch:false,eye:EYE,type,home,gx:toM(sp[0]),gy:toM(sp[1]),gpath:[],gwait:0,show:0,evT:rnd(20,38),hunt:0,pre:0,cool:10,gRe:0,
-     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,look:0,ap:null,apT:rnd(90,160),bl:true,blT:0,moT:1,vt:0,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,mirT:3,face:0,needle:0,flick:0,
+     ash:[],ashLeft:TV(3,[3,5,8]),tea:TV(5,[1,2,3]),cruCh:CRU_N(),used:{},consumed:false,closet:null,clLock:false,look:0,ap:null,apT:rnd(90,160),bl:true,blT:0,moT:1,vt:0,temp:18,tempShow:18,tempT:0,tempP:0,tempOk:false,radioT:3,flick:0,
      stepT:0,hbT:0,gstepT:0,t:0,bob:0,cruFx:0,sil:0,auT:12,brT:6,gwT:0,gmv:false,gaud:false,lgx:0,lgy:0,msg:'',msgT:0,wT:0,marks:Object.fromEntries(Object.keys(EV).map(k=>[k,0])),guess:null,seen:{},outT:-99,own:{},on:{},cq:0,cursed:false,curL:1,pulls:0,pullT:0,pullS:1,dolT:0,rgT:0,elT:0,up:0,mcT:0,cph:false,aph:false,rst:0,dead:false,start:performance.now()};
   S.look=cfg&&LOOKS[cfg.look]?cfg.look|0:newLook();lastLook=S.look;needLook(S.look);
   if(cfg){S.diff=DIFF[cfg.diff]?cfg.diff:1;S.lvl=nn(cfg.lvl,1,100);const i=(cfg.pos&&cfg.pos[NET.id])|0;S.px+=i%2?.75:0;S.py+=i>1?.8:0}
@@ -3463,7 +3472,7 @@ function useSwitch(){if(S.dead)return false;const s=switchAtAim();if(!s)return f
 // durante la caccia le luci accese tremolano; ogni tanto l'entità spegne la luce della stanza in cui si trova
 /* ---------- segnali prima della caccia ----------
    quattro eventi, ognuno condiviso da due entità: aiuta a capire chi è, ma non basta da solo */
-const OMEN={lam:'luci',luc:'luci',pen:'battito',cus:'battito',poz:'gelo',omb:'gelo',sal:'porte',dam:'porte'},OMD=[3.4,3.4];
+const OMEN={lam:'luci',luc:'luci',pen:'battito',cus:'battito',poz:'gelo',omb:'gelo',sal:'porte',dam:'porte',pal:'battito',lav:'gelo',fuo:'luci',bam:'porte'},OMD=[3.4,3.4];
 const preLen=()=>OMD[S.diff]+rnd(0,.5);
 const roomLit=k=>LON[k]||!!(S.om&&S.om.r===k);
 function omenFree(k){if(k&&k in LON){LF[k]=LON[k]?1:0;applyRoom(k)}}
@@ -3511,7 +3520,6 @@ function useTool(){
   if(S.dead)return;
   if(isEl(S.tool)){const t=S.tool,on=S.on[t]=!S.on[t];sfx.click();if(on)tone(620,930,.09,.05,'sine');if(t===1){S.tempP=0;S.tempOk=false}return}
   if(S.hidden)return;
-  if(S.tool===4){S.on[4]=!S.on[4];sfx.click();return}
   if(isCur(S.tool)){useCursed();return}
   if(S.tool===3){
     if(S.ashLeft<=0){say('La cenere è finita');return}
@@ -3590,7 +3598,7 @@ function update(dt){
   S.t+=dt;moveDoors(dt);if(!S.dead)S.eye+=((S.crouch?EYE*.65:EYE)-S.eye)*Math.min(1,dt*9);
   HEMI.intensity+=((S.wr?.75:roomAt(S.px,S.py)==='g'?.6:.12)-HEMI.intensity)*Math.min(1,dt*2.5);roomLightsTick(dt);frontDoorTick();closetTick(dt);cruTick(dt);
   if(NET.game&&S.dead){if(S.msgT>0)S.msgT-=dt;if(S.flick>0)S.flick-=dt;if(S.show>0)S.show-=dt;ghostStep(dt);if(phase==='end')return;moveItems(dt);moveOrbs(dt);for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);audioTick(dt,roomAt(S.px,S.py),false);netTick(dt);if(NET.endT>0&&(NET.endT-=dt)<=0){netCheckEnd();if(phase==='end')return}hudTick();return}
-  if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.face>0)S.face-=dt;if(S.show>0)S.show-=dt;
+  if(S.msgT>0)S.msgT-=dt;if(S.wT>0)S.wT-=dt;if(S.flick>0)S.flick-=dt;if(S.show>0)S.show-=dt;
   let turn=(K.ArrowLeft?-1:0)+(K.ArrowRight?1:0);
   if(!act)turn=0;else if(freeLook&&!PADM.on&&document.pointerLockElement!==cv){const E=.12;if(mxN<E)turn-=(E-mxN)/E*1.2;else if(mxN>1-E)turn+=(mxN-(1-E))/E*1.2}
   S.a+=turn*2.2*dt;
@@ -3623,7 +3631,7 @@ function update(dt){
   ghostStep(dt);if(NET.game&&(phase==='end'||S.dead))return;moveItems(dt);moveOrbs(dt);
   for(const h of S.emf)h.t-=dt;S.emf=S.emf.filter(h=>h.t>0);
   if(S.flash>0)S.flash-=dt;
-  S.nT-=dt;if(S.nT<=0){S.nOn=!S.nOn&&Math.random()<Math.min(.8,TV(0,[.7,.85,1])*EVC('B'));S.nT=S.nOn?rnd(2,3.5):rnd(5,10)}
+
   tools(dt,inHome);cursedTick(dt);
   audioTick(dt,room,inHome);netTick(dt);
   hudTick();
@@ -3745,20 +3753,11 @@ function tools(dt,inHome){
   if(S.tool===1&&(tier(1)<2||S.on[1]&&(tier(1)>2||S.tempOk))&&has('G')&&S.tempShow<=-.05)S.seen.G=1;
   if(!S.seen.C)for(const a of S.ash)if(a.step&&dist(a.x,a.y,S.px,S.py)<4&&los(S.px,S.py,a.x,a.y))S.seen.C=1;
   vcRec(dt);
-  const gd=dist(S.gx,S.gy,S.px,S.py);
-  if(S.tool===0){
-    if(aw('B')&&gd<TV(0,[3.2,3.8,4.5])&&S.nOn&&!S.hunt){S.seen.B=1;S.needle+=dt*rnd(8,20);if(Math.random()<dt*8)sfx.buzz()}
-    else{const want=-Math.PI/2-S.a;const d=((want-S.needle)%(Math.PI*2)+Math.PI*3)%(Math.PI*2)-Math.PI;S.needle+=d*Math.min(1,dt*3)+Math.sin(S.t*3)*.002;if(gd<3&&!S.hunt)S.needle+=Math.sin(S.t*21)*.03*(1-gd/3)}   // trema vicino a qualunque entità: aiuta a trovarla, ma non è la prova
-  }
   // la radio capta i sussurri nella stanza dell'entità, in mano o lasciata accesa lì
   const rg=S.on[2]&&S.tool===2?null:S.items.find(i=>i.id===2&&i.on&&dist(i.x,i.z,S.px,S.py)<5),rOn=S.on[2]&&S.tool===2?inHome:!!rg&&roomAt(rg.x,rg.z)===S.home;
   if(rOn&&aw('R')&&!S.hunt){
     S.radioT-=dt;if(S.radioT<=0){S.radioT=rnd(4,8);
-      if(S.vUp>S.t||Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*.8*EVC('R')){$('whisper').textContent=pick(WHISPERS);S.wT=2.2;S.vUp=0;S.seen.R=1;sfx.whisper();S.calm=Math.max(0,S.calm-2)}}
-  }
-  if(S.tool!==4)S.on[4]=false;else needVolti();
-  if(S.tool===4&&S.on[4]&&aw('S')&&inHome&&!S.hunt){
-    S.mirT-=dt;if(S.mirT<=0){S.mirT=rnd(4,7);if(Math.random()<TV(4,[.25,.32,.4])*EVC('S')){newFace();S.seen.S=1;S.calm=Math.max(0,S.calm-2.5);tone(220,110,.8,.12,'triangle');smp('fiato',.32,null,{r:1.25,d:1.3})}}
+      if(S.vUp>S.t||Math.random()<(S.type.radio?.55:.3)*TV(2,[1,1.25,1.5])*.8*EVC('R')){$('whisper').textContent='…qualcuno sussurra alla radio…';S.wT=3;S.radioT=rnd(8,13);S.vUp=0;S.seen.R=1;sfx.voce(rg?posA(rg.x,rg.z):undefined);S.calm=Math.max(0,S.calm-2)}}
   }
 }
 
@@ -3774,24 +3773,10 @@ function mirrorView(){if(!CMAT)return;const on=S.tool===10&&S.on[10]&&!S.hidden;
   const h=HEMI.intensity,v=hand.visible,g=ghost.visible,dv=dust.visible,au=R.shadowMap.autoUpdate;HEMI.intensity=1.15;hand.visible=dust.visible=false;ghost.visible=Math.random()<.12;const gp=ghost.position.clone();if(ghost.visible)ghost.position.set(S.gx,.02,S.gy);R.shadowMap.autoUpdate=false;
   const vf=VF,off=(VRM[S.home]||[]).filter(o=>!o.visible),hv=HF&&HF.map(g=>g.visible);if(HF&&flo(x)!==VF){setFloors(-1)}off.forEach(o=>o.visible=true);
   R.setRenderTarget(MCRT);R.render(scene,MCC);R.setRenderTarget(null);off.forEach(o=>o.visible=false);if(HF&&VF!==vf){setFloors(vf);HF.forEach((g,i)=>g.visible=hv[i])}HEMI.intensity=h;hand.visible=v;ghost.visible=g;ghost.position.copy(gp);dust.visible=dv;R.shadowMap.autoUpdate=au}
-// i volti dello specchio: sei ritratti originali in una striscia; emergono dal buio, tremano e si avvicinano
-const VOLTI=6,VDUR=1.9;let voltiI=null,lastV=-1;
-function needVolti(){if(voltiI)return;const i=new Image();i.onload=()=>i.ok=true;i.onerror=()=>{setTimeout(()=>voltiI=null,8000)};i.src='volti/volti.jpg';voltiI=i}
-function newFace(){needVolti();let k;do k=Math.random()*VOLTI|0;while(k===lastV);lastV=S.faceI=k;S.face=VDUR}
-function mirFace(x,w,h){const p=1-S.face/VDUR,a=Math.min(1,p*5,S.face*3.5)*(Math.random()<.12?.45:1),I=voltiI;
-  if(!I||!I.ok){const g=x.createRadialGradient(w/2,h*.48,8,w/2,h*.48,w*.4);g.addColorStop(0,'rgba(190,205,200,'+a*.8+')');g.addColorStop(1,'rgba(190,205,200,0)');x.fillStyle=g;x.fillRect(0,0,w,h);return}
-  const sw=I.width/VOLTI,sh=I.height,z=1.02+.34*p*p,W=w*z,H=W*sh/sw,ox=(w-W)/2+rnd(-2.5,2.5)*(1+p),oy=(h-H)*.42+rnd(-2,2),N=16;
-  x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,0,w,h);x.globalAlpha=a;const slip=Math.random()<.22?rnd(-16,16):0,at=Math.random()*N|0;
-  for(let i=0;i<N;i++)x.drawImage(I,S.faceI*sw+1,i*sh/N,sw-2,sh/N,ox+(Math.abs(i-at)<2?slip:0)+Math.sin(i*.8+S.t*17)*1.2,oy+i*H/N,W,H/N+1);
-  x.globalAlpha=1}
 function drawScreens(){
-  scrT++;if(scrT%(S.tool===4&&S.face>0?2:6))return;
+  scrT++;if(scrT%6)return;
   if(S.tool===1){thermoLook();const k=tier(1);if(k<2)drawHg(S.tempShow);else drawEl(thermo,k,S.on[1],S.tempOk,S.tempShow,S.tempP)}
   if(S.tool===2){const{x,c,t}=radioS;x.fillStyle=S.on[2]?'#d9c99a':'#3a3426';x.fillRect(0,0,c.width,c.height);x.fillStyle='#3a2e1e';for(let i=4;i<128;i+=8)x.fillRect(i,28,1,8);x.fillStyle='#b02a22';x.fillRect(20+(S.on[2]?Math.sin(S.t*2.3)+1:.6)*44,4,3,32);t.needsUpdate=true}
-  if(S.tool===4){const{x,c,t}=mirS;const g=x.createLinearGradient(0,0,c.width,c.height);g.addColorStop(0,'#3a4a4c');g.addColorStop(1,'#0b1010');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
-    if(S.face>0)mirFace(x,c.width,c.height);
-    x.fillStyle='rgba(200,220,220,.07)';x.fillRect(40,0,28,c.height);x.fillRect(84,0,8,c.height);
-    t.needsUpdate=true}
 }
 function render(){
   const outside=roomAt(S.px,S.py)==='g',fl=S.flick>0&&!outside,uvOn=heldOn(14),torchOn=S.torch&&!uvOn&&!(fl&&Math.random()<.6);
@@ -3834,12 +3819,11 @@ function render(){
   if(S.tool===8&&S.on[8]&&!S.hidden&&(scrT&1))vcGrab();
   hand.visible=!S.hidden&&!S.snap&&(!S.dead||!!S.dying&&!S.wr&&S.dying.t<DY.sh+.25);
   // specchi alzati davanti al viso, bambola che si agita, anello che pulsa
-  const up=(S.tool===4||S.tool===10)&&S.on[S.tool]?1:0;S.up+=(up-S.up)*.18;hand.position.set(.24-.15*S.up+Math.cos(S.bob*.5)*.012,-.22+.12*S.up-Math.abs(Math.sin(S.bob*.5))*.012,-.45+.1*S.up);
+  const up=S.tool===10&&S.on[10]?1:0;S.up+=(up-S.up)*.18;hand.position.set(.24-.15*S.up+Math.cos(S.bob*.5)*.012,-.22+.12*S.up-Math.abs(Math.sin(S.bob*.5))*.012,-.45+.1*S.up);
   if(S.tool===11){const k=S.dolT>0?1:0,p=Math.max(0,S.pullT)/.55,L=T3[11].getObjectByName('braccioS'),D=T3[11].getObjectByName('braccioD'),e=Math.sin(p*Math.PI);L.scale.x=1+(S.pullS<0?e*.55:0);D.scale.x=1+(S.pullS>0?e*.55:0);L.rotation.z=k*Math.sin(S.t*41)*.9;D.rotation.z=k*Math.sin(S.t*37+1)*.9;if(k){hand.position.x+=Math.sin(S.t*61)*.012;hand.position.y+=Math.sin(S.t*53)*.01}}
   {const w=S.on[12],r=T3[12]&&T3[12].getObjectByName('anello');if(r)r.position.y=S.on[12]||S.tool===12&&S.cq<=0?-.012:.03;if(RGEM)RGEM.emissiveIntensity=w?.5+S.rgT/6.5*1.2+(S.rgK||0)*3:S.cq>0||S.tool!==12?.12:.02;
     if(!(S.flash>0)){flashL.color.setHex(w?0xff2418:0xf4f6ff);flashL.intensity=w?.25+S.rgT/6.5*.5+(S.rgK||0)*.9:0}}
   mirrorView();
-  if(T3[0].visible)T3[0].userData.needle.rotation.y=-S.needle;
   drawScreens();
   $('slats').className='fx'+(S.hidden?' on':'');if(S.closet)S.closet.leaves.forEach(l=>l.g.visible=!S.hidden);
   $('huntfx').style.opacity=S.hunt>0?(.7+.3*Math.sin(S.t*8)):0;
@@ -3873,7 +3857,7 @@ function hudTick(){
   else if(S.aimDoor&&S.aimDoor.locked)p='La porta d\'ingresso è chiusa a chiave finché dura la caccia';
   else if(S.aimDoor)p=(TOUCH?'Porta':'E')+' — '+(S.aimDoor.t>.5?'chiudi':'apri')+' la porta';
   else{const c=front();if(c==='A'){const C=closetAtAim();if(C)p=C.t>.5?kE+' — chiudi le ante · '+(TOUCH?'spingi il joystick in avanti':'cammina in avanti')+' per entrare':kE+' — apri le ante dell\'armadio'}else if(c==='D')p=NET.game?(V=>kE+(V.u.length===1?' — uscite insieme e consegnate il rapporto':V.u.length?' — non potete uscire: avete scelto entità diverse':' — non potete uscire: nessuno ha scelto un\'entità'))(teamVotes()):S.guess?kE+' — esci e consegna il rapporto':kE+' — esci senza aver scelto un\'entità'}
-  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(t===15)p=u+(S.bookW?' — volta pagina':' — posa il libro nella stanza dell\'entità');else if((t===13||t===14)&&!S.on[t])p=u+' — accendi '+(t===13?'la lanterna':'la lampada UV');else if(t===13&&S.on[13]&&!S.lanH)p='Posala verso la stanza: le stelle restano accese';else if(t===4&&!S.on[4])p=u+' — alza lo specchio per guardarci dentro';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
+  if(!p&&S.t<600){const u=TOUCH?'Usa':'Clic',t=S.tool;if(t===15)p=u+(S.bookW?' — volta pagina':' — posa il libro nella stanza dell\'entità');else if((t===13||t===14)&&!S.on[t])p=u+' — accendi '+(t===13?'la lanterna':'la lampada UV');else if(t===13&&S.on[13]&&!S.lanH)p='Posala verso la stanza: le stelle restano accese';else if(isCur(t)&&S.cq>0&&!S.on[t])p=u+' — '+(t===10?'guarda nello specchio':t===11?'tira un braccio alla bambola':'infila l\'anello')}
   if(PADM.on){const L=padL();p=p.replace(/^(E|Prendi\/Porta|Leggi|Forziere|Prendi|Spegni|Accendi|Porta) —/,L.a+' —').replace(/^(Clic|Usa) —/,L.r2+' —')}
   $('prompt').textContent=S.dead?'':p;
   const ic=p=>TOUCH?`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`:'';
@@ -3888,7 +3872,7 @@ function renderJournal(warn){
   const nf=found(),left=TYPES.filter(consistent);const gT=TYPES.find(T=>T.id===S.guess),TV_=NET.game?teamVotes():null,who=id=>TV_?[...TV_.L,...TV_.D].filter(v=>v[1]===id).map(v=>v[0]).join(', '):'';
   $('jmsg').className=warn?'warn':'';$('jmsg').textContent=warn||(TV_&&TV_.u.length>1?'Avete scelto entità diverse: per uscire dovete indicare la stessa. ':'')+`Prove trovate: ${nf} di ${NEED}. `+(gT?`Ipotesi: ${gT.name}. `+(!consistent(gT)?'Attenzione: non corrisponde alle prove segnate.':nf<NEED?'Non è ancora certa: puoi cambiarla o uscire dal cancello.':'Torna in giardino e apri il cancello.'):!left.length?'Nessuna entità corrisponde: ricontrolla le prove.':nf>=NEED?'Ora scegli l\'entità.':nf?`Entità ancora possibili: ${left.length}.`:'');
   $('evlist').innerHTML=objJournal()+Object.keys(EV).map(e=>`<div class="evr"><button class="ev ${['','y','n'][S.marks[e]]}" data-e="${e}" aria-pressed="${S.marks[e]===1}"><span>${EV[e]}</span><span>${['da verificare','trovata','esclusa'][S.marks[e]]}</span></button><button class="evx ${S.marks[e]===2?'on':''}" data-x="${e}" aria-pressed="${S.marks[e]===2}" aria-label="Sbarra ${EV[e]}">✕</button></div>`).join('');
-  $('evtips').innerHTML=`Bussola: vicino a un'entità trema sempre un po', la prova è quando gira all'impazzata.<br>Termometro: la stanza dell'entità è sempre molto più fredda delle altre, ma la prova è solo sotto zero, e il gelo va e viene. Se lo posi continua a misurare: fotografalo mentre segna sotto zero, vale punti.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio e specchio: usali nella sua stanza.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: quando è accesa registra. Tieni inquadrate le sfere di luce finché la barra è piena; se filmi l'entità hai un premio.<br>Lanterna delle stelle: le stelle restano nella stanza in cui si trova. Posala accesa nella stanza dell'entità e resta a guardare. La sagoma passa di rado e dura un attimo.<br>Lampada UV: illumina pavimento, porte e pareti vicino alla sua stanza. Le impronte brillano ancora qualche secondo dopo: il tempo di una foto.<br>Libro spiritico: posalo nella stanza dell'entità e lascialo lì. Se trovi una pagina scritta è una prova; usalo in mano per voltare pagina.<br>Ogni partita è diversa: una prova può esserci subito, un'altra farsi aspettare. Stare nella stanza dell'entità le fa arrivare prima. Se una non si vede, può essere solo presto.`;
+  $('evtips').innerHTML=`Termometro: la stanza dell'entità è sempre molto più fredda delle altre, ma la prova è solo sotto zero, e il gelo va e viene. Se lo posi continua a misurare: fotografalo mentre segna sotto zero, vale punti.<br>Cenere: lasciala nella sua stanza e aspetta.<br>Radio: accendila nella sua stanza, in mano o posata. Una voce che sussurra è una prova; i fruscii no.<br>EMF: il livello 5 appare dove l'entità tocca qualcosa.<br>Videocamera: quando è accesa registra. Tieni inquadrate le sfere di luce finché la barra è piena; se filmi l'entità hai un premio.<br>Lanterna delle stelle: le stelle restano nella stanza in cui si trova. Posala accesa nella stanza dell'entità e resta a guardare. La sagoma passa di rado e dura un attimo.<br>Lampada UV: illumina pavimento, porte e pareti vicino alla sua stanza. Le impronte brillano ancora qualche secondo dopo: il tempo di una foto.<br>Libro spiritico: posalo nella stanza dell'entità e lascialo lì. Se trovi una pagina scritta è una prova; usalo in mano per voltare pagina.<br>Ogni partita è diversa: una prova può esserci subito, un'altra farsi aspettare. Stare nella stanza dell'entità le fa arrivare prima. Se una non si vede, può essere solo presto.`;
   $('entlist').innerHTML=TYPES.map(T=>`<button class="ent ${consistent(T)?'':'off'} ${S.guess===T.id?'pick':''}" data-t="${T.id}"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div>${who(T.id)?`<small class="vt">Scelta da ${who(T.id)}</small>`:''}</button>`).join('');
   $('entdesc').innerHTML=TYPES.map(T=>`<div class="ent"><b>${T.name}</b><div class="tags">${[...T.ev].map(e=>EV[e]).join(' · ')}</div><p>${T.note}${MIC.on?' <em>Se parli: '+VOX[T.id].t+'</em>':''}</p></div>`).join('');
   if(JT===1)renderMedia();renderTes()}
@@ -4278,7 +4262,7 @@ function medTick(dt){if(!NET.mq||!NET.mq.length)return;NET.mqT=(NET.mqT||0)-dt;i
 
 /* ================= l'entità tocca la casa: porte e televisione ================= */
 /* d: quanto gioca con le porte, t: con la televisione, n: quanto è rumorosa (1 = normale) */
-const GB={lam:{d:.8,t:1.6,n:1.4},dam:{d:.7,t:.6,n:.7},poz:{d:.6,t:.4,n:.8},omb:{d:.8,t:.3,n:.5},sal:{d:1.8,t:1.4,n:1.2,s:.5},cus:{d:.5,t:.2,n:.2},luc:{d:.6,t:0,n:.5},pen:{d:1,t:.8,n:1.2},sca:{d:.7,t:.4,n:.5},bur:{d:2,t:1.6,n:.7,s:.5},far:{d:.9,t:1.2,n:.6},mar:{d:.8,t:.5,n:.8},scr:{d:.6,t:.3,n:.8},mae:{d:1.7,t:.6,n:.9,s:.55},tes:{d:.6,t:.5,n:.6},sug:{d:.8,t:1.1,n:1}};
+const GB={lam:{d:.8,t:1.6,n:1.4},dam:{d:.7,t:.6,n:.7},poz:{d:.6,t:.4,n:.8},omb:{d:.8,t:.3,n:.5},sal:{d:1.8,t:1.4,n:1.2,s:.5},cus:{d:.5,t:.2,n:.2},luc:{d:.6,t:0,n:.5},pen:{d:1,t:.8,n:1.2},sca:{d:.7,t:.4,n:.5},bur:{d:2,t:1.6,n:.7,s:.5},far:{d:.9,t:1.2,n:.6},mar:{d:.8,t:.5,n:.8},scr:{d:.6,t:.3,n:.8},mae:{d:1.7,t:.6,n:.9,s:.55},tes:{d:.6,t:.5,n:.6},sug:{d:.8,t:1.1,n:1},lav:{d:1.2,t:.3,n:.6},bam:{d:1.1,t:.9,n:.7},pal:{d:.5,t:.4,n:1.2},fuo:{d:1.5,t:.8,n:1.3,s:.45}};
 const gb=()=>GB[S.type.id]||{d:1,t:1,n:1};
 // rumori fuori dalla caccia: uno alla volta, con una pausa vera in mezzo
 function gsnd(){if(S.t<(S.gsT||0))return false;S.gsT=S.t+rnd(16,28)/Math.max(.35,gb().n);return true}
@@ -4347,7 +4331,7 @@ const exitTxt=g=>{const T=TYPES.find(t=>t.id===g),x=S.tes&&!S.tes.ok?' Il forzie
 function resume(){setsHome();phase='play';$('pause').hidden=true;lockMouse();touchOn()}
 $('resume').onclick=resume;
 function finish(dead){
-  if(S.done)return;const net=NET.game,lost=dead&&(!net||NET.allDead),tw=net&&dead&&!lost&&S.guess===S.type.id,Q=net&&NET.res||{...myStats(),c:S.calm,mn:gTime()/60,tk:S.tes&&S.tes.ok?1:0,th:S.tes?S.tes.hint.length:0,tn:S.tes?S.tes.notes.filter(n=>n.got&&!n.f).length:0,el:0};setsHome();['journal','pause','bagov','letter','confov'].forEach(k=>$(k).hidden=true);
+  if(S.done)return;PROG.refund=0;const net=NET.game,lost=dead&&(!net||NET.allDead),tw=net&&dead&&!lost&&S.guess===S.type.id,Q=net&&NET.res||{...myStats(),c:S.calm,mn:gTime()/60,tk:S.tes&&S.tes.ok?1:0,th:S.tes?S.tes.hint.length:0,tn:S.tes?S.tes.notes.filter(n=>n.got&&!n.f).length:0,el:0};setsHome();['journal','pause','bagov','letter','confov'].forEach(k=>$(k).hidden=true);
   phase='end';touchOff();silence();document.exitPointerLock&&document.exitPointerLock();
   const mins=Q.mn,right=S.guess===S.type.id,gT=TYPES.find(t=>t.id===S.guess);
   let evOk=0;for(const e in S.marks)if((S.marks[e]===1&&has(e))||(S.marks[e]===2&&!has(e)))evOk++;
@@ -4409,7 +4393,7 @@ document.addEventListener('visibilitychange',()=>{if(AC)document.hidden&&!NET.on
 /* Con l'app installata il gioco si salva tutto sul dispositivo e parte anche senza internet (in gruppo serve comunque) */
 const mm=q=>matchMedia('(display-mode: '+q+')').matches,APP=mm('standalone')||mm('fullscreen')||mm('minimal-ui')||navigator.standalone===true;
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,SWOK='serviceWorker'in navigator&&isSecureContext;
-const APPF=['vendor/three.min.js','vendor/GLTFLoader.js','suoni/suoni.bin','volti/volti.jpg','manifest.json','icone/icona-192.png','modelli/naomi.glb','modelli/christian.glb','modelli/cristina.glb','modelli/stefano.glb',...['sposa','minatore','nonna','cera','lampionaio'].map(k=>'modelli/fantasmi/'+k+'.glb')];
+const APPF=['vendor/three.min.js','vendor/GLTFLoader.js','suoni/suoni.bin','manifest.json','icone/icona-192.png','modelli/naomi.glb','modelli/christian.glb','modelli/cristina.glb','modelli/stefano.glb',...['sposa','minatore','nonna','cera','lampionaio'].map(k=>'modelli/fantasmi/'+k+'.glb')];
 let appDone=false,appBusy=false,appMsg='';
 function appUI(){const can=!APP&&!appDone&&!/PlayStation|Xbox/.test(UA);document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=!can);
   if(APP&&TOUCH)document.querySelectorAll('[data-fs]').forEach(b=>b.hidden=true);
@@ -4533,7 +4517,7 @@ const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 function renderProg(){const I=lvInfo(),pct=I.next?Math.round(I.into/I.next*100):100;
   $('plv').innerHTML=`<div class="lvb">${I.L}</div><div class="lvt"><b>Livello ${I.L} · ${titleOf(I.L)}</b><div class="xpb"><i style="width:${pct}%"></i></div><small>${I.next?I.into+' / '+I.next+' esperienza':'Livello massimo'}</small></div><div class="money">${COIN}<b>${PROG.money}</b></div>`;
   $('shophead').innerHTML=`Hai <b>${PROG.money}</b> monete. Le guadagni risolvendo i casi: più punti fai, più monete ricevi. Ogni strumento ha 3 livelli. Cenere, tisana e crocifisso si consumano: se li usi in una partita vanno ricomprati.`;
-  $('shoplist').innerHTML=BUY.map(i=>{const t=TOOLS[i];const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
+  $('shoplist').innerHTML=(PROG.refund>0?'<p class="tip">Bussola e specchio non fanno più parte del gioco: hai riavuto indietro '+PROG.refund+' monete.</p>':'')+BUY.map(i=>{const t=TOOLS[i];const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
     if(!tr){need=sh.lv;price=sh.p;label='Compra'}else if(tr<3){[need,price]=sh.up[tr-1];label='Migliora'}
     if(tr>=3)act='<span class="maxd">Livello massimo</span>';
     else if(LV()<need)act=`<span class="need">Dal livello ${need}</span>`;
@@ -4559,7 +4543,7 @@ $('sv-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     setCoat(Math.min(SET.coat,COATS.length-1));renderMenuUI();$('svmsg').textContent=`Salvataggio caricato: livello ${LV()}, ${PROG.money} monete.`;tone(660,990,.2,.12,'triangle')}
   catch(_){$('svmsg').textContent='Questo file non è un salvataggio valido di Naomi, oppure è stato modificato. Nulla è cambiato.'}};
 let resetArm=0;$('sv-reset').onclick=()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('sv-reset').textContent='Sicuro? Premi di nuovo per cancellare tutto';return}
-  PROG=PDEF();saveProg();SET.kit=[0,1,2,6];SET.coat=0;save();setCoat(0);$('sv-reset').textContent='Ricomincia dal livello 1';resetArm=0;renderMenuUI();$('svmsg').textContent='Progressi azzerati: sei di nuovo al livello 1.'};
+  PROG=PDEF();saveProg();SET.kit=[1,2,6,15];SET.coat=0;save();setCoat(0);$('sv-reset').textContent='Ricomincia dal livello 1';resetArm=0;renderMenuUI();$('svmsg').textContent='Progressi azzerati: sei di nuovo al livello 1.'};
 $('kitlist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k,k=SET.kit;
   if(k.includes(i))SET.kit=k.filter(x=>x!==i);else if(k.length<kitMax())SET.kit=[...k,i];else{sfx.knock(0,.4);return}
   save();sfx.zip();renderMenuUI()});
@@ -4893,7 +4877,9 @@ function micTick(dt){if(!MIC.on||!MIC.an)return;MIC.an.getFloatTimeDomainData(MI
 const VOX={lam:{v:1.4,g:1.2,p:.75,t:'risponde quasi sempre, meglio ancora se hai una radio accesa.'},dam:{v:1,g:1,p:.4,h:2,t:'non sopporta chi urla.'},poz:{v:2.4,g:.8,p:.45,t:'ti sente anche dall\'altra parte della casa.'},
   omb:{v:1.2,g:1.8,p:.12,t:'non risponde quasi mai, ma parlare la attira moltissimo.'},sal:{v:1,g:1,p:.65,w:-1.5,h:2.5,t:'i sussurri lo calmano, le urla lo fanno infuriare.'},cus:{v:1,g:1.3,p:0,t:'ascolta tutto e non risponde mai.'},
   luc:{v:1,g:1,p:.55,t:'risponde spegnendo le luci.'},pen:{v:0,g:0,p:0,t:'è sordo alla voce: non risponde e non ti sente nemmeno a caccia.'},
-  sca:{v:1.1,g:1,p:.5,w:-1,t:'i sussurri la tengono tranquilla.'},bur:{v:1,g:1.3,p:.7,t:'risponde bussando: gli piace giocare.'},far:{v:.5,g:.7,p:.3,h:1.6,t:'è quasi sordo: sente solo chi alza la voce.'},mar:{v:1.3,g:1,p:.4,t:'la voce la attira piano, come la corrente.'}};
+  sca:{v:1.1,g:1,p:.5,w:-1,t:'i sussurri la tengono tranquilla.'},bur:{v:1,g:1.3,p:.7,t:'risponde bussando: gli piace giocare.'},far:{v:.5,g:.7,p:.3,h:1.6,t:'è quasi sordo: sente solo chi alza la voce.'},mar:{v:1.3,g:1,p:.4,t:'la voce la attira piano, come la corrente.'},
+  scr:{v:1.9,g:1.2,p:.4,t:'non ti vede, ma la tua voce la riconosce da lontano.'},mae:{v:1.1,g:1.2,p:.5,h:2.5,t:'pretende silenzio: chi urla la fa infuriare.'},tes:{v:1,g:1,p:.35,w:-.8,t:'i sussurri la calmano un poco.'},sug:{v:1.2,g:1,p:.8,t:'risponde volentieri, sempre sottovoce.'},
+  lav:{v:.9,g:.9,p:.45,t:'risponde di rado e non si agita facilmente.'},bam:{v:1.3,g:1,p:.7,w:-1,h:2,t:'i sussurri la addolciscono, le urla la mettono in allarme.'},pal:{v:.5,g:.7,p:.25,t:'sotto l\'elmo la tua voce arriva appena.'},fuo:{v:1,g:1.6,p:.5,h:2,t:'si accende per poco: meno parli, meglio è.'}};
 const vox=()=>VOX[S.type.id]||VOX.lam,VR=[0,2.6,7.5,15];
 function speak(l,end){if(!S||S.done||S.dead||S.dying||phase==='menu'||phase==='end'||phase==='loading'||!NET.game&&phase!=='play')return;const C=S.closet,x=C?C.fx:S.px,y=C?C.fz:S.py;if(roomAt(x,y)==='g')return;
   if(NET.game&&!NET.host)nsend({k:'vo',l,x:+x.toFixed(2),y:+y.toFixed(2),c:C?CLOS.indexOf(C):-1,e:end?1:0},NET.hid);else heard(l,x,y,C,end)}
@@ -5046,7 +5032,7 @@ $('glrel').onclick=()=>location.reload();
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={tempAt,thermoItems,thCold,askExit,askMenu,confBack,gTime,fmtG,get phase(){return phase},bookTick,cruArea,dropTool,worldItem,vcRec2:0,bookTex,canMove,goFree,lockFail,makeTes,chestOpen,teamRes,calcQ,seqQ,acroQ,orderRule,magicAt,drawNote,vcRec,paraDoor,SEG,get TKEYS(){return TKEYS},RL,toggleLight,rlTick,RLU,startDying,finish,updG:d=>update(d),paraTick,gsnd,setTv,tvAtAim,moveDoor,interact,lockMouse,get LOCK(){return{freeLook,lockOk,lockNo}},get TVM(){return TVM},GB,netRetry,genTes:(...a)=>genTes(...a),get ROOMS(){return ROOMS},wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},newFace,netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={SMP,refundOld,get PROG(){return PROG},VOX,tempAt,thermoItems,thCold,askExit,askMenu,confBack,gTime,fmtG,get phase(){return phase},bookTick,cruArea,dropTool,worldItem,vcRec2:0,bookTex,canMove,goFree,lockFail,makeTes,chestOpen,teamRes,calcQ,seqQ,acroQ,orderRule,magicAt,drawNote,vcRec,paraDoor,SEG,get TKEYS(){return TKEYS},RL,toggleLight,rlTick,RLU,startDying,finish,updG:d=>update(d),paraTick,gsnd,setTv,tvAtAim,moveDoor,interact,lockMouse,get LOCK(){return{freeLook,lockOk,lockNo}},get TVM(){return TVM},GB,netRetry,genTes:(...a)=>genTes(...a),get ROOMS(){return ROOMS},wallStep,get PORTE(){return DOORS},lucSrc,lanL,startSil,addPrints,printTick,silTick,takePhotoX:()=>takePhoto(),medAdd,medDel,handOnDoor,sendPrints,UVU,setOwn:t=>{for(const i of[...BUY])PROG.tools[i]=t},placeTes,los,roomAt,supAt,flatT(){const v=VF;setFloors(-1);FLAT=flatIndex();let d=0,n=0;for(let i=0;i<400;i++){const c=pick(colliders),x=rnd(c[0],c[2]),z=rnd(c[1],c[3]);if(!roomAt(x,z)||roomAt(x,z)==='g')continue;let a=supAt(x,1.5,z),b=flatAt(x,z);if(a<.38)a=0;if(b<.38)b=0;n++;if(Math.abs(a-b)>.004)d++}FLAT=null;return[d,n]},genTes,orderClue,doorsOf,makeTes,showNote,openChest,tryChest,useTes,tesAtAim,SEG,INDO,setWH:a=>{WHV=a},get DOORS(){return DOORS},netLeaveGate,teamVotes,takePhoto,SMP,sfx,posA,LOOKS,LPS,initAudio,get AC(){return AC},setAC:a=>{AC=a},ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
