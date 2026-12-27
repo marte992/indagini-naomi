@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Le indagini paranormali di Naomi",
+  "short_name": "Naomi",
+  "description": "Gioco horror 3D di indagine paranormale: da soli o in gruppo fino a 4, trova le prove e scopri quale entità abita la casa.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050707",
+  "theme_color": "#050707",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone/piena-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icone/piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

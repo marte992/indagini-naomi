@@ -62,3 +62,11 @@ Tra i giocatori la voce viaggia con un collegamento diretto (WebRTC, con i serve
 `suoni/suoni.bin` contiene gli effetti ricavati da registrazioni libere di [BigSoundBank](https://bigsoundbank.com) (licenza "Free and Royalty Free", equivalente a CC0), tagliate ed elaborate per il gioco:
 0243, 0319, 0376, 0490, 1501, 1640, 1664, 2107, 2109, 2195, 3205, 3211, 3256.
 Se il file non si carica, il gioco usa i suoni generati dal browser.
+
+## App da installare
+
+Dal menu del gioco, «Installa app» lo aggiunge a computer e telefono (su iPhone: Condividi → Aggiungi alla schermata Home).
+
+- `manifest.json`: nome, icona e schermo dell'app. Le icone sono in `icone/`.
+- `sw.js`: salva il gioco sul dispositivo e lo fa partire anche senza internet. Con internet usa sempre l'ultima versione pubblicata.
+- Se aggiungi un file che serve al gioco (modello, suono), mettilo anche nell'elenco `APPF` dentro `index.html`.

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#050707"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icone/icona.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone/apple-180.png"><meta name="apple-mobile-web-app-title" content="Naomi">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e;dispatchEvent(new Event('instready'))})</script>
 <title>Le indagini paranormali di Naomi</title>
 <meta name="claude:search" content="Gioco horror 3D in prima persona nel browser con Naomi, una bambina di 11 anni bionda con gli occhiali che indaga sulle case infestate. Schermata di caricamento, menu con il personaggio 3D, scelta tra tre mappe tra cui un appartamento costruito su una planimetria reale, zaino da preparare con gli strumenti e impostazioni di grafica e audio. Si esplora al buio con una torcia, si raccolgono prove con bussola, termometro, radio, cenere e specchio e si scopre quale entità abita la casa. Ghost hunting, horror investigativo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -237,6 +239,11 @@ button.danger{border-color:#7a3a36;color:#f0c9c4;background:#241414}
 @media (max-width:700px),(max-height:520px){#end .card{padding:14px 14px}#end h1{font-size:24px;margin:0 0 4px}#end .lead{font-size:13.5px;margin:0 0 8px}#end .stats,#endrw .rw{grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#end .stats div,#endrw .rw>div{padding:6px 8px;border-radius:6px}#end .stats b,#endrw .rw b{font-size:16px}#end .stats span,#endrw .rw span{font-size:11px;line-height:1.2;display:block}#endrw .lvbox{grid-column:span 3}#endrw .lvbox small{font-size:11px}#end .row button{min-height:38px;padding:6px 12px;font-size:14px}}
 @media (max-height:520px) and (orientation:landscape){#end .stats,#endrw .rw{grid-template-columns:repeat(5,1fr)}#endrw .lvbox{grid-column:span 2}}
 /* schermo intero */
+#inst{max-width:min(460px,92vw);max-height:92vh;overflow:auto;padding:22px 26px;background:#0c100f;color:var(--ink);border:1px solid #3a4644;border-radius:10px}#inst::backdrop{background:rgba(0,0,0,.7)}#inst h2{margin:0 0 10px}#inst ol{margin:0 0 14px;padding-left:22px}#inst li{margin:8px 0}
+.fsb[hidden]{display:none}
+.mfoot .fsb,#play{white-space:nowrap;flex:none}.mfoot #summary{flex:1 1 0}.mfoot{flex-wrap:nowrap!important}
+/* con «Installa app» accanto, lo schermo intero resta come sola icona */
+.mfoot [data-inst]:not([hidden])+[data-fs] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fsb{display:inline-flex;align-items:center;gap:8px}.fsb svg{flex:none}
 #mfs{position:absolute;right:14px;top:14px;pointer-events:auto;background:rgba(20,26,25,.8);z-index:2}
 @media(max-width:900px){#mfs{position:static;align-self:flex-start}}
@@ -387,6 +394,8 @@ body.touch #whisper{top:30%}
   </div>
   <div id="rotate"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#86d6cb" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 15a9 9 0 0 0 6 6M21 9a9 9 0 0 0-6-6"/></svg><b>Gira il telefono in orizzontale</b><span class="tip">La casa si esplora meglio con lo schermo largo.</span><button type="button" id="rotgo">Continua così</button></div>
 
+  <!-- guida per installare l'app -->
+  <dialog id="inst" aria-labelledby="inst-t"><h2 id="inst-t">Installa l'app</h2><ol id="insl"></ol><p class="tip" id="insn" hidden>Su iPhone e iPad l'app parte dal livello 1. Per tenere i tuoi progressi, prima vai in Impostazioni e scarica il salvataggio, poi caricalo nell'app.</p><button class="main" id="insx">Ho capito</button></dialog>
   <!-- menu -->
   <div id="padt" role="status" hidden></div>
   <div id="glost" role="alert" hidden><b>Riaccendo le luci…</b><span>La grafica si è interrotta un attimo: la partita è in pausa e riparte da sola.</span><button id="glrel" hidden>Ricarica la pagina</button></div>
@@ -445,6 +454,11 @@ body.touch #whisper{top:30%}
         <section class="panel" id="p-opt">
           <h2>Impostazioni</h2>
           <div class="set">
+            <h3>App</h3>
+            <p class="tip" id="appst" role="status"></p>
+            <div class="row"><button class="fsb" data-inst hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 19h16"/></svg><span>Installa app</span></button></div>
+          </div>
+          <div class="set">
             <h3>Grafica</h3>
             <label for="o-eco">Modalità risparmio <input id="o-eco" type="checkbox"></label>
             <p class="tip">Per telefoni e portatili che scaldano o si scaricano in fretta: al massimo 30 immagini al secondo, ombre più semplici e un po' meno dettaglio.</p>
@@ -496,6 +510,7 @@ body.touch #whisper{top:30%}
       </div>
       <div class="mfoot">
         <p id="summary"></p>
+        <button class="fsb" data-inst hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 19h16"/></svg><span>Installa app</span></button>
         <button class="fsb" data-fs id="mfs2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Schermo intero</span></button>
         <button id="play">Inizia partita</button>
       </div>
@@ -4131,10 +4146,46 @@ function toMenu(){
 $('tomenu').onclick=toMenu;
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden&&!NET.on?AC.suspend():AC.resume();if(document.hidden&&phase==='play')pauseGame()});
 
+/* ================= app da installare ================= */
+/* Con l'app installata il gioco si salva tutto sul dispositivo e parte anche senza internet (in gruppo serve comunque) */
+const mm=q=>matchMedia('(display-mode: '+q+')').matches,APP=mm('standalone')||mm('fullscreen')||mm('minimal-ui')||navigator.standalone===true;
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1,SWOK='serviceWorker'in navigator&&isSecureContext;
+const APPF=['vendor/three.min.js','vendor/GLTFLoader.js','suoni/suoni.bin','volti/volti.jpg','manifest.json','icone/icona-192.png','modelli/naomi.glb','modelli/christian.glb','modelli/cristina.glb','modelli/stefano.glb',...['sposa','minatore','nonna','cera','lampionaio'].map(k=>'modelli/fantasmi/'+k+'.glb')];
+let appDone=false,appBusy=false,appMsg='';
+function appUI(){const can=!APP&&!appDone&&!/PlayStation|Xbox/.test(UA);document.querySelectorAll('[data-inst]').forEach(b=>b.hidden=!can);
+  if(APP&&TOUCH)document.querySelectorAll('[data-fs]').forEach(b=>b.hidden=true);
+  $('appst').textContent=appMsg||(APP?'Stai usando l\'app.':appDone?'App installata: la trovi tra le tue app.':'Mettila tra le tue app: si apre con la sua icona, a tutto schermo, e da soli si gioca anche senza internet. Occupa circa 40 MB e si aggiorna da sola.')}
+// guida: serve dove il browser non permette di installare con un tocco
+function appHelp(){const L=IOS?['Apri questa pagina con <b>Safari</b>.','Tocca <b>Condividi</b>, il quadrato con la freccia in su. Se non lo vedi, è nel menu con i tre puntini.','Scorri e tocca <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.']
+  :/Android/.test(UA)?['Apri il menu del browser: tre puntini o tre linee.','Tocca <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.','Conferma: trovi l\'icona tra le tue app.']
+  :/Firefox/.test(UA)?['Apri questa pagina con <b>Chrome</b> o <b>Edge</b>.','Premi di nuovo <b>Installa app</b>.']
+  :/Macintosh/.test(UA)&&!/Chrome/.test(UA)?['Nella barra in alto apri il menu <b>File</b>.','Scegli <b>Aggiungi al Dock</b>.']
+  :['Guarda a destra nella barra dell\'indirizzo: c\'è l\'icona <b>Installa</b>, uno schermo con una freccia.','Se non c\'è, apri il menu del browser e cerca <b>Installa</b> o <b>App</b>.','Se l\'hai già installata, cercala tra le app del computer.'];
+  $('insl').innerHTML=L.map(t=>'<li>'+t+'</li>').join('');$('insn').hidden=!IOS;const d=$('inst');d.showModal?d.showModal():d.setAttribute('open','')}
+async function appInstall(){const q=window.__inst;if(!q){appHelp();return}window.__inst=null;try{await q.prompt();const r=await q.userChoice;if(r&&r.outcome==='accepted')appIn()}catch(_){appHelp()}}
+function appIn(){if(appDone)return;appDone=true;appUI();appSave()}
+// salva sul dispositivo tutto ciò che serve per giocare senza internet; si ferma durante le partite
+async function appSave(){if(!SWOK||appBusy)return;appBusy=true;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    await navigator.serviceWorker.ready;for(let i=0;i<50&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,200));if(!navigator.serviceWorker.controller)throw 0;
+    const F=['./',...APPF],css=document.querySelector('link[href*="fonts.googleapis"]');let n=0,bad=0;
+    for(const f of F){while(phase!=='menu')await new Promise(r=>setTimeout(r,1500));
+      const u=new URL(f,location.origin+'/').href;if(!await caches.match(u)){appMsg='Preparo il gioco per funzionare senza internet: '+Math.round(n/F.length*100)+'%';appUI();const r=await fetch(u).then(r=>r.ok&&r.arrayBuffer()).catch(()=>0);if(!r)bad++}n++}
+    if(css)try{const t=await(await fetch(css.href)).text();for(const m of t.matchAll(/\/\* latin \*\/[^}]*url\((https:[^)]+)\)/g))await fetch(m[1])}catch(_){}
+    appMsg=bad?'Download non finito: riprova quando la connessione è migliore. Riparte da solo alla prossima apertura.':'App pronta: da soli puoi giocare anche senza internet.'}
+  catch(_){appMsg=''}appBusy=false;appUI()}
+document.querySelectorAll('[data-inst]').forEach(b=>b.onclick=appInstall);$('insx').onclick=()=>{const d=$('inst');d.close?d.close():d.removeAttribute('open')};
+addEventListener('instready',appUI);addEventListener('appinstalled',()=>{window.__inst=null;appIn()});
+if(SWOK){const go=()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>{if(APP)appSave()}).catch(()=>{});document.readyState==='complete'?go():addEventListener('load',go)}
+// l'app può restare aperta per giorni: quando torna in primo piano nel menu, se è uscita una versione nuova la carica
+let appTag=null,appOut=0;const appVer=()=>fetch('./',{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag'):null).catch(()=>null);
+if(APP){appVer().then(t=>appTag=t);document.addEventListener('visibilitychange',async()=>{if(document.hidden){appOut=Date.now();return}if(Date.now()-appOut<6e5||phase!=='menu'||NET.on)return;const t=await appVer();if(t&&appTag&&t!==appTag&&phase==='menu'&&!NET.on)location.reload()})}
+appUI();
+
 /* ================= schermo intero ================= */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsCan=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
-function fsLabel(){const on=!!fsEl();document.querySelectorAll('[data-fs]').forEach(b=>{b.hidden=!fsCan;b.querySelector('span').textContent=on?'Esci da schermo intero':'Schermo intero';
+function fsLabel(){const on=!!fsEl();document.querySelectorAll('[data-fs]').forEach(b=>{b.hidden=!fsCan||APP&&TOUCH;b.querySelector('span').textContent=on?'Esci da schermo intero':'Schermo intero';
   b.querySelector('path').setAttribute('d',on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5')})}
 async function fsToggle(){try{if(fsEl()){await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
   else{const d=document.documentElement;await(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:'hide'});if(TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}}catch(_){document.querySelectorAll('[data-fs] span').forEach(x=>x.textContent='Non permesso da questo browser');setTimeout(fsLabel,2500);return}fsLabel()}
