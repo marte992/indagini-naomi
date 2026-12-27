@@ -434,6 +434,8 @@ body.touch #whisper{top:30%}
           <h2>Impostazioni</h2>
           <div class="set">
             <h3>Grafica</h3>
+            <label for="o-eco">Modalità risparmio <input id="o-eco" type="checkbox"></label>
+            <p class="tip">Per telefoni e portatili che scaldano o si scaricano in fretta: al massimo 30 immagini al secondo, ombre più semplici e un po' meno dettaglio.</p>
             <label for="o-q">Qualità
               <select id="o-q"><option value="bassa">Bassa: veloce, senza ombre</option><option value="media">Media</option><option value="alta">Alta: ombre morbide e bagliori</option><option value="ultra">Ultra: massimo dettaglio (PC potenti)</option></select></label>
             <label for="o-br">Luminosità <input id="o-br" type="range" min="0" max="100"></label>
@@ -571,7 +573,7 @@ function lprog(p,t){$('lfill').style.width=Math.round(p*100)+'%';for(const w of 
 let CS=2,WH=2.7;let EYE=1.42;
 
 /* ================= impostazioni e scelte salvate ================= */
-let DEF={q:'alta',br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,vu:60,vv:90,mic:false,ms:5,se:5,ps:5,vib:true,coat:0,map:0,diff:1,pg:0,kit:[0,1,2,6]};
+let DEF={q:'alta',eco:false,br:50,fov:72,gr:false,bob:true,vm:80,vs:100,va:80,vu:60,vv:90,mic:false,ms:5,se:5,ps:5,vib:true,coat:0,map:0,diff:1,pg:0,kit:[0,1,2,6]};
 let SET=Object.assign({},DEF);
 if(TOUCH){DEF.q='media';SET.q='media';SET.gr=false;SET.se=6}
 try{Object.assign(SET,JSON.parse(localStorage.getItem('naomi-v1')||'{}'))}catch(_){}
@@ -746,7 +748,7 @@ function initPost(){
 function present(sc,c){
   if(!POST.main){R.render(sc,c);return}
   R.setRenderTarget(POST.main);R.render(sc,c);
-  const bloom=(QUAL[SET.q]||QUAL.alta).bloom,q=POST.quad;
+  const bloom=QL().bloom,q=POST.quad;
   if(bloom){q.material=POST.bright;POST.bright.uniforms.t.value=POST.main.texture;R.setRenderTarget(POST.a);R.render(POST.sc,POST.cam);
     for(let i=1;i<=2;i++){q.material=POST.blur;POST.blur.uniforms.t.value=POST.a.texture;POST.blur.uniforms.d.value.set(i/POST.a.width,0);R.setRenderTarget(POST.b);R.render(POST.sc,POST.cam);
       POST.blur.uniforms.t.value=POST.b.texture;POST.blur.uniforms.d.value.set(0,i/POST.a.height);R.setRenderTarget(POST.a);R.render(POST.sc,POST.cam)}}
@@ -2733,8 +2735,10 @@ function audioTick(dt,room,inHome){appTick(dt);if(S.hunt>0&&!S.dead&&(S.moT-=dt)
 
 /* ================= impostazioni grafiche ================= */
 const QUAL={bassa:{pr:.85,sh:0,bloom:false,ms:2},media:{pr:1.25,sh:1024,bloom:false,ms:4},alta:{pr:1.5,sh:1024,bloom:true,ms:4},ultra:{pr:2,sh:2048,bloom:true,ms:4}};
+// il risparmio abbassa i limiti della qualità scelta, senza mai alzarli
+const QL=()=>{const q=QUAL[SET.q]||QUAL.alta;return SET.eco?{pr:Math.min(q.pr,1),sh:Math.min(q.sh,512),bloom:false,ms:Math.min(q.ms,2)}:q};
 function applyGraphics(){
-  const q=QUAL[SET.q]||QUAL.alta;
+  const q=QL();
   R.setPixelRatio(Math.min(devicePixelRatio,q.pr*(TOUCH?.8:1))*DR.s);
   if(POST.main&&POST.main.isWebGLMultisampleRenderTarget&&POST.main.samples!==q.ms){POST.main.samples=q.ms;POST.main.dispose()}
   const on=q.sh>0;R.shadowMap.enabled=on;
@@ -3829,7 +3833,7 @@ function renderMenuUI(){
   {const n=solvable().length;$('kitwarn').textContent+=(used>=KM?' ':'')+`Gli strumenti che lasci fuori ti aspettano sul tavolo in giardino.${n<TYPES.length?` Con quelli che possiedi puoi incontrare ${n} entità su ${TYPES.length}: comprane altri per incontrarle tutte.`:''}${!DIFF[SET.diff].hunts&&SET.kit.includes(9)?' Senza caccia il crocifisso non serve: puoi lasciarlo fuori.':''}`}
   $('summary').innerHTML=`<b>${curPG().n}</b> · ${esc(MAPS[SET.map].name)} · ${DIFF[SET.diff].n} · ${used} ${used===1?'strumento':'strumenti'}`;
   renderProg();renderAlbum();netMe();renderNet();
-  const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-vu').value=o.vu;$('o-vv').value=o.vv;$('o-ms').value=o.ms;$('o-se').value=o.se;$('o-ps').value=o.ps;$('o-vib').checked=o.vib;padKeys();
+  const o=SET;$('o-q').value=o.q;$('o-br').value=o.br;$('o-fov').value=o.fov;$('o-gr').checked=o.gr;$('o-eco').checked=o.eco;$('o-bob').checked=o.bob;$('o-vm').value=o.vm;$('o-vs').value=o.vs;$('o-va').value=o.va;$('o-vu').value=o.vu;$('o-vv').value=o.vv;$('o-ms').value=o.ms;$('o-se').value=o.se;$('o-ps').value=o.ps;$('o-vib').checked=o.vib;padKeys();
 }
 
 $('pglist').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;const i=+b.dataset.pg;sfx.click();if(NET.on){if([...NET.pl.values()].some(p=>p.ch===PGS[i])){NET.note=PGS[i].n+' è già di un altro giocatore.';NET.warn=true;netTab();renderNet();return}nraw({t:'ch',ch:PGS[i].k});return}setPG(i);renderMenuUI()});
@@ -3873,7 +3877,7 @@ $('kitlist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');i
   save();sfx.zip();renderMenuUI()});
 for(const[id,key,num]of[['o-q','q',0],['o-br','br',1],['o-fov','fov',1],['o-vm','vm',1],['o-vs','vs',1],['o-va','va',1],['o-vu','vu',1],['o-vv','vv',1],['o-ms','ms',1],['o-se','se',1],['o-ps','ps',1]])
   $(id).addEventListener('input',e=>{SET[key]=num?+e.target.value:e.target.value;save();if(key[0]==='v')applyAudio();else if(key!=='se'&&key!=='ms')applyGraphics()});
-for(const[id,key]of[['o-gr','gr'],['o-bob','bob'],['o-vib','vib']])$(id).addEventListener('change',e=>{SET[key]=e.target.checked;save();applyGraphics()});
+for(const[id,key]of[['o-gr','gr'],['o-eco','eco'],['o-bob','bob'],['o-vib','vib']])$(id).addEventListener('change',e=>{SET[key]=e.target.checked;save();if(key==='eco'){DR.s=1;DR.t0=0;DR.n=0}applyGraphics()});
 
 /* ================= insieme: stanza con codice, fino a 4 giocatori =================
    Chi ospita calcola fantasma e oggetti mossi da lui; ognuno calcola sé stesso e le prove che vede.
@@ -4255,10 +4259,10 @@ let last=performance.now(),gT=0;
 const DR={s:1,cap:1,n:0,t0:0,low:0,high:0,last:0};
 function dynRes(now){if(phase!=='play'){DR.n=0;DR.t0=now;DR.low=DR.high=0;return}if(!DR.t0){DR.t0=now;return}DR.n++;const el=now-DR.t0;if(el<3000)return;
   const fps=DR.n*1000/el;DR.n=0;DR.t0=now;let ns=DR.s;const fl=TOUCH?.6:.75;
-  DR.low=fps<36?DR.low+1:0;DR.high=fps>57?DR.high+1:0;
+  DR.low=fps<(SET.eco?24:36)?DR.low+1:0;DR.high=fps>(SET.eco?28:57)?DR.high+1:0;
   if(now-DR.last>6000){if(DR.low>=2&&DR.s>fl){ns=Math.max(fl,DR.s-.1);DR.cap=ns}else if(DR.high>=3&&DR.s<1){ns=Math.min(1,DR.s+.1)}}
   if(ns!==DR.s){DR.last=now;DR.low=DR.high=0}
-  if(ns!==DR.s){DR.s=ns;R.setPixelRatio(Math.min(devicePixelRatio,(QUAL[SET.q]||QUAL.alta).pr*(TOUCH?.8:1))*DR.s);resize()}}
+  if(ns!==DR.s){DR.s=ns;R.setPixelRatio(Math.min(devicePixelRatio,QL().pr*(TOUCH?.8:1))*DR.s);resize()}}
 /* il ciclo chiede sempre il fotogramma successivo prima di lavorare e ogni parte è protetta:
    un errore può saltare un pezzo di fotogramma, mai fermare la partita */
 let loopT=0,GLOST=0;const ERRL=[];
@@ -4268,7 +4272,11 @@ const safe=(w,f,a)=>{try{f(a)}catch(e){oops(w,e)}};
 const SOK={},SNUM={px:0,py:0,a:0,pitch:0,eye:1.4,fy:0,calm:50,stam:1,bob:0,gx:0,gy:0,hunt:0,cool:20,up:0,va:0,flick:0,show:0,t:0};
 function sane(){if(!S)return;if(SOK.s!==S){for(const k in SNUM)SOK[k]=Number.isFinite(S[k])?S[k]:SNUM[k];SOK.s=S}
   for(const k in SNUM){if(Number.isFinite(S[k]))SOK[k]=S[k];else if(S[k]!==undefined){oops('numero '+k,'non valido');S[k]=SOK[k];if(k==='gx'||k==='gy')S.gpath=[]}}}
-function loop(now){requestAnimationFrame(loop);loopT=performance.now();if(GLOST)return;
+// immagini al secondo: al massimo 60 su ogni schermo; con il risparmio 30, e 15 quando la partita è ferma.
+// il tempo avanzato passa al fotogramma dopo, così anche a 90, 120 o 144 Hz la media resta giusta
+let capT=0;
+function capSkip(now){const st=1000/(!SET.eco?60:(phase==='pause'||phase==='journal'||phase==='end')&&!NET.game?15:30),d=now-capT;if(d<st-2.5)return true;capT=now-(d>st?d%st:0);return false}
+function loop(now){requestAnimationFrame(loop);loopT=performance.now();if(GLOST||capSkip(now))return;
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;safe('risoluzione',dynRes,now);safe('controller',padTick,dt);safe('microfono',micTick,dt);safe('musica',musTick,dt);safe('voce',vcTick,dt);
   if(phase==='menu')safe('menu',renderMenu,dt);
   else if(S&&phase!=='loading'){if(phase==='play'||NET.game&&phase!=='end')safe('partita',update,dt);sane();if(phase==='play'||NET.game&&phase!=='end')safe('obiettivi',objTick,dt);safe('stanze',viewTick);safe('immagine',render)}
@@ -4296,7 +4304,7 @@ $('glrel').onclick=()=>location.reload();
   for(let i=0;i<steps.length;i++){lprog(.1+.9*i/steps.length,steps[i][0]);await nextFrame();steps[i][1]()}
   lprog(1,'Pronto');await nextFrame();
   renderMenuUI();phase='menu';$('menu').hidden=false;requestAnimationFrame(loop);
-  if(location.search.includes('debug'))window.__naomi={ERRL,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
+  if(location.search.includes('debug'))window.__naomi={ERRL,R,capSkip,capReset:()=>capT=0,applyGraphics,doorAng,get GLOST(){return GLOST},PADM,padItems,get VF(){return VF},get VLK(){return VLK},setFloors,flo,gndY,onSt,F2,sndAt,auditColl(part=-1){setFloors(-1);const T=DOORS.map(d=>d.t);DOORS.forEach(d=>{if(!d.front){d.t=1;d.g.rotation.y=doorAng(d)}});house.traverse(o=>{if(o.userData.rm)o.visible=true});house.updateMatrixWorld(true);const st=.1,bad={},W=Math.ceil(MW*CS/st),H=Math.ceil(MH*CS/st),free=new Uint8Array(W*H),o=new THREE.Vector3(),dn=new THREE.Vector3(0,-1,0);
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(i+.5)*st,z=(j+.5)*st,k=roomAt(x,z);if(!k||k==='g')continue;if(!blocked(x,z,.22))free[j*W+i]=1;if(part>=0&&flo(x)!==part||onSt(x,z)||blocked(x,z,.06))continue;supRay.set(o.set(x,1.5,z),dn);supRay.far=1.25;const q=supRay.intersectObject(house,true).find(h=>h.face&&h.object.material.depthWrite!==false&&h.object.visible&&!h.object.userData.dyn);if(q&&q.point.y>.27)(bad[k]=bad[k]||[]).push([Math.round(x*100-30),Math.round(z*100-30),+q.point.y.toFixed(2)])}
     const s0=RC[MAPDEF.hall].map(c=>[Math.floor(toM(c[0])/st),Math.floor(toM(c[1])/st)]).find(c=>free[c[1]*W+c[0]]),q=[s0[1]*W+s0[0]],see=new Uint8Array(W*H);see[q[0]]=1;for(let h=0;h<q.length;h++)for(const d of[1,-1,W,-W,...(F2()&&onSt((q[h]%W+.5)*st,((q[h]/W|0)+.5)*st)&&Math.abs(((q[h]/W|0)+.5)*st-9.3)<.06?[176*(flo((q[h]%W+.5)*st)?-1:1)]:[])]){const n=q[h]+d;if(free[n]&&!see[n]){see[n]=1;q.push(n)}}
     const rooms={};for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(free[j*W+i]){const k=roomAt((i+.5)*st,(j+.5)*st),c=rooms[k]=rooms[k]||{ok:0,isolate:[]};if(see[j*W+i])c.ok++;else c.isolate.push([Math.round((i+.5)*10-30),Math.round((j+.5)*10-30)])}
