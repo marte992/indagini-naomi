@@ -56,3 +56,9 @@ Prova sul PC: in `server/` esegui `npm install`, `npm start` e, in un'altra fine
 
 Il microfono è facoltativo. Il gioco misura solo quanto forte e per quanto si parla, senza registrare e senza riconoscere le parole.
 Tra i giocatori la voce viaggia con un collegamento diretto (WebRTC, con i server STUN di Google e Cloudflare per trovarsi). Se la rete non lo permette, passa dal server delle stanze a qualità ridotta.
+
+## Suoni
+
+`suoni/suoni.bin` contiene gli effetti ricavati da registrazioni libere di [BigSoundBank](https://bigsoundbank.com) (licenza "Free and Royalty Free", equivalente a CC0), tagliate ed elaborate per il gioco:
+0243, 0319, 0376, 0490, 1501, 1640, 1664, 2107, 2109, 2195, 3205, 3211, 3256.
+Se il file non si carica, il gioco usa i suoni generati dal browser.
