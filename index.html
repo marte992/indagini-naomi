@@ -2216,7 +2216,7 @@ const PGS=[{k:'naomi',n:'Naomi',url:'modelli/naomi.glb',eye:1.42,ab:{ev:1.35},ab
  {k:'stefano',n:'Stefano',url:'modelli/stefano.glb',eye:1.70,m:1,ab:{stam:.62,step:1.3},abt:['Fiato lungo','corre più a lungo prima di stancarsi. In cambio i suoi passi si sentono da più lontano.'],
   bio:'Ha la giacca verde che non toglie mai. Dice che per ogni rumore c\'è una spiegazione: stanotte è venuto a cercarla.'}];
 // si scarica subito solo il personaggio scelto, gli altri dopo: il menu si apre prima
-const PGL={};
+const PGL={},PGR={};      // personaggi richiesti e tentativi falliti: se la rete salta si riprova
 function needPG(P){if(!PGL[P.k]){PGL[P.k]=1;loadNaomi3D(P)}}
 function loadPGs(){needPG(curPG());let n=0;const t=setInterval(()=>{if(CH3D[curPG().k]||++n>60){clearInterval(t);PGS.forEach(needPG)}},400)}
 function curPG(){return PGS[SET.pg]||PGS[0]}
@@ -2340,7 +2340,7 @@ function loadNaomi3D(P){
       Object.assign(N3,{mix,A,keepB,cur:A.fermo||null,next:9});
       if(A.fermo)A.fermo.play()}
       setPG(SET.pg)
-  },undefined,e=>console.warn(P.n+' 3D non caricato',e));
+  },undefined,()=>{const n=PGR[P.k]=(PGR[P.k]||0)+1;console.warn(P.n+' 3D non caricato, tentativo '+n);if(n<12)setTimeout(()=>{if(!CH3D[P.k])loadNaomi3D(P)},Math.min(8000,700*n))});
 }
 /* ---- mano in prima persona: per ogni strumento le dita del modello si chiudono fino a toccare la sua forma ----
    Assi della mano destra: X dal mignolo all'indice, Y verso le dita, Z esce dal palmo.
@@ -5101,7 +5101,7 @@ async function startGame2(cfg){
   $('menu').hidden=true;$('end').hidden=true;$('hud').hidden=false;phase='play';
   if(!cfg||NET.host)lockMouse();touchOn();if(PADM.on){const L=padL();say((cfg?'Cercate insieme':'Trova')+' la stanza più fredda. '+L.y+' apre il diario, '+L.op+' mette in pausa.',6)}else if(cfg)say(TOUCH?'Cercate insieme la stanza più fredda. Il diario è di tutta la squadra.':(NET.host?'':'Clicca per guardarti intorno. ')+'Cercate insieme la stanza più fredda: il diario (J) è di tutta la squadra.',6);else say(TOUCH?'Trova la stanza più fredda. Guarda una porta e tocca Apri o Chiudi.':'Trova la stanza più fredda. Premi J per il diario, P per la pausa.',5);
 }
-$('play').onclick=()=>{if(NET.on){if(NET.host)netStart();else setReady(NET.rds!==cfgSig())}else startGame()};
+$('play').onclick=()=>{if(NET.on){if(NET.host)netStart();else setReady(NET.rds!==cfgSig())}else if(NET.busy)netMsg('Un attimo: sto ancora entrando nella stanza…');else startGame()};
 // nella stanza, mentre si aspettano gli altri, si preparano già casa, compagni e torce: al via è tutto pronto
 let PWK='',PWT=0;
 setInterval(()=>{if(!NET.on||NET.game||NET.go||phase!=='menu'||!NET.pl.size||!$('loading').hidden||GLOST){if(!NET.on)PWK='';return}
