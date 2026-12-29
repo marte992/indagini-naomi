@@ -685,8 +685,9 @@ const SHOP=[
 SHOP[13]={lv:2,p:60,up:[[16,650],[40,2500]],t:['Stelle fino a 4 m','Stelle fino a 5 m','Stelle fino a 6 m']};
 SHOP[14]={lv:1,p:0,up:[[13,450],[37,1900]],t:['Arriva a 2,2 m · le impronte brillano ancora 4 secondi','Arriva a 2,8 m · le impronte brillano ancora 7 secondi','Arriva a 3,5 m · le impronte brillano ancora 11 secondi']};
 SHOP[15]={lv:1,p:0,up:[[14,500],[38,1900]],t:['L\'entità ci scrive di rado','L\'entità ci scrive più spesso','L\'entità ci scrive volentieri, anche se il libro è solo vicino alla sua stanza']};
-SHOP[16]={lv:3,p:80,u:25,up:[[15,450],[36,1700]],t:['Fumo per 7 secondi: durante una caccia l\'entità rallenta della metà e non ti vede','Fumo per 10 secondi: la blocca per 3 secondi, poi la rallenta','Fumo per 14 secondi: la blocca per 4 secondi e poi la fa scappare lontano']};
-SHOP[17]={lv:3,p:40,up:[[12,200],[30,900]],t:['Ci mette un secondo e mezzo ad accendere','Accende in meno di un secondo','Accende all\'istante']};
+SHOP[16]={lv:3,p:80,u:25,up:[[15,450],[36,1700]],t:['Fumo per 4 secondi','Fumo per 5 secondi','Fumo per 6 secondi']};
+SHOP[17]={lv:3,p:40,up:[],t:['Accende l\'incenso in un secondo']};
+const maxL=i=>SHOP[i].up.length+1;   // l'accendino è uno solo, senza livelli
 const CRU_R=()=>TV(9,[3,4,5]),CRU_N=()=>TV(9,[1,1,2]);
 const tier=i=>PROG.tools[i]||0;
 // in partita il livello è quello dell'oggetto che si ha addosso, anche se l'ha comprato un compagno
@@ -2700,9 +2701,6 @@ function levelLooks(){
   // incenso: 2 ceramica blu e argento, 3 nero e oro con catenelle; accendino: 2 smalto rosso, 3 nero con pietra azzurra
   dress(16,[[0x9c4f2e,mt(0x2b5d78,.35,.1),mt(0x17181c,.35,.3)],[0x3d2a1a,chr,gold]]);
   add(16,2,[[tor(.0505,.0025),chr,0,.045,0,P],[tor(.04,.002),chr,0,.018,0,P]]);{const L=[[tor(.0505,.003),gold,0,.045,0,P],[tor(.038,.0025),gold,0,.016,0,P],[sph(.009),gem,0,-.112,0]];for(let i=0;i<6;i++){const a=i*1.0472;L.push([new THREE.OctahedronGeometry(.0052,0),am,Math.sin(a)*.049,.031,Math.cos(a)*.049])}add(16,3,L)}
-  dress(17,[[0xb0863c,mt(0x9c2a26,.3,.3),blk]]);
-  add(17,2,[[box(.0435,.004,.0205,.001),chr,0,.027,0],[box(.0435,.004,.0205,.001),chr,0,-.028,0]]);
-  add(17,3,[[box(.0435,.004,.0205,.001),gold,0,.027,0],[box(.0435,.004,.0205,.001),gold,0,-.028,0],[new THREE.OctahedronGeometry(.0085,0),cy,0,-.001,.011]]);
   for(const i of[1,2,3,5,6,7,8,9,13,14,15,16,17])applyLv(T3[i],i,1)}
 function buildTools(){
   thermo=screenTex(128,64);thermHg=screenTex(160,480);radioS=screenTex(128,40);mirS=screenTex(256,320);photoS=screenTex(192,134);drawPhoto(null);
@@ -2877,7 +2875,7 @@ const TYPES=[
  {id:'lav',name:'La Lavandaia',ev:'CRU',note:'Lascia quasi sempre mani bagnate su porte e pareti. Consuma poca calma e caccia di rado, ma a caccia i suoi passi quasi non si sentono.',pc:1,dr:.75,thr:40,spd:2,dur:17,hands:.85,soft:1,eye:9},
  {id:'bam',name:'La Bambinaia',ev:'CDR',note:'Sussurra spesso alla radio, come una ninna nanna. A caccia cerca chi si nasconde: fruga in quasi tutti gli armadi, meglio tenerla lontana girando intorno ai mobili.',pc:.9,dr:.9,thr:45,spd:1.7,dur:19,radio:.65,ear:1.3,clo:.7,eye:8},
  {id:'pal',name:'Il Palombaro',ev:'CDW',note:'Lentissimo, ma le sue cacce sono le più lunghe di tutte. Sotto l\'elmo sente poco; se ti perde, dopo un po\' intuisce dove sei.',pc:1.15,dr:1,thr:45,spd:1.3,dur:32,ear:.6,sense:1,eye:10},
- {id:'fuo',name:'Il Fuochista',ev:'COW',note:'Irascibile: caccia anche quando sei abbastanza calmo e mostra presto le sue prove. Al buio accelera, quindi tieni le luci accese. Le sue cacce sono brevi. È abituato al fumo: l\'incenso lo ferma per metà tempo.',pc:.75,dr:1.2,thr:60,spd:1.9,dur:13,drk:1.3,eye:9}];
+ {id:'fuo',name:'Il Fuochista',ev:'COW',note:'Irascibile: caccia anche quando sei abbastanza calmo e mostra presto le sue prove. Al buio accelera, quindi tieni le luci accese. Le sue cacce sono brevi. È abituato al fumo: l\'incenso gli fa effetto per metà tempo.',pc:.75,dr:1.2,thr:60,spd:1.9,dur:13,drk:1.3,eye:9}];
 const TOOLS=[
  {n:'Bussola',d:'Gira all\'impazzata vicino all\'entità.',ev:'B',ic:'<circle cx="24" cy="24" r="17"/><path d="M24 11l4 13-4 13-4-13z" fill="currentColor" fill-opacity=".35"/>'},
  {n:'Termometro',d:'Trova la stanza più fredda. Sotto zero è una prova.',ev:'G',get ic(){return tl(1)<2?'<path d="M20 28V10a4 4 0 0 1 8 0v18a8 8 0 1 1-8 0z"/><path d="M24 18v14M32 12h4M32 18h4M32 24h4"/><circle cx="24" cy="35" r="3" fill="currentColor"/>':'<rect x="14" y="6" width="20" height="36" rx="4"/><rect x="18" y="11" width="12" height="9" rx="1"/><circle cx="24" cy="32" r="3"/>'}},
@@ -2896,7 +2894,7 @@ const TOOLS=[
  {n:'Lanterna delle stelle',d:'Accendila e posala verso la stanza: proietta stelle verdi. Ogni tanto l\'entità le attraversa e se ne vede la sagoma, solo per un attimo.',ev:'D',ic:'<rect x="17" y="8" width="14" height="24" rx="4"/><circle cx="24" cy="18" r="4"/><path d="M15 40h18M24 32v8M38 8v6M35 11h6M8 14v4M6 16h4M40 24v4M38 26h4"/>'},
  {n:'Lampada UV',d:'Luce viola: fa brillare le impronte dell\'entità, piedi a terra e mani su porte e pareti. Copre la luce della torcia.',ev:'U',ic:'<rect x="8" y="8" width="32" height="13" rx="4"/><path d="M13 14.500h22M20 21v18a4 4 0 0 0 8 0V21"/>'},
  {n:'Libro spiritico',d:'Posalo aperto nella stanza dell\'entità e aspetta: alcune entità ci scrivono da sole.',ev:'W',ic:'<path d="M24 13c-5-4-11-4-18-3v27c7-1 13-1 18 3 5-4 11-4 18-3V10c-7-1-13-1-18 3zM24 13v27"/><path d="M11 19c3-2 4 2 7 0M11 26c2 2 5-2 8 0M30 28l8-10"/>'},
- {n:'Incenso',d:'Si accende con l\'accendino, che va tenuto tra i 3 strumenti in uso. Durante una caccia il suo fumo ferma o allontana l\'entità.',ev:'',ic:'<path d="M10 30h28c0 7-6 11-14 11s-14-4-14-11zM18 30l-3-12M24 30V14M30 30l3-12"/><path d="M24 10c-3-3 3-4 0-7M14 14c-2-2 2-3 0-5M34 14c-2-2 2-3 0-5"/>'},
+ {n:'Incenso',d:'Si accende con l\'accendino, che va tenuto tra i 3 strumenti in uso. Durante una caccia il suo fumo la confonde: può bloccarsi, rallentare, perderti di vista o scappare. Il tempo di nasconderti.',ev:'',ic:'<path d="M10 30h28c0 7-6 11-14 11s-14-4-14-11zM18 30l-3-12M24 30V14M30 30l3-12"/><path d="M24 10c-3-3 3-4 0-7M14 14c-2-2 2-3 0-5M34 14c-2-2 2-3 0-5"/>'},
  {n:'Accendino',d:'Serve per accendere l\'incenso: tienilo tra i 3 strumenti in uso insieme a lui.',ev:'',ic:'<rect x="15" y="22" width="18" height="21" rx="3"/><path d="M15 28h18M19 22v-4h10v4"/><path d="M24 15c-4-3-2-6 0-10 2 4 4 7 0 10z" fill="currentColor" fill-opacity=".35"/>'}];
 const NT=10,isCur=i=>i>=NT&&i<13,BUY=[1,2,3,5,6,14,15,7,8,13,16,17,9];
 const isEl=i=>i===2||i===6||i===8||i===13||i===14||(i===1&&tl(1)>1);      // strumenti a pile: si accendono e si spengono
@@ -3636,7 +3634,7 @@ function interact(){
 /* ---- incenso e accendino ----
    Ogni incenso acceso è una fonte di fumo: segue chi lo tiene, oppure resta dove viene posato. L'effetto sull'entità lo decide chi ospita */
 let INCM=null,PUF=[],pufN=0,smoTex=null;
-const INCT=[7,10,14],INCR=[2.6,2.9,3.2],LITT=[1.5,.8,.25];
+const INCT=[4,5,6],INCR=2.8,LITT=1;
 const smkOf=id=>S&&S.smk.find(q=>q.by===id&&q.t>0);
 function buildSmoke(){smoTex=ctex(128,128,(x,w,h)=>{for(let i=0;i<16;i++){const a=i*2.4,r=8+i*1.6,X=64+Math.cos(a)*r,Y=64+Math.sin(a)*r,g=x.createRadialGradient(X,Y,0,X,Y,30);g.addColorStop(0,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}});
   for(let i=0;i<48;i++){const p=new THREE.Sprite(new THREE.SpriteMaterial({map:smoTex,transparent:true,depthWrite:false,opacity:0,fog:false}));p.visible=false;p.userData={a:9,l:1};scene.add(p);PUF.push(p)}}
@@ -3646,7 +3644,7 @@ function useInc(){if(S.litT>0)return;const has2=S.hand.includes(17),i=S.hand.ind
   if(smkOf(NET.id)){say('L\'incenso sta già bruciando',1.5);return}
   if(S.incN<=0){say('L\'incenso è consumato',2);return}
   if(!has2){say(S.bag.includes(17)?'Sposta l\'accendino dallo zaino ai 3 strumenti in uso':'Serve l\'accendino tra i 3 strumenti in uso',3);return}
-  S.slot=i;S.tool=16;S.litT=LITT[tl(17)-1];sfx.fiamma()}
+  S.slot=i;S.tool=16;S.litT=LITT;sfx.fiamma()}
 function smokeTick(dt){
   if(S.flT>0)S.flT-=dt;
   if(S.litT>0){if(S.tool!==16||S.hidden||S.dead||!S.hand.includes(17))S.litT=0;else if((S.litT-=dt)<=0){S.litT=0;lightInc()}}
@@ -3663,11 +3661,14 @@ function smokeTick(dt){
     const lit=LON[roomAt(x,z)]?.55:S.torch?.36:.15,near=Math.min(1,Math.max(.12,(o.position.distanceTo(cam.position)-.25)/.9));o.material.color.setScalar(lit);o.material.opacity=Math.min(1,k*7)*(1-k)*.75*near}}
 // l'incenso acceso cambia mano o viene posato
 function incMove(it,by){const q=by?S.smk.find(q=>q.iu===it.u):smkOf(NET.id);if(!q)return;q.by=by?NET.id:-1;q.iu=by?'':it.u;if(NET.game)nsend({k:'inm',u:q.u,b:by?1:0,i:q.iu})}
-// 1 rallenta e acceca, 2 blocca, 3 blocca e fa scappare. Il Fuochista è abituato al fumo: resta fermo la metà
-function smokeMind(dt,A){A.sl=Math.max(0,(A.sl||0)-dt);
-  for(const q of S.smk){if(q.t<=0||dist(q.x,q.y,S.gx,S.gy)>INCR[q.l-1]||!los(q.x,q.y,S.gx,S.gy))continue;A.sl=.4;if(q.hit)continue;q.hit=1;
-    if(q.l>1){A.st=(q.l>2?4:3)*(S.type.id==='fuo'?.5:1);sfx.moan(posA(S.gx,S.gy))}
-    if(q.l>2){A.fl=7;A.fx=q.x;A.fy=q.y;A.fg=0}A.m='inv';A.tg=null;A.wt=0;S.gpath=[]}
+// quando l'entità entra nel fumo reagisce in un modo a caso, uguale per ogni livello dell'incenso: si blocca, rallenta, non vede più o scappa.
+// Il Fuochista è abituato al fumo: gli fa effetto per metà tempo
+function smokeMind(dt,A){A.sl=Math.max(0,(A.sl||0)-dt);A.bl=Math.max(0,(A.bl||0)-dt);
+  for(const q of S.smk){if(q.t<=0||q.hit||dist(q.x,q.y,S.gx,S.gy)>INCR||!los(q.x,q.y,S.gx,S.gy))continue;q.hit=1;
+    const k=S.type.id==='fuo'?.5:1,e=q.ef=pick(['blocca','rallenta','acceca','scappa']);sfx.moan(posA(S.gx,S.gy));
+    if(e==='blocca')A.st=3.5*k;else if(e==='rallenta')A.sl=7*k;
+    else if(e==='acceca'){A.bl=6*k;A.lx=S.gx;A.ly=S.gy;A.wt=0;planSearch(false)}
+    else{A.fl=6*k;A.fx=q.x;A.fy=q.y;A.fg=0;A.m='inv';A.tg=null;A.wt=0;S.gpath=[]}}
   if(A.st>0){A.st-=dt;return true}
   if(A.fl>0){A.fl-=dt;if(!A.fg){A.fg=1;let b=null,bd=-1;for(let i=0;i<14;i++){const c=pick(cellsOf(pick(MAPDEF.ghostRooms))),x=toM(c[0]),y=toM(c[1]),d=walkD(x,y,A.fx,A.fy);if(d>bd&&d<99){bd=d;b=[x,y]}}if(b)goTo(b[0],b[1])}
     if(followPath(S.type.spd*1.25,dt)&&A.fl>1)A.fl=1;if(A.fl<=0){A.lx=S.gx;A.ly=S.gy;planSearch(false)}return true}
@@ -3852,10 +3853,10 @@ function huntRate(){if(!DF().hunts||S.gr>0)return 0;const m=huntCalm(),u=Math.ma
 // ritorna true se l'entità ha preso chi gioca
 function huntMind(dt,tpx,tpy,gdT,out){const A=S.ai,T=S.type,x0=S.gx,y0=S.gy;
   if(smokeMind(dt,A)){const mx=S.gx-x0,my=S.gy-y0;if(mx*mx+my*my>1e-7)A.h=Math.atan2(my,mx);return false}
-  A.sT-=dt;if(A.sT<=0){A.sT=.1;if(!(A.sl>0))if(!out&&ghostSees(tpx,tpy)){if(A.m!=='chase'){A.m='chase';A.rT=0;A.tg=null;A.wt=0;notice()}A.seen=S.t}}
-  if(T.sense&&A.m!=='chase'){A.fT-=dt;if(A.fT<=0){A.fT=11;if(!S.hidden&&!out){const x=tpx+rnd(-3,3),y=tpy+rnd(-3,3);goTo(x,y);if(S.gpath.length){A.lx=x;A.ly=y;A.m='inv';A.tg=null;notice()}}}}
+  A.sT-=dt;if(A.sT<=0){A.sT=.1;if(!(A.bl>0)&&!out&&ghostSees(tpx,tpy)){if(A.m!=='chase'){A.m='chase';A.rT=0;A.tg=null;A.wt=0;notice()}A.seen=S.t}}
+  if(T.sense&&A.m!=='chase'&&!(A.bl>0)){A.fT-=dt;if(A.fT<=0){A.fT=11;if(!S.hidden&&!out){const x=tpx+rnd(-3,3),y=tpy+rnd(-3,3);goTo(x,y);if(S.gpath.length){A.lx=x;A.ly=y;A.m='inv';A.tg=null;notice()}}}}
   if(T.stay&&S.hidden&&S.closet&&dist(S.gx,S.gy,S.closet.fx,S.closet.fz)<1.9&&!(A.tg&&A.tg.c===S.closet)){A.m='search';A.tg={x:S.closet.fx,y:S.closet.fz,c:S.closet};A.wt=0;goTo(A.tg.x,A.tg.y)}
-  let sp=T.spd*(1+Math.min(.1,(S.lvl-1)/900));if(S.cursed)sp*=1.1;if(A.sl>0)sp*=.5;if(T.dark&&LON[roomAt(S.gx,S.gy)])sp*=.7;if(T.drk&&!LON[roomAt(S.gx,S.gy)])sp*=T.drk;if(T.acc)sp*=1+Math.min(.75,(T.dur-S.hunt)*T.acc);
+  let sp=T.spd*(1+Math.min(.1,(S.lvl-1)/900));if(S.cursed)sp*=1.1;if(A.sl>0)sp*=.35;if(T.dark&&LON[roomAt(S.gx,S.gy)])sp*=.7;if(T.drk&&!LON[roomAt(S.gx,S.gy)])sp*=T.drk;if(T.acc)sp*=1+Math.min(.75,(T.dur-S.hunt)*T.acc);
   // uno strumento lasciato acceso la distrae una volta, poi lei lo spegne
   if(A.m!=='chase')for(const i of S.items){if(!i.on||!i.rest)continue;const d=dist(i.x,i.z,S.gx,S.gy);if(d<.9){i.on=false;sfx.crunch(posA(i.x,i.z),1);nsend({k:'ion',u:i.u})}else if(!i.lu&&d<(i.id===2?8:5)){i.lu=true;noise(i.x,i.z,99);break}}
   if(A.m==='chase'){
@@ -4665,8 +4666,8 @@ function renderMenuUI(){
   $('slots').innerHTML=`Posti nello zaino: <b>${used}/${KM}</b>${nx?' · '+nx[1]+' posti dal livello '+nx[0]:''} · in partita ne tieni 3 in mano · la torcia è sempre con te`;
   $('kitlist').innerHTML=`<div class="it fixed"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${TORCH_IC}</svg><div><b>Torcia del nonno</b><span>Sempre in mano. Tasto F per accenderla e spegnerla.</span></div></div>`+
     BUY.map(i=>{const t=TOOLS[i];const on=SET.kit.includes(i),tr=tier(i);if(!tr)return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n}</b><span>${LV()>=SHOP[i].lv?'Si compra nel negozio':'Nel negozio dal livello '+SHOP[i].lv}</span></div></div>`;
-      if(isCons(i)&&!stock(i))return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>Finito: ricompralo nel negozio</span></div></div>`;
-      return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${SHOP[i].t[tr-1]}${isCons(i)?' · ne hai '+stock(i):''}</span></div></button>`}).join('');
+      if(isCons(i)&&!stock(i))return`<div class="it lockd"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr,maxL(i))}</i></b><span>Finito: ricompralo nel negozio</span></div></div>`;
+      return`<button class="it ${on?'sel':''}" data-k="${i}" aria-pressed="${on}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr,maxL(i))}</i></b><span>${SHOP[i].t[tr-1]}${isCons(i)?' · ne hai '+stock(i):''}</span></div></button>`}).join('');
   $('kitwarn').textContent=used>=KM?'Lo zaino è pieno.':'';
   {const n=solvable().length;$('kitwarn').textContent+=(used>=KM?' ':'')+`Gli strumenti che lasci fuori ti aspettano sul tavolo in giardino.${n<TYPES.length?` Con quelli che possiedi puoi incontrare ${n} entità su ${TYPES.length}: comprane altri per incontrarle tutte.`:''}${!DIFF[SET.diff].hunts&&SET.kit.includes(9)?' Senza caccia il crocifisso non serve: puoi lasciarlo fuori.':''}`}
   $('summary').innerHTML=`<b>${curPG().n}</b> · ${esc(MAPS[GC.map].name)} · ${DIFF[GC.diff].n}${GC.adv?' · Investigazione avanzata':''} · ${used} ${used===1?'strumento':'strumenti'}`;
@@ -4679,19 +4680,19 @@ $('coats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 $('advb').onclick=()=>{if(guest())return;SET.adv=!SET.adv;save();sfx.click();renderMenuUI()};
 $('difflist').addEventListener('click',e=>{const b=e.target.closest('[data-df]');if(!b||guest())return;SET.diff=+b.dataset.df;save();sfx.click();renderMenuUI()});
 $('maplist').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||guest())return;SET.map=+b.dataset.m;save();sfx.click();renderMenuUI()});
-function stars(n){return '★'.repeat(n)+'<span class="e">'+'★'.repeat(3-n)+'</span>'}
+function stars(n,m=3){return m<2?'':'★'.repeat(n)+'<span class="e">'+'★'.repeat(m-n)+'</span>'}
 const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e8c562" stroke="#a8822a" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.6 1.6 0 0 1 0 3.2h-3a1.6 1.6 0 0 0 0 3.2h4" stroke="#7a5a14" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
 function renderProg(){const I=lvInfo(),pct=I.next?Math.round(I.into/I.next*100):100;
   $('plv').innerHTML=`<div class="lvb">${I.L}</div><div class="lvt"><b>Livello ${I.L} · ${titleOf(I.L)}</b><div class="xpb"><i style="width:${pct}%"></i></div><small>${I.next?I.into+' / '+I.next+' esperienza':'Livello massimo'}</small></div><div class="money">${COIN}<b>${PROG.money}</b></div>`;
   $('shophead').innerHTML=`Hai <b>${PROG.money}</b> monete. Le guadagni risolvendo i casi: più punti fai, più monete ricevi. Ogni strumento ha 3 livelli. Cenere, tisana, incenso e crocifisso si consumano: se li usi in una partita vanno ricomprati.`;
   $('shoplist').innerHTML=(PROG.refund>0?'<p class="tip">Bussola e specchio non fanno più parte del gioco: hai riavuto indietro '+PROG.refund+' monete.</p>':'')+BUY.map(i=>{const t=TOOLS[i];const sh=SHOP[i],tr=tier(i);let act,price=0,need=0,label;
-    if(!tr){need=sh.lv;price=sh.p;label='Compra'}else if(tr<3){[need,price]=sh.up[tr-1];label='Migliora'}
-    if(tr>=3)act='<span class="maxd">Livello massimo</span>';
+    if(!tr){need=sh.lv;price=sh.p;label='Compra'}else if(tr<maxL(i)){[need,price]=sh.up[tr-1];label='Migliora'}
+    if(tr>=maxL(i))act='<span class="maxd">'+(maxL(i)<2?'Già tuo':'Livello massimo')+'</span>';
     else if(LV()<need)act=`<span class="need">Dal livello ${need}</span>`;
     else act=`<button class="buy" data-b="${i}" ${PROG.money<price?'disabled':''}>${label} · ${COIN}${price}</button>`;
-    const nextTxt=tr<3?`<span class="nx">${tr?'Poi: ':''}${sh.t[tr]}</span>`:'';
+    const nextTxt=tr<maxL(i)?`<span class="nx">${tr?'Poi: ':''}${sh.t[tr]}</span>`:'';
     if(tr&&isCons(i))act=`<div class="cons"><span class="have">Ne hai <b>${stock(i)}</b></span><button class="buy" data-u="${i}" ${PROG.money<sh.u?'disabled':''}>Compra 1 · ${COIN}${sh.u}</button></div>`+act;
-    return`<div class="it shop ${tr?'own':''}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr)}</i></b><span>${tr?sh.t[tr-1]:t.d}</span>${nextTxt}${act}</div></div>`}).join('');
+    return`<div class="it shop ${tr?'own':''}"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${t.ic}</svg><div><b>${t.n} <i class="stars">${stars(tr,maxL(i))}</i></b><span>${tr?sh.t[tr-1]:t.d}</span>${nextTxt}${act}</div></div>`}).join('');
   const nx=BAGLV.find(([l])=>l>I.L);
   $('savetxt').innerHTML=`I progressi restano su questo dispositivo. Per giocare su un altro telefono o computer scarica il salvataggio e poi caricalo di là. <br>Partite: <b>${PROG.games}</b> · casi risolti: <b>${PROG.solved}</b> · record: <b>${PROG.best}</b> punti${nx?' · zaino da '+nx[1]+' posti al livello '+nx[0]:''}.`}
 $('shoplist').addEventListener('click',e=>{const u=e.target.closest('[data-u]');if(u&&!u.disabled){const i=+u.dataset.u;if(PROG.money<SHOP[i].u)return;PROG.money-=SHOP[i].u;PROG.stock[i]=stock(i)+1;saveProg();tone(880,1320,.12,.1,'triangle');
